@@ -2,19 +2,20 @@
 
 ## What you need
 
-- A Mac with Apple silicon and an administrator account, for the macOS app.
-- Node.js 22 (22.13 or newer) or 24, and git (`xcode-select --install` brings it).
+- A Mac to build either version. The macOS app requires Apple silicon and an administrator account.
+- Node.js 22 (22.13 or newer) or 24, and Git. Run `xcode-select --install` to install the command
+  line tools, including Git.
 - The agents you want to run, on your `PATH`: Claude Code (`npm install -g @anthropic-ai/claude-code`)
   and Codex (`npm install -g @openai/codex`).
-- A Claude or ChatGPT account for them; you sign in from Moly's Accounts settings. Using several
-  accounts with one provider is subject to that provider's terms; that is up to you.
+- A Claude or ChatGPT account. Sign in under **Accounts** in Moly's settings. If you use several
+  accounts with one provider, check that provider's terms.
 - Optional: the GitHub CLI `gh`, to see pull requests.
 
 ## Build and install
 
 ```sh
-git clone https://github.com/molylab/molylab.git
-cd molylab
+git clone https://github.com/molylab/moly.git
+cd moly
 npm ci
 npm run app:install
 ```
@@ -23,8 +24,9 @@ npm run app:install
 copy that is already there. The build is signed ad hoc and, made on your Mac, is not quarantined, so
 macOS opens it without a warning.
 
-On Windows there is no install command: `npm run package:win`, run on a Mac, writes the installer
-`dist/Moly-Lab-Setup-<version>-x64.exe`, with `dist/SHA256SUMS` and `dist/build.json` beside it.
+To build the Windows installer, run `npm run package:win` on your Mac after `npm ci` instead of
+`npm run app:install`. This creates `dist/Moly-Lab-Setup-<version>-x64.exe`, `dist/SHA256SUMS`
+and `dist/build.json`.
 
 ## Development
 

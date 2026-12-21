@@ -225,7 +225,7 @@ export const chat: Pick<Translation<'uk'>, KeysOf<'chat'>> = {
       list_sessions: 'Показав сесії',
       read_session: 'Прочитав сесію',
       send_message: 'Надіслав повідомлення',
-      create_task: 'Створив робочу копію',
+      create_task: 'Створив worktree',
       create_session: 'Створив сесію',
       wait_for_session: 'Очікує',
       list_skills: 'Показав навички',
@@ -344,7 +344,7 @@ export const chat: Pick<Translation<'uk'>, KeysOf<'chat'>> = {
       refused: 'Moly завантажує лише з Higgsfield, тому {kind} не завантажено.',
       unplayable: 'Тут не можна показати {kind}.'
     },
-    copyCode: 'Копіювати код',
+    copyCode: 'Скопіювати код',
     copyCodeFailed: 'Не вдалося скопіювати код',
     highlightFailed: 'Не вдалося підсвітити код',
     fileLinkMissing: 'Файлу за посиланням не існує',
@@ -664,7 +664,7 @@ export const chat: Pick<Translation<'uk'>, KeysOf<'chat'>> = {
     noReply: 'Немає відповіді',
     checkpointFailed: 'Не вдалося зберегти контрольну точку перед надсиланням: {message}',
     revertConflict: 'Ці файли змінилися після надсилання, тому нічого не повернуто: {files}',
-    interrupted: 'Застосунок закрився під час цього надсилання',
+    interrupted: 'Програма закрилася під час надсилання повідомлення',
     turnGone: 'Цього надсилання вже немає в списку',
     turnNotRevertable: 'Це надсилання не можна повернути',
     restoreConflict:
@@ -684,9 +684,9 @@ export const chat: Pick<Translation<'uk'>, KeysOf<'chat'>> = {
     files: { one: '{count} файл', few: '{count} файли', many: '{count} файлів' },
     running: 'Відповідь триває. Стане доступно, коли вона завершиться',
     busy: 'Повернення чекає, доки завершить {chats}',
-    noPointFailed: 'Немає точки повернення: {reason}',
-    noPointDropped: 'Немає точки повернення: зберігаються лише останні {count} відповідей',
-    noPointNone: 'Для цієї відповіді точку повернення не збережено',
+    noPointFailed: 'Немає контрольної точки: {reason}',
+    noPointDropped: 'Контрольні точки зберігаються лише для останніх відповідей (до {count})',
+    noPointNone: 'Для цієї відповіді не збережено контрольної точки',
     undone: 'Скасовано',
     restoreTitle: 'Повернути файли до стану перед цією відповіддю?',
     undoes: 'Скасовує цю відповідь і всі наступні',
@@ -754,7 +754,7 @@ export const chat: Pick<Translation<'uk'>, KeysOf<'chat'>> = {
       many: 'ця відповідь і ще {count}'
     },
     undo: 'Скасувати',
-    undoing: 'Скасовую…'
+    undoing: 'Скасовуємо…'
   },
   folderAccess: {
     refused: 'macOS заборонила доступ до вашої папки «{folder}»',

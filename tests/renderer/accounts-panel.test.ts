@@ -91,7 +91,7 @@ it('shows and copies the GitHub code and opens its page by login id', async () =
 })
 it('reveals Claude password field after fallback, submits once and clears it', async () => {
   const { container } = panel('claude', { code: null, pasteCode: true })
-  expect(container.textContent).toContain('Finish signing in in your browser.')
+  expect(container.textContent).toContain('Use your browser to finish signing in.')
   expect(container.querySelector('input[aria-label="Code from the sign-in page"]')).toBeNull()
   await click(button(container, "Browser didn't open? Open the sign-in page"))
   expect(window.moly.openAccountLoginPage).toHaveBeenCalledWith('l1')

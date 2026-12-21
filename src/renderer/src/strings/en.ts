@@ -23,13 +23,13 @@ export const en = {
       'In the Claude app, open Settings → Developer → Edit Config. Add the moly entry to mcpServers in claude_desktop_config.json, then restart the Claude app.',
     chatgptInstructions:
       'In ChatGPT, open Settings → MCP servers → Add server → STDIO. Use the command, args and env fields below.',
-    once: 'This block contains your token and is shown only once. Save it now. If you lose it, Disconnect and connect again.',
+    once: 'This block contains your token and is shown only once. Save it now. If you lose it, disconnect the app and reconnect it.',
     copy: 'Copy setup block',
     copied: 'Copied',
     dismiss: 'Done',
     saveFailed: 'Could not save app access. Try again.',
     connectFailed: 'Could not connect the app. Try again.',
-    disconnectFailed: 'Could not save the disconnection. Try again.',
+    disconnectFailed: 'Could not disconnect the app. Try again.',
     copyFailed: 'Could not copy the setup block. Select and copy it manually.',
     disabledError: 'Turn on Apps on this Mac before connecting an app.',
     spaceMissing: 'This space no longer exists. Choose another space.',
@@ -64,7 +64,7 @@ export const en = {
     add: 'Add connection',
     none: 'None',
     removeConfirm: 'Remove this connection and disconnect every space using it?',
-    waiting: 'Waiting for sign-in in your browser…',
+    waiting: 'Waiting for you to sign in through your browser…',
     cancelled: 'Higgsfield sign-in was cancelled.',
     timedOut: 'Higgsfield sign-in timed out. Please try again.',
     callbackFailed: 'Higgsfield sign-in failed. Return to Moly and try again.',
@@ -327,7 +327,7 @@ export const en = {
   limits: {
     startWindow: 'Auto-start the 5-hour limit',
     autoStartSummary:
-      'When the 5-hour limit resets, Moly sends one tiny message on the cheapest model so the next 5 hours start counting while nobody works. Turn it off per account below.',
+      'When the 5-hour limit resets, Moly sends a short message to the least expensive model to start the next 5-hour period, even if no one is working. You can turn this off for individual accounts below.',
     cadence:
       'Usage is read every {read} min; after a failed read, again in {retries} min, then every {read} min. Sign-in is checked every {check} min.',
     andJoin: '{list} and {last}',
@@ -757,7 +757,8 @@ export const en = {
       'The skill "{name}" is already in the library or occurs more than once in this source.',
     importSelection: 'Choose at least one available skill.',
     importConflict: 'Cannot turn on {name} in {path}: a skill is already there.',
-    gitUrlInvalid: 'Use an https or ssh git URL with a valid folder path and no embedded password.',
+    gitUrlInvalid:
+      'Use an HTTPS or SSH URL for the Git repository. Include a valid folder path and omit the password.',
     gitTreeRefMissing: 'The branch or tag in the link was not found in this repository: {ref}.',
     gitHostKey:
       'The SSH host is not in your known hosts. Connect to it once with ssh or git in a terminal, then try again.',
@@ -1701,25 +1702,25 @@ export const en = {
     export: 'Export diagnostics',
     menu: 'Export Diagnostics…',
     show: 'Show in folder',
-    help: 'Saves one zip in Downloads: Moly Lab’s logs, the build, facts about this computer and the programs it found. No account folders and no chats; known token formats are removed. Look through it before you send it.',
+    help: 'Saves a ZIP file in Downloads with Moly Lab logs and details about the build, this computer and the programs found. The file excludes account folders and chats. Tokens in known formats are redacted. Review the file before sending it.',
     saved: 'Saved {file}.',
     failed: 'The diagnostics could not be saved in {folder}: {reason}',
     timedOut: 'timed out',
     readme: [
       'Moly Lab diagnostics',
       '',
-      'This zip helps an engineer see why Moly Lab misbehaved on this computer. It holds:',
+      'This ZIP file helps diagnose problems with Moly Lab on this computer. It contains:',
       '- build.json: the Moly Lab build and the Electron, Chrome and Node versions inside it',
       '- system.json: the system version, processor, language, memory, displays and Moly Lab’s own folders',
-      '- environment.json: the folders on PATH, a few variables that say where programs are found, and the names of all other variables without their values',
-      '- programs.json: where Moly Lab found claude, codex, grok, gh, git and Git Bash, their versions, or why it could not',
+      '- environment.json: folders on PATH, selected environment variables used to locate programs and the names of all other variables without their values',
+      '- programs.json: paths and versions for claude, codex, grok, gh, git and Git Bash, or why Moly Lab could not find them',
       '- shims/: the launcher files Moly Lab writes, and the names, sizes and dates of everything else in that folder',
-      '- logs/: the last part of exit.log, start.log and restart-problems.jsonl; listing.json says which were missing or could not be read',
+      '- logs/: the last lines of exit.log, start.log and restart-problems.jsonl. The listing.json file identifies missing or unreadable files',
       '',
-      'It never holds account folders, chats, settings, projects or saved keys. Known token formats are replaced with [redacted].',
+      'The archive excludes account folders, chats, settings, projects and saved keys. Tokens in known formats are replaced with [redacted].',
       'Paths still show your user name and folder names.',
       '',
-      'Look through it before you send it.'
+      'Review the file before sending it.'
     ].join('\n')
   },
   app: {
@@ -1836,7 +1837,7 @@ export const en = {
     days: 'Days',
     time: 'Time',
     awake:
-      'Runs happen only while the Mac is awake and Moly is open. A run missed meanwhile is skipped.',
+      'Scheduled runs require your Mac to be awake and Moly to be open. Missed runs are skipped.',
     next: 'Next run {when}',
     pausedWord: 'Paused',
     pausedHint:
@@ -2099,7 +2100,7 @@ export const en = {
     openChangelog: 'Open'
   },
   accounts: {
-    lead: 'Adding an account opens the official sign-in in your browser.',
+    lead: 'Adding an account opens the official sign-in page in your browser.',
     github: 'GitHub',
     none: 'No accounts yet.',
     add: 'Add account',
@@ -2117,7 +2118,7 @@ export const en = {
     signedOutSince: 'noticed {time}',
     signingIn: 'Signing in…',
     starting: 'Starting sign-in…',
-    waiting: 'Finish signing in in your browser.',
+    waiting: 'Use your browser to finish signing in.',
     sameEmail: 'Same email as {label} — added as a separate profile',
     remove: 'Remove',
     removeConfirm: 'Removes the account from Moly Lab and deletes its folder.',
@@ -2644,13 +2645,14 @@ export const en = {
     checking: 'Checking…',
     freeUp: 'Free up',
     freeUpAll: 'Free up all',
-    freeAllConfirm: 'Free {size}? Chats and rewind points go to the Trash, the rest is deleted.',
+    freeAllConfirm:
+      'Free {size}? Chats and checkpoints go to the Trash. The other listed items are permanently deleted.',
     move: 'Move',
     delete: 'Delete',
     cancel: 'Cancel',
     inTrash: 'In the Trash',
     freed: 'Freed',
-    trashNote: 'Moved to Trash. Empty the Trash to get the space back.',
+    trashNote: 'Moved to the Trash. Empty the Trash to free up space.',
     recycleFailed: '{path} could not be moved to the Recycle Bin.',
     stuckDeletes:
       'Windows did not take these deleted items into the Recycle Bin. Moly keeps them and tries again when it quits:',
@@ -2671,20 +2673,20 @@ export const en = {
         many: 'Downloaded packages in {count} idle worktrees'
       },
       chats: 'Chat logs older than {days} days',
-      checkpoints: 'Rewind points of deleted chats'
+      checkpoints: 'Checkpoints for deleted chats'
     },
     why: {
       worktrees:
         'Their work is merged, nothing is left unsaved, and nobody opened them for {days} days',
       packages: 'An agent downloads them again the next time this worktree is used',
       chats: 'Only chats of sessions Moly no longer shows',
-      checkpoints: 'Nothing can return to them'
+      checkpoints: 'The chats these checkpoints belong to have been deleted'
     },
     confirm: {
-      worktrees: 'Delete {size} of merged worktrees for good?',
-      packages: 'Delete {size} of downloaded packages for good?',
-      chats: 'Move {size} of old chats to the Trash?',
-      checkpoints: 'Move {size} of rewind points to the Trash?'
+      worktrees: 'Permanently delete merged worktrees ({size})?',
+      packages: 'Permanently delete downloaded packages ({size})?',
+      chats: 'Move old chats ({size}) to the Trash?',
+      checkpoints: 'Move checkpoints ({size}) to the Trash?'
     },
     went: {
       worktrees: 'Worktree · {title}',
@@ -2701,7 +2703,7 @@ export const en = {
         worktrees: 'Merged worktrees',
         packages: 'Downloaded packages',
         chats: 'Old chat logs',
-        checkpoints: 'Rewind points of deleted chats'
+        checkpoints: 'Checkpoints for deleted chats'
       },
       nothingFreed: 'Nothing freed',
       freed: 'Freed {size}',
@@ -2728,8 +2730,8 @@ export const en = {
           many: '{count} chat logs'
         },
         checkpoints: {
-          one: '{count} rewind point',
-          many: '{count} rewind points'
+          one: '{count} checkpoint',
+          many: '{count} checkpoints'
         }
       },
       reason: {
@@ -5161,7 +5163,7 @@ export const en = {
     title: 'Jira',
     none: 'None',
     scopeTitle: '{name} · Jira',
-    lead: "Lets this space take Jira tickets into new worktrees. Moly Lab reads Jira with the space's API token and never gives it to agents.",
+    lead: "Create worktrees from Jira tickets. Moly Lab uses this space's API token to read Jira data and never shares it with agents.",
     key: {
       title: '1. Jira connection',
       detail: 'Choose a Jira site under Accounts in this space’s settings.',
@@ -5172,7 +5174,7 @@ export const en = {
     },
     source: {
       title: '2. Tickets in New worktree',
-      detail: 'New worktree › From ticket lists the first 50 issues the filter finds.',
+      detail: 'New worktree › From ticket lists the first 50 tickets that match the filter.',
       countNone: 'The filter finds no tickets',
       count: {
         one: 'The filter finds 1 ticket',
@@ -5184,7 +5186,7 @@ export const en = {
     },
     filter: {
       title: 'Filter',
-      lead: 'A JQL query for the tickets this space lists. Leave it empty for your open issues.',
+      lead: 'Use a JQL query to choose which tickets appear in this space. Leave the field blank to see your open tickets.',
       label: 'JQL filter',
       save: 'Save filter'
     },
@@ -5194,8 +5196,8 @@ export const en = {
       token: 'API token',
       tokenEmpty: 'Paste a Jira API token.',
       tokenMalformed: 'This does not look like a Jira API token. Paste it again.',
-      badEmail: 'Enter the email of the Atlassian account the token belongs to.',
-      rejected: 'Jira rejected this email or API token. Check them and try again.',
+      badEmail: 'Enter the email address of the Atlassian account that owns the token.',
+      rejected: 'Jira rejected this email address or API token. Check them and try again.',
       refused: 'Jira refused access to this site. Check the account permissions.',
       notJira: 'No Jira was found at this address. Check the site address.',
       failed: 'Could not verify the Jira site. Try again.',
@@ -5248,7 +5250,7 @@ export const en = {
     api: {
       badSite: 'Use a Jira Cloud site origin such as https://team.atlassian.net.',
       badPath: 'Use a Jira REST v2 resource path.',
-      keyRejected: 'Jira rejected this email or API token. Check them and try again.',
+      keyRejected: 'Jira rejected this email address or API token. Check them and try again.',
       forbidden: 'Jira refused access. Check the account permissions.',
       notFound: 'This Jira resource was not found or is not visible to this account.',
       busy: 'Jira is rate limiting requests. Try again later.',
@@ -6451,9 +6453,9 @@ export const en = {
     files: { one: '1 file', many: '{count} files' },
     running: 'Running. Available when this reply finishes',
     busy: 'Restore waits for {chats} to finish',
-    noPointFailed: 'No restore point: {reason}',
-    noPointDropped: 'No restore point: only the latest {count} replies are kept',
-    noPointNone: 'No restore point was saved for this reply',
+    noPointFailed: 'No checkpoint: {reason}',
+    noPointDropped: 'Checkpoints are kept only for the last {count} replies',
+    noPointNone: 'No checkpoint was saved for this reply',
     undone: 'Undone',
     restoreTitle: 'Restore files to before this reply?',
     undoes: 'Undoes this reply and every later one',
@@ -6533,7 +6535,7 @@ type CopyOverrides<T> = { [K in keyof T]?: T[K] extends string ? string : CopyOv
 export const windowsCopy: CopyOverrides<typeof en> = {
   schedules: {
     awake:
-      'Runs happen only while the PC is awake and Moly is open. A run missed meanwhile is skipped.',
+      'Scheduled runs require your PC to be awake and Moly to be open. Missed runs are skipped.',
     outcome: { missed: 'Skipped: the PC was asleep or Moly was closed' }
   },
   apps: {
@@ -6656,12 +6658,12 @@ export const windowsCopy: CopyOverrides<typeof en> = {
     keptByMoly: 'kept by Moly on this PC',
     showTitle: 'Show {kind} in File Explorer',
     freeAllConfirm:
-      'Free {size}? Chats and rewind points go to the Recycle Bin, the rest is deleted.',
+      'Free {size}? Chats and checkpoints go to the Recycle Bin. The other listed items are permanently deleted.',
     inTrash: 'In the Recycle Bin',
-    trashNote: 'Moved to the Recycle Bin. Empty the Recycle Bin to get the space back.',
+    trashNote: 'Moved to the Recycle Bin. Empty the Recycle Bin to free up space.',
     confirm: {
-      chats: 'Move {size} of old chats to the Recycle Bin?',
-      checkpoints: 'Move {size} of rewind points to the Recycle Bin?'
+      chats: 'Move old chats ({size}) to the Recycle Bin?',
+      checkpoints: 'Move checkpoints ({size}) to the Recycle Bin?'
     }
   },
   chat: {
