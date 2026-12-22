@@ -152,7 +152,7 @@ it('opens About from the version, with the build, the CLI check and the changelo
   expect(useMoly.getState().settingsView).toBe('about')
   await flush()
   const main = get(container, 'main')
-  expect(main.textContent).toContain('Moly Lab 0.9.42 · built')
+  expect(main.textContent).toContain('Moly 0.9.42 · built')
   await click(button(main, t('selfcheck.run')))
   expect(runSelfCheck).toHaveBeenCalledOnce()
   await click(button(main, t('settings.openChangelog')))

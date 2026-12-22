@@ -25,6 +25,7 @@ import { defaultState } from '../../src/main/store'
 import type { AgentKind, AiAccount, AppState, McpServerConfig } from '../../src/shared/types'
 import { fixtureGitEnv, gitConfigEntries, runGit } from '../fixtures/git'
 import { sessionOf, taskOf } from '../fixtures/session'
+import { AGENT_GROUP_MARKER } from '../../src/main/agents/process-snapshot'
 import { workItem } from '../fixtures/work-item'
 import { withProjectMcpServers, withSpaceMcpServers } from '../fixtures/mcp'
 import { linearServer, assignLinear } from '../fixtures/linear-server'
@@ -422,6 +423,7 @@ describe('MCP servers', () => {
           command: 'files-mcp',
           args: [],
           env: { API_KEY: 'tok-2' },
+          env_vars: [AGENT_GROUP_MARKER],
           default_tools_approval_mode: 'approve'
         }
       },
@@ -686,7 +688,7 @@ describe('Linear tools flag', () => {
   })
 })
 
-describe('the Jira token stays in Moly Lab', () => {
+describe('the Jira token stays in Moly', () => {
   const JIRA_REF = 'molylab:jira:site'
   const TOKEN = 'jira-test-token-1'
   const BASIC = Buffer.from(`person@example.test:${TOKEN}`).toString('base64')
@@ -736,7 +738,7 @@ describe('the Jira token stays in Moly Lab', () => {
   )
 })
 
-describe('the Linear key stays in Moly Lab', () => {
+describe('the Linear key stays in Moly', () => {
   const KEY = 'lin_api_test-1'
   const items: Record<string, string> = {
     [`${LINEAR_REF}|header`]: `Bearer ${KEY}`,
@@ -1178,7 +1180,7 @@ it.each(['pr', 'pr-auto', 'direct'] as const)(
   }
 )
 
-it('tells a session in a project without a remote that Moly Lab brings its work into the local folder', async () => {
+it('tells a session in a project without a remote that Moly brings its work into the local folder', async () => {
   const state = launchState()
   const built = await launch(state, fakeDeps({ hasRemote: async () => false }))
   expect(built.taskRules).toContain(t('mergeGuards.localFolder'))
@@ -1776,12 +1778,12 @@ describe('Grok launch', () => {
     expect(launchKey(state, 's1', () => true)).not.toBe(before)
   })
 
-  it('a Grok sandbox.toml Moly Lab cannot read blocks the launch with an error naming the file, and the file is left as it was', async () => {
+  it('a Grok sandbox.toml Moly cannot read blocks the launch with an error naming the file, and the file is left as it was', async () => {
     const file = join(grokDir, 'sandbox.toml')
     await writeFile(file, '[profiles\n')
 
     await expect(launch(grokState(), withRealSandboxWriter())).rejects.toThrow(
-      new RegExp(`^Moly Lab could not add the folder protection for this session to ${file}: `)
+      new RegExp(`^Moly could not add the folder protection for this session to ${file}: `)
     )
     expect(await readFile(file, 'utf8')).toBe('[profiles\n')
   })

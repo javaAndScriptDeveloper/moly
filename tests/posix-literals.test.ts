@@ -22,7 +22,6 @@ function posixLiteralLines(text: string): number[] {
 
 // File → lines allowed, with the reason they may stay.
 const ALLOWED: Record<string, number> = {
-  'tests/app-install.test.ts': 1, // macOS-marked case
   'tests/e2e-host.test.ts': 2, // macOS branch of a pure function
   'tests/e2e-portability.test.ts': 2, // the literals the e2e scan looks for
   'tests/fake-cli.test.ts': 2, // macOS branch of a pure function; sh text written for Git Bash
@@ -30,6 +29,7 @@ const ALLOWED: Record<string, number> = {
   'tests/fixtures/platform.ts': 3, // the one definition of these paths
   'tests/main/access-actions.test.ts': 1, // macOS command text compared as data against a fake runner, never run
   'tests/main/adapters.test.ts': 6, // macOS-marked case; macOS branch of a pure function
+  'tests/main/browser-target.test.ts': 1, // macOS command text compared as data against a fake runner, never run
   'tests/main/command-shell.test.ts': 2, // macOS branch of a pure function
   'tests/main/dependency-setup.test.ts': 2, // text read as data, never run
   'tests/main/desktop-open.test.ts': 4, // macOS branch of a pure function
@@ -51,7 +51,7 @@ const ALLOWED: Record<string, number> = {
   'tests/main/lid/sleep-permission.test.ts': 6, // macOS command text compared as data against a fake runner, never run
   'tests/main/line-endings.test.ts': 4, // macOS-marked case
   'tests/main/memory-used.test.ts': 8, // macOS branch of a pure function
-  'tests/main/open-browser-link.test.ts': 1, // macOS branch of a pure function
+  'tests/main/open-browser-link.test.ts': 8, // macOS command text compared as data against a fake runner, never run
   'tests/main/orchestrator-local-merge.test.ts': 2, // git hook fixture
   'tests/main/own-set.test.ts': 1, // text read as data, never run
   'tests/main/prepare-update.test.ts': 1, // macOS-marked case

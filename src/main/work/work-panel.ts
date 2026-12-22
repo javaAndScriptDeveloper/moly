@@ -1,22 +1,32 @@
-import type { PresetResult, Session, WorkChecks, WorkItem } from '../../shared/types'
+import type { AppState, PresetResult, Session, WorkChecks, WorkItem } from '../../shared/types'
 import { t, tEnglish } from '../../renderer/src/strings/t'
 import { namedFiles } from '../../shared/named-files'
+import { openItemsWithoutFlow } from '../../shared/work-flow'
 import type { SessionManager } from '../agents/session-manager'
 import { validateSkillName } from '../skills/placement'
 import type { StateStore } from '../store'
 import { chainOf } from './chain'
 import type { ChecksFiles } from './checks-files'
-import { editFlow } from './flow-edit'
+import { editFlow, restoredFlow, turnFlowOff } from './flow-edit'
 import { logTotalsFailure, type SkillStats } from './skill-stats'
 import { moveToFixed } from './stats'
-import { flowSession } from './flow-session'
+import { flowSession, workSession } from './flow-session'
 import { changeItem } from './save-item'
+import type { CheckSessions } from './check-sessions'
+import { fixesPrompt } from './fresh-checks'
+import { heldSteps } from '../../shared/work-step-state'
+import { stepName } from '../../shared/work-step'
 import {
+  closeItem,
   dismissLook,
   emptyChecks,
   findItem,
   fixRemarkAnyway,
   remarksOf,
+  reopenItem,
+  runAgain,
+  skipStep,
+  unskipStep,
   type ItemChecks
 } from './work-items'
 
@@ -30,7 +40,12 @@ export class WorkPanel {
       checks: Pick<ChecksFiles, 'read' | 'update'>
       stats: Pick<SkillStats, 'update' | 'today'>
       sessions: Pick<SessionManager, 'enqueue'>
+      checkers: Pick<CheckSessions, 'start'>
+      // While a task's failed tests are fixed, only the tests check the fix: no checker starts.
+      fixingTests: (builderId: string) => boolean
       placeInSpace: (spaceId: string, names: string[]) => Promise<PresetResult>
+      // Wakes the orchestrator task the session builds, if any, so it moves on from the change.
+      itemChanged: (sessionId: string) => Promise<void>
     }
   ) {}
 
@@ -47,7 +62,7 @@ export class WorkPanel {
   }
 
   async fixAnyway(sessionId: string, itemId: string, finding: string): Promise<void> {
-    const session = this.live(sessionId)
+    const session = this.session(sessionId)
     const item = findItem(session.work, itemId)
     const file = await this.d.checks.read(chainOf(session))
     const remark = remarksOf(file.items[itemId] ?? emptyChecks(), item)
@@ -77,9 +92,71 @@ export class WorkPanel {
     await this.change(sessionId, itemId, dismissLook)
   }
 
+  // Needs the session's work tools. A fresh flow starts checkers for every waiting step of the item
+  // no live checker holds; any other flow asks the builder to run the step and report it.
+  async runStepAgain(sessionId: string, itemId: string, step: string): Promise<void> {
+    this.session(sessionId, workSession)
+    const run = this.d.store.read((state) => {
+      const found = flowSession(state, sessionId)
+      return (
+        found && {
+          fresh: found.flow.fresh !== undefined,
+          held: heldSteps(state, chainOf(found.session), itemId).has(step)
+        }
+      )
+    })
+    if (!run) throw new Error(t('work.runAgain.toolsOff'))
+    if (run.fresh && this.d.fixingTests(sessionId)) throw new Error(t('work.runAgain.fixingTests'))
+    if (run.fresh && run.held) throw new Error(t('work.runAgain.running', { step: stepName(step) }))
+    await this.changeAndWake(
+      sessionId,
+      itemId,
+      (item, checks) => ({ item: runAgain(item, checks, step), checks }),
+      ({ item }) =>
+        run.fresh
+          ? this.d.checkers.start(sessionId, itemId)
+          : this.tell(
+              sessionId,
+              tEnglish('work.runAgain.prompt', { skill: step, title: item.title, item: item.id })
+            )
+    )
+  }
+
+  // With no step left waiting, the builder gets the remarks still waiting for its decision.
+  async skipStep(sessionId: string, itemId: string, step: string): Promise<void> {
+    await this.changeAndWake(
+      sessionId,
+      itemId,
+      (item, checks) => skipStep(item, checks, step),
+      async (changed) => {
+        const toolsOn = this.d.store.read((state) => flowSession(state, sessionId) !== null)
+        const text = toolsOn && fixesPrompt(changed.item, changed.checks)
+        if (text) await this.tell(sessionId, text)
+      }
+    )
+  }
+
+  async unskipStep(sessionId: string, itemId: string, step: string): Promise<void> {
+    await this.changeAndWake(sessionId, itemId, (item, checks) => unskipStep(item, checks, step))
+  }
+
+  async closeItem(sessionId: string, itemId: string): Promise<void> {
+    await this.changeAndWake(sessionId, itemId, (item, checks) => ({
+      item: closeItem(item),
+      checks
+    }))
+  }
+
+  async reopenItem(sessionId: string, itemId: string): Promise<void> {
+    await this.changeAndWake(sessionId, itemId, (item, checks) => ({
+      item: reopenItem(item, checks),
+      checks
+    }))
+  }
+
   // The list clears when the agent starts a work item for these files.
   async checkUnchecked(sessionId: string): Promise<void> {
-    const files = this.live(sessionId).work?.unchecked ?? []
+    const files = this.session(sessionId).work?.unchecked ?? []
     if (files.length === 0) throw new Error(t('work.noUnchecked'))
     await this.d.sessions.enqueue(sessionId, {
       origin: 'message',
@@ -103,7 +180,7 @@ export class WorkPanel {
     const added = skills.filter((name) => !flow.skills.includes(name))
     const placed = added.length ? await this.place(before.spaceId, added) : null
     // Placement waits on the skills queue; the edit applies to the session as it is now.
-    const session = this.live(sessionId)
+    const session = this.session(sessionId)
     if (!session.skillFlow) throw new Error(t('work.notActive'))
     const edit = editFlow(session.skillFlow, session.work, skills)
     this.d.store.update((draft) => {
@@ -133,19 +210,61 @@ export class WorkPanel {
     return result
   }
 
-  // The work items stay; without a flow the tools, nudges and preamble rules are gone for later turns.
+  // Applies to new work only: items not done yet keep running under the flow until they are done.
   async turnOff(sessionId: string): Promise<void> {
-    this.live(sessionId)
+    if (!this.session(sessionId).skillFlow) throw new Error(t('work.checksOff'))
     this.d.store.update((draft) => {
       const target = draft.sessions.find(({ id }) => id === sessionId)
-      if (target) delete target.skillFlow
+      if (target) turnFlowOff(target)
     })
   }
 
-  private live(sessionId: string): Session {
-    const live = this.d.store.read((state) => flowSession(state, sessionId))
-    if (!live) throw new Error(t('work.notActive'))
-    return live.session
+  // Brings the tools back for open items whose flow was lost, then asks the agent to finish them;
+  // the line waits in the queue behind a running turn.
+  async restore(sessionId: string): Promise<void> {
+    let restored: string[] = []
+    this.d.store.update((draft) => {
+      const target = draft.sessions.find(({ id }) => id === sessionId)
+      const items = target ? openItemsWithoutFlow(target) : []
+      if (!target?.work || items.length === 0) return
+      target.work.flow = restoredFlow(items)
+      restored = items.map(({ id }) => id)
+    })
+    if (restored.length === 0) throw new Error(t('work.notLost'))
+    await this.tell(
+      sessionId,
+      tEnglish('work.restored', { items: new Intl.ListFormat('en').format(restored) })
+    )
+  }
+
+  // The author's changes to an item reach sessions that lost their flow too (workSession).
+  private session(
+    sessionId: string,
+    find: (state: AppState, id: string) => { session: Session } | null = flowSession
+  ): Session {
+    const found = this.d.store.read((state) => find(state, sessionId))
+    if (!found) throw new Error(t('work.notActive'))
+    return found.session
+  }
+
+  // The task is woken even when telling the agent fails, since the change is already saved. Woken
+  // after the agent is told, so the task sees the builder busy with the prompt.
+  private async changeAndWake<T extends { item: WorkItem; checks: ItemChecks }>(
+    sessionId: string,
+    itemId: string,
+    apply: (item: WorkItem, checks: ItemChecks) => T,
+    then?: (changed: T) => Promise<void>
+  ): Promise<void> {
+    const changed = await this.change(sessionId, itemId, apply)
+    try {
+      await then?.(changed)
+    } finally {
+      await this.d.itemChanged(sessionId)
+    }
+  }
+
+  private async tell(sessionId: string, text: string): Promise<void> {
+    await this.d.sessions.enqueue(sessionId, { origin: 'message', text, startsTurn: true })
   }
 
   private async change<T extends { item: WorkItem; checks: ItemChecks }>(
@@ -153,12 +272,12 @@ export class WorkPanel {
     itemId: string,
     apply: (item: WorkItem, checks: ItemChecks) => T
   ): Promise<T> {
-    const session = this.live(sessionId)
+    const session = this.session(sessionId, workSession)
     return changeItem(
       this.d,
       sessionId,
       chainOf(session),
-      () => this.live(sessionId).work,
+      () => this.session(sessionId, workSession).work,
       itemId,
       apply
     )

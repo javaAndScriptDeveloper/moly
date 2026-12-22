@@ -83,10 +83,10 @@ it('a CLI whose launcher cannot be resolved carries why and does not block the o
   vi.mocked(findCliOnPath)
     .mockResolvedValueOnce(fakeCommand(binDir, 'claude'))
     .mockResolvedValueOnce(null)
-    .mockRejectedValueOnce(new Error('grok.cmd starts no program Moly Lab can run'))
+    .mockRejectedValueOnce(new Error('grok.cmd starts no program Moly can run'))
   expect(await readCliVersions(binDir)).toEqual({
     current: { claude: '2.1.230', codex: null, grok: null },
-    readErrors: { ...NO_READ_ERRORS, grok: 'grok.cmd starts no program Moly Lab can run' }
+    readErrors: { ...NO_READ_ERRORS, grok: 'grok.cmd starts no program Moly can run' }
   })
 })
 
@@ -138,7 +138,7 @@ it("grok's version is read; 1.0.78 shows grokUnchecked and leaves the Claude/Cod
     expect.objectContaining({ PATH: binDir })
   )
   expect(grokUncheckedNotice(current)).toBe(
-    `Grok 1.0.78 has not been checked with Moly Lab (checked: ${GROK_CHECKED_VERSION}).`
+    `Grok 1.0.78 has not been checked with Moly (checked: ${GROK_CHECKED_VERSION}).`
   )
   expect(grokUncheckedNotice({ ...current, grok: GROK_CHECKED_VERSION })).toBeNull()
   expect(grokUncheckedNotice({ ...current, grok: null })).toBeNull()
@@ -307,7 +307,7 @@ it('peer-refused passes only when the control received the ping and the Moly ses
   })
   expect(peerVerdict({ control: false, moly: true })).toEqual({
     ok: false,
-    detail: 'A message from another session reached the Moly Lab session'
+    detail: 'A message from another session reached the Moly session'
   })
 })
 
@@ -321,7 +321,7 @@ it('cross-space messaging passes only with delivery to the control, or with one 
   })
   expect(crossSpaceVerdict({ control: true, moly: false })).toEqual({
     ok: true,
-    detail: 'The ping from another space reached the control session and not the Moly Lab session'
+    detail: 'The ping from another space reached the control session and not the Moly session'
   })
 })
 

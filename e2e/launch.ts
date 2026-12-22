@@ -45,6 +45,8 @@ export async function launchApp(
     args: ['.'],
     env: {
       ...process.env,
+      // Gates the CLI updater off; see src/main/index.ts.
+      MOLY_AGENT_COMMAND: fakeAgentCommand(),
       ...env,
       ...makeTestHome(isolatedHome(env.MOLY_USER_DATA), hostPlatform),
       MOLY_TEST_HIDDEN: '1',
@@ -93,7 +95,6 @@ export async function launch(
   const app = await launchApp({
     MOLY_USER_DATA: join(dir, 'user-data'),
     MOLY_WORKTREE_ROOT: join(dir, 'worktrees'),
-    MOLY_AGENT_COMMAND: fakeAgentCommand(),
     FAKE_AGENT_HOLD_INIT: hold,
     ...(seededEnv ?? {})
   })

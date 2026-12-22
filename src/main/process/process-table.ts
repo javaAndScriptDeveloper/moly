@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { t } from '../../renderer/src/strings/t'
 import { runFile, runFileSync } from './spawn'
 import { splitLines } from '../../shared/lines'
+import type { ProcessIdentity } from '../../shared/types'
 
 export interface ProcessRow {
   pid: number
@@ -11,11 +12,6 @@ export interface ProcessRow {
   startedAt: number
   /** null for processes Windows will not describe. */
   commandLine: string | null
-}
-
-export interface ProcessIdentity {
-  pid: number
-  startedAt: number
 }
 
 export interface ProcessTable {

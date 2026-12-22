@@ -1,15 +1,21 @@
 import type { AppState, CheckerRole, Session, SessionSkillFlow, WorkItem } from '../../shared/types'
 import { hasWorkRunning, isLiveSession } from '../../shared/sessions'
+import { workFlow } from '../../shared/work-flow'
 import { tEnglish } from '../../renderer/src/strings/t'
 import { chainOf } from './chain'
 import { flowSession } from './flow-session'
-import { MAX_NUDGES } from './nudge-policy'
+import {
+  heldSteps,
+  MAX_NUDGES,
+  turnRunningOrQueued,
+  type WorkEvidence
+} from '../../shared/work-step-state'
 import { itemStatus, type ItemChecks } from './work-items'
 
 export interface CheckerView {
   checker: Session
   role: CheckerRole
-  // The live session of the checked chain; null once that chain is gone or has no skill flow.
+  // The live session of the checked chain; null once that chain is gone or its items run under no flow.
   owner: Session | null
   // The checked item in the owner's work; null once it is gone.
   item: WorkItem | null
@@ -39,30 +45,11 @@ export function checkerOf(state: AppState, sessionId: string): CheckerView | nul
   return { checker, role, owner, item }
 }
 
-type CheckerState = Pick<AppState, 'sessions' | 'pendingPrompts'>
-
-// The steps of an item a live checker is on; one that gave up after its reminders holds none.
-function heldSteps(state: CheckerState, chain: string, item: string): Set<string> {
-  return new Set(
-    state.sessions.flatMap((session) => {
-      const role = session.checker
-      return role &&
-        isLiveSession(session) &&
-        checkerWorking(state, session) &&
-        role.chain === chain &&
-        role.item === item &&
-        role.reminders <= MAX_NUDGES
-        ? [role.step]
-        : []
-    })
-  )
-}
-
 // The steps of a built item that no live checker holds yet; none unless the flow checks in fresh sessions.
 export function checksToStart(
   flow: SessionSkillFlow,
   item: WorkItem,
-  state: CheckerState,
+  state: WorkEvidence,
   chain: string
 ): string[] {
   if (!flow.fresh || item.state !== 'checking') return []
@@ -73,8 +60,8 @@ export function checksToStart(
 }
 
 // A check of the builder's work waits with no live checker on it: its checker gave up or never started.
-export function checksUnattended(builder: Session, state: CheckerState): boolean {
-  const flow = builder.skillFlow
+export function checksUnattended(builder: Session, state: WorkEvidence): boolean {
+  const flow = workFlow(builder)
   if (!flow) return false
   const chain = chainOf(builder)
   return (builder.work?.items ?? []).some(
@@ -84,7 +71,7 @@ export function checksUnattended(builder: Session, state: CheckerState): boolean
 
 // The items whose waiting checks a live checker is on, so the session that wrote them waits for the
 // remarks instead of being nudged.
-export function checkedApart(state: CheckerState, chain: string, items: WorkItem[]): Set<string> {
+export function checkedApart(state: WorkEvidence, chain: string, items: WorkItem[]): Set<string> {
   return new Set(
     items
       .filter((item) => {
@@ -101,22 +88,10 @@ export function staleCheckers(state: AppState): string[] {
   return state.sessions.flatMap((session) => {
     const view = checkerOf(state, session.id)
     if (!view || hasWorkRunning(session)) return []
-    return !checkerWorking(state, session) || view.role.reported || !stepWaiting(view)
+    return !turnRunningOrQueued(state, session) || view.role.reported || !stepWaiting(view)
       ? [session.id]
       : []
   })
-}
-
-function checkerWorking(state: CheckerState, session: Session): boolean {
-  return (
-    hasWorkRunning(session) ||
-    (session.status !== 'error' &&
-      session.quitWork === undefined &&
-      state.pendingPrompts.some(
-        (prompt) =>
-          prompt.sessionId === session.id && prompt.status === 'queued' && prompt.startsTurn
-      ))
-  )
 }
 
 export function checkerRefusal(
@@ -178,7 +153,7 @@ export function checkerBrief(
   const task = state.tasks.find(({ id }) => id === session.taskId)
   if (!view?.item || !task) return undefined
   const { item } = view
-  const document = view.owner?.skillFlow?.fresh?.document
+  const document = view.owner && workFlow(view.owner)?.fresh?.document
   const { recheck } = item
   return {
     title: item.title,

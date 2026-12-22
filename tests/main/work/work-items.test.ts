@@ -1,6 +1,9 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
+import { changeItem } from '../../../src/main/work/save-item'
+import type { Stats } from '../../../src/main/work/stats'
 import {
+  closeItem,
   dismissLook,
   dismissRemark,
   emptyChecks,
@@ -12,12 +15,15 @@ import {
   recheckOf,
   reportCheck,
   remarksOf,
+  reopenItem,
   reportFixes,
+  skipStep,
   startWork,
   stepsLeft,
   ticketWork,
   workInput,
   type Finding,
+  unskipStep,
   type ItemChecks
 } from '../../../src/main/work/work-items'
 import type { WorkItem } from '../../../src/shared/types'
@@ -764,5 +770,133 @@ describe('what needs a look', () => {
     )
     expect(work.unchecked).toEqual([])
     expect(work.landed).toBe(true)
+  })
+})
+
+describe('skipping a step and closing an item', () => {
+  it('keeps a skip as a report, so the fixes stop waiting on it and a later report survives it', () => {
+    const { item, checks } = built()
+    const reviewed = reportCheck(item, checks, { step: 'review', fresh: true, findings: [] }, [])
+    const skipped = skipStep(reviewed.item, reviewed.checks, 'audit')
+    expect(skipped.item.steps.map(({ status }) => status)).toEqual(['passed', 'skipped'])
+    expect(skipped.item.state).toBe('done')
+    expect(skipped.checks.reports.audit).toEqual({ fresh: false, findings: [], skipped: true })
+    const again = reportCheck(
+      skipped.item,
+      skipped.checks,
+      { step: 'review', fresh: true, findings: [finding()] },
+      []
+    )
+    expect(again.item.steps[1].status).toBe('skipped')
+    expect(() => reportFixes(again.item, again.checks, [])).not.toThrow(/checks left/i)
+    const late = reportCheck(
+      again.item,
+      again.checks,
+      { step: 'audit', fresh: true, findings: [] },
+      []
+    )
+    expect(late.item.steps[1].status).toBe('passed')
+  })
+
+  it('takes a stuck item back to checking, and refuses a step that already reported', () => {
+    const { item, checks } = built()
+    const stuck: WorkItem = { ...item, state: 'stuck', stuckReason: 'gone', nudges: 2 }
+    const skipped = skipStep(stuck, checks, 'review')
+    expect(skipped.item).toMatchObject({ state: 'checking', nudges: 0 })
+    expect(skipped.item).not.toHaveProperty('stuckReason')
+    expect(() => skipStep(skipped.item, skipped.checks, 'review')).toThrow(/already skipped/)
+    const reported = reportCheck(item, checks, { step: 'review', fresh: true, findings: [] }, [])
+    expect(() => skipStep(reported.item, reported.checks, 'review')).toThrow(/already reported/)
+  })
+
+  it('refuses to skip or close an item still being built', () => {
+    const { item } = startWork(undefined, 'root', FLOW, { title: 'Add a dark theme' })
+    expect(() => skipStep(item, emptyChecks(), 'review')).toThrow(/still being built, so/)
+    expect(() => closeItem(item)).toThrow(/still being built, so/)
+  })
+
+  it('undoes a skip back to waiting, and only a skip', () => {
+    const { item, checks } = built()
+    const skipped = skipStep(item, checks, 'review')
+    const undone = unskipStep(skipped.item, skipped.checks, 'review')
+    expect(undone.item.steps[0].status).toBe('waiting')
+    expect(undone.checks.reports).toEqual({})
+    expect(() => unskipStep(undone.item, undone.checks, 'review')).toThrow(/not skipped/)
+  })
+
+  it('closes an item as done with its findings, keeps it done on late reports, and reopens it', () => {
+    const { item, checks } = built()
+    const stuck: WorkItem = { ...item, state: 'stuck', stuckReason: 'gone' }
+    const closed = closeItem(stuck)
+    expect(closed).toMatchObject({ state: 'done', closed: true })
+    expect(closed).not.toHaveProperty('stuckReason')
+    expect(() => closeItem(closed)).toThrow(/already done/)
+    const late = reportCheck(
+      closed,
+      checks,
+      { step: 'review', fresh: true, findings: [finding()] },
+      []
+    )
+    expect(late.item).toMatchObject({ state: 'done', closed: true, fixes: 'waiting' })
+    const reopened = reopenItem(late.item, late.checks)
+    expect(reopened.state).toBe('checking')
+    expect(reopened).not.toHaveProperty('closed')
+    expect(() => reopenItem(reopened, late.checks)).toThrow(/not closed/)
+  })
+
+  it('counts an item only once it is done with no skip and not closed, with every step', async () => {
+    const { item, checks } = built()
+    let current = closeItem(item)
+    let file: { items: Record<string, ItemChecks> } = { items: { W1: checks } }
+    let totals: Stats = { days: {} }
+    const d = {
+      store: { update: vi.fn() },
+      checks: {
+        update: async <T>(
+          _chain: string,
+          change: (held: typeof file) => { file: typeof file; result: T },
+          saved: (result: T) => void
+        ): Promise<T> => {
+          const next = change(file)
+          file = next.file
+          saved(next.result)
+          return next.result
+        }
+      },
+      stats: {
+        today: () => '2026-12-21',
+        update: async (change: (held: Stats) => Stats): Promise<void> => {
+          totals = change(totals)
+        }
+      }
+    }
+    const run = async (
+      apply: (item: WorkItem, checks: ItemChecks) => { item: WorkItem; checks: ItemChecks }
+    ): Promise<void> => {
+      current = (
+        await changeItem(
+          d,
+          'S',
+          'root',
+          () => ({ chain: 'root', items: [current], unchecked: [] }),
+          'W1',
+          apply
+        )
+      ).item
+    }
+    await run((open, held) =>
+      reportCheck(open, held, { step: 'review', fresh: true, findings: [] }, [])
+    )
+    await run((open, held) => skipStep(open, held, 'audit'))
+    expect(totals.days).toEqual({})
+    expect(file.items.W1.counted).toBeUndefined()
+    await run((open, held) => ({ item: reopenItem(open, held), checks: held }))
+    expect(current.state).toBe('done')
+    expect(totals.days).toEqual({})
+    await run((open, held) => unskipStep(open, held, 'audit'))
+    await run((open, held) =>
+      reportCheck(open, held, { step: 'audit', fresh: true, findings: [] }, [])
+    )
+    expect(Object.keys(totals.days['2026-12-21'])).toEqual(['review', 'audit'])
   })
 })

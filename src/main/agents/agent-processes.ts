@@ -1,14 +1,10 @@
-import { runFileSync } from '../process/spawn'
 import type { AgentProcess } from '../../shared/types'
 import { t } from '../../renderer/src/strings/t'
 import type { StateStore } from '../store'
-import { terminateProcessGroup } from './process-group'
-import { splitLines } from '../../shared/lines'
+import { endAgentProcesses } from './end-agent-processes'
 import type { Platform } from '../../shared/platform'
 import { identityIn, ProcessTableError, readProcessTable } from '../process/process-table'
 import { stopWindowsTree, type StopTree } from '../process/windows-tree'
-
-export const AGENT_GROUP_MARKER = 'MOLY_AGENT_GROUP_ID'
 
 function sameProcess(a: AgentProcess, b: AgentProcess): boolean {
   return a.pid === b.pid && a.token === b.token
@@ -49,17 +45,29 @@ export async function forgetAgentProcess(store: StateStore, record: AgentProcess
   await store.flush()
 }
 
-/** Stops what the last run's agents left. Throws instead of starting while one may still be running. */
+/**
+ * Ends what the last run's agents left on macOS: each record's group and its processes outside the group, found
+ * by marker and by recorded pid. A record whose stop failed stays for the next start. Throws instead of starting
+ * while one may still be running.
+ */
 export async function sweepAgentProcesses(
   store: StateStore,
   on: Platform,
   stopTree: StopTree = stopWindowsTree
 ): Promise<void> {
   if (on === 'windows') return sweepWindowsTrees(store, stopTree)
+  let failure: unknown
   for (const record of store.get().agentProcesses) {
-    await terminateProcessGroup(record.pid, () => ownsGroup(record))
-    await forgetAgentProcess(store, record)
+    try {
+      await endAgentProcesses(record, (current) => rememberAgentProcess(store, current), {
+        verifyGroup: true
+      })
+      await forgetAgentProcess(store, record)
+    } catch (error) {
+      failure ??= error
+    }
   }
+  if (failure !== undefined) throw failure
 }
 
 // Concurrent, so the stops share one table read. A stop that failed keeps its record for the next start.
@@ -85,27 +93,4 @@ async function sweepWindowsTrees(store: StateStore, stopTree: StopTree): Promise
   const unreadable = failures.find((reason) => reason instanceof ProcessTableError)
   if (unreadable) throw new Error(t('errors.agentProcessInspectionFailed'), { cause: unreadable })
   if (failures.length > 0) throw failures[0]
-}
-
-// The marker survives in descendants when stdin EOF has already ended the group leader.
-function ownsGroup(record: AgentProcess): boolean {
-  let output: string
-  try {
-    output = runFileSync('/bin/ps', ['eww', '-axo', 'pgid=,command='], {
-      timeout: 5000,
-      maxBuffer: 16 * 1024 * 1024,
-      stdio: ['ignore', 'pipe', 'pipe']
-    })
-  } catch {
-    // ps includes other processes' environments; never expose its output in an error.
-    throw new Error(t('errors.agentProcessInspectionFailed'))
-  }
-  return groupOwnedBy(output, record)
-}
-
-export function groupOwnedBy(psOutput: string, record: AgentProcess): boolean {
-  return splitLines(psOutput).some((line) => {
-    const [group, ...command] = line.trim().split(/\s+/)
-    return Number(group) === record.pid && command.includes(`${AGENT_GROUP_MARKER}=${record.token}`)
-  })
 }

@@ -103,7 +103,11 @@ export type Decision = Omit<z.output<typeof decisionSchema>, 'finding'> & {
 
 // Everything a work item's checks and fixes reported; kept out of state.json.
 export interface ItemChecks {
-  reports: Record<string, { fresh: boolean; findings: Finding[]; confirmed?: number }>
+  // skipped: the author skipped the step; a later report of the step replaces it.
+  reports: Record<
+    string,
+    { fresh: boolean; findings: Finding[]; confirmed?: number; skipped?: true }
+  >
   decisions: Record<string, Decision>
   nextFinding: number
   // The day the item was counted in the skill totals; set once, when it first reaches done.
@@ -349,6 +353,78 @@ export function reportFixes(
   return { item: settle(item, updated), checks: updated }
 }
 
+// The author skipped a step no report came for. The skip is kept as a report in the checks file,
+// since settle rebuilds the steps from the reports.
+export function skipStep(
+  item: WorkItem,
+  checks: ItemChecks,
+  step: string
+): { item: WorkItem; checks: ItemChecks } {
+  assertAuthorStep(item, step)
+  if (checks.reports[step]?.skipped)
+    throw new Error(t('work.skip.skipped', { step: stepName(step) }))
+  if (checks.reports[step]) throw new Error(t('work.skip.reported', { step: stepName(step) }))
+  const updated: ItemChecks = {
+    ...checks,
+    reports: { ...checks.reports, [step]: { fresh: false, findings: [], skipped: true } }
+  }
+  return { item: settle(reopened(item), updated), checks: updated }
+}
+
+export function unskipStep(
+  item: WorkItem,
+  checks: ItemChecks,
+  step: string
+): { item: WorkItem; checks: ItemChecks } {
+  assertAuthorStep(item, step)
+  if (!checks.reports[step]?.skipped)
+    throw new Error(t('work.skip.notSkipped', { step: stepName(step) }))
+  const reports = { ...checks.reports }
+  delete reports[step]
+  const updated: ItemChecks = { ...checks, reports }
+  return { item: settle(reopened(item), updated), checks: updated }
+}
+
+// The author runs again a step no report came for: the item carries on checking with it waiting.
+export function runAgain(item: WorkItem, checks: ItemChecks, step: string): WorkItem {
+  assertAuthorStep(item, step)
+  if (item.state === 'done') throw new Error(t('work.runAgain.done', { item: item.id }))
+  if (checks.reports[step]) throw new Error(t('work.runAgain.notWaiting', { step: stepName(step) }))
+  return reopened(item)
+}
+
+// The author closed the item with the findings it has so far: it counts as done, though not in the
+// skill totals, and reports that still come in are kept without opening it again.
+export function closeItem(item: WorkItem): WorkItem {
+  assertAuthorBuilt(item)
+  if (item.state === 'done') throw new Error(t('work.close.done', { item: item.id }))
+  return { ...reopened(item), state: 'done', closed: true }
+}
+
+export function reopenItem(item: WorkItem, checks: ItemChecks): WorkItem {
+  if (!item.closed) throw new Error(t('work.close.notClosed', { item: item.id }))
+  const next = reopened(item)
+  delete next.closed
+  return settle(next, checks)
+}
+
+// An item counts in the skill totals only once every check of it ran: never while the author has
+// closed it or skipped one of its steps, since both can be undone and the checks finished.
+export function countable(item: Pick<WorkItem, 'state' | 'closed' | 'steps'>): boolean {
+  return (
+    item.state === 'done' && !item.closed && !item.steps.some(({ status }) => status === 'skipped')
+  )
+}
+
+// The item carries on checking: what stopped it, and the nudges since, are dropped.
+export function reopened(item: WorkItem): WorkItem {
+  const next: WorkItem = { ...item, state: 'checking', nudges: 0 }
+  delete next.dismissed
+  delete next.stuckReason
+  delete next.stuckKind
+  return next
+}
+
 // The user has seen what needs a look on the item: its declined blockers, or its stuck state.
 export function dismissLook(
   item: WorkItem,
@@ -479,6 +555,16 @@ function assertBuilt(item: WorkItem): void {
   if (item.state === 'building') throw new Error(tEnglish('work.notBuilt', { item: item.id }))
 }
 
+// The author's own actions refuse in the author's language; an agent never calls them.
+function assertAuthorBuilt(item: WorkItem): void {
+  if (item.state === 'building') throw new Error(t('work.skip.building', { item: item.id }))
+}
+
+function assertAuthorStep(item: WorkItem, step: string): void {
+  assertAuthorBuilt(item)
+  assertStep(item, step)
+}
+
 function assertStep(item: WorkItem, step: string): void {
   assertBuilt(item)
   if (!item.steps.some(({ skill }) => skill === step))
@@ -572,13 +658,13 @@ function undecided(checks: ItemChecks): Finding[] {
 function settle(item: WorkItem, checks: ItemChecks): WorkItem {
   const steps = item.steps.map(({ skill }) => {
     const report = checks.reports[skill]
-    return report
-      ? {
-          skill,
-          status: report.fresh ? ('passed' as const) : ('self-check' as const),
-          findings: report.findings.length
-        }
-      : { skill, status: 'waiting' as const, findings: 0 }
+    if (!report) return { skill, status: 'waiting' as const, findings: 0 }
+    const status: WorkItem['steps'][number]['status'] = report.skipped
+      ? 'skipped'
+      : report.fresh
+        ? 'passed'
+        : 'self-check'
+    return { skill, status, findings: report.findings.length }
   })
   const findings = allFindings(checks)
   const inItem = findings.filter(({ scope }) => scope === 'item')
@@ -600,7 +686,7 @@ function settle(item: WorkItem, checks: ItemChecks): WorkItem {
         applied: counted.filter(({ outcome }) => outcome === 'applied').length,
         rejected: counted.filter(({ outcome }) => outcome === 'rejected').length
       },
-      state: item.state === 'building' ? 'building' : complete ? 'done' : 'checking',
+      state: item.state === 'building' ? 'building' : complete || item.closed ? 'done' : 'checking',
       nudges: 0
     },
     checks

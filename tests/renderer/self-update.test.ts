@@ -24,10 +24,10 @@ async function shown(
   return { container, changed }
 }
 
-it("offers the switch, off, in Moly Lab's own source and turns it on", async () => {
+it("offers the switch, off, in Moly's own source and turns it on", async () => {
   const { container, changed } = await shown(true)
   const toggle = container.querySelector<HTMLButtonElement>(
-    '[aria-label="Update Moly Lab from its own project"]'
+    '[aria-label="Update Moly from its own project"]'
   )
   expect(toggle?.getAttribute('aria-checked')).toBe('false')
   await act(async () => toggle?.click())

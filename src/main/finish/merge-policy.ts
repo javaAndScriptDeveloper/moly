@@ -79,6 +79,8 @@ export function taskPreamble(i: {
   branch: string
   ticket?: TicketRef | null
   skillFlow?: SessionSkillFlow
+  // The session's own flow is off and skillFlow is the one its open items still run under.
+  checksOnly?: boolean
   orchestrator?: boolean
   planner?: boolean
   // The English name of the language the author reads, for agent-written summaries and replies.
@@ -100,7 +102,7 @@ export function taskPreamble(i: {
     tEnglish('mergeGuards.worktree', { branch: i.branch }),
     tEnglish(`mergeGuards.${i.hasRemote ? i.policy : localGuard}`, { branch: i.defaultBranch }),
     linkedTicketRule(i.ticket),
-    ...(i.skillFlow ? skillFlowRules(i.skillFlow) : []),
+    ...(i.skillFlow ? skillFlowRules(i.skillFlow, !i.checksOnly) : []),
     ...lessons
   ].filter((line) => line !== null)
   return wrapRules(lines)

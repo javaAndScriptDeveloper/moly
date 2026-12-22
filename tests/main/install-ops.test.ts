@@ -72,7 +72,7 @@ describe('readJournal', () => {
   it('refuses a journal it cannot make sense of', async () => {
     writeFileSync(join(work, 'journal.json'), '{"version":2}')
     await expect(readJournal(work)).rejects.toThrow(
-      `Moly Lab could not read the update journal at ${join(work, 'journal.json')}.`
+      `Moly could not read the update journal at ${join(work, 'journal.json')}.`
     )
   })
 })

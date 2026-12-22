@@ -556,6 +556,19 @@ function nullableString(value: unknown): boolean {
   return value === null || typeof value === 'string'
 }
 
+function validOutsideProcesses(value: unknown): boolean {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (entry) =>
+        isRecord(entry) &&
+        isPositiveInteger(entry['pid']) &&
+        Number(entry['pid']) > 1 &&
+        isPositiveInteger(entry['startedAt'])
+    )
+  )
+}
+
 function optional(value: unknown, valid: (value: unknown) => boolean): boolean {
   return value === undefined || valid(value)
 }
@@ -613,12 +626,26 @@ function validCost(cost: unknown): boolean {
   )
 }
 
+function validSessionFlow(flow: unknown): boolean {
+  return (
+    isRecord(flow) &&
+    typeof flow['name'] === 'string' &&
+    stringList(flow['skills']) &&
+    optional(
+      flow['fresh'],
+      (fresh) =>
+        isRecord(fresh) && optional(fresh['document'], (document) => typeof document === 'string')
+    )
+  )
+}
+
 function validWork(work: unknown): boolean {
   return (
     isRecord(work) &&
     typeof work['chain'] === 'string' &&
     stringList(work['unchecked']) &&
     optional(work['landed'], (landed) => landed === true) &&
+    optional(work['flow'], validSessionFlow) &&
     rows(work['items'], ['id', 'title']) &&
     work['items'].every(
       (item) =>
@@ -631,6 +658,8 @@ function validWork(work: unknown): boolean {
         optional(item['stuckReason'], (reason) => typeof reason === 'string') &&
         optional(item['stuckKind'], (kind) => oneOf(kind, STOP_KINDS)) &&
         optional(item['forTicket'], (forTicket) => forTicket === true) &&
+        optional(item['closed'], (closed) => closed === true) &&
+        optional(item['lastReportAt'], validDate) &&
         rows(item['steps'], ['skill']) &&
         item['steps'].every(
           (step) =>
@@ -639,6 +668,10 @@ function validWork(work: unknown): boolean {
         validCounts(item['counts'])
     )
   )
+}
+
+function validDate(value: unknown): boolean {
+  return typeof value === 'string' && Number.isFinite(Date.parse(value))
 }
 
 function validCounts(counts: unknown): boolean {
@@ -968,8 +1001,6 @@ function validSavedPreview(value: unknown): boolean {
 }
 
 function validOutsideApps(value: unknown): boolean {
-  const date = (value: unknown): boolean =>
-    typeof value === 'string' && Number.isFinite(Date.parse(value))
   return (
     isRecord(value) &&
     typeof value.enabled === 'boolean' &&
@@ -977,8 +1008,8 @@ function validOutsideApps(value: unknown): boolean {
     value.connections.every(
       (connection) =>
         /^[a-f0-9]{64}$/.test(String(connection.tokenHash)) &&
-        date(connection.createdAt) &&
-        (connection.lastCalledAt === null || date(connection.lastCalledAt)) &&
+        validDate(connection.createdAt) &&
+        (connection.lastCalledAt === null || validDate(connection.lastCalledAt)) &&
         Object.keys(connection).every((key) =>
           ['id', 'label', 'spaceId', 'tokenHash', 'createdAt', 'lastCalledAt'].includes(key)
         )
@@ -994,8 +1025,6 @@ function validTurnRows(turns: unknown): turns is Record<string, unknown>[] {
 }
 
 function validSchedules(value: unknown): boolean {
-  const date = (value: unknown): boolean =>
-    typeof value === 'string' && Number.isFinite(Date.parse(value))
   return (
     rows(value, ['taskId', 'agent', 'prompt', 'time']) &&
     value.every(
@@ -1004,12 +1033,12 @@ function validSchedules(value: unknown): boolean {
         Array.isArray(schedule['days']) &&
         validDays(schedule['days']) &&
         SCHEDULE_TIME.test(String(schedule['time'])) &&
-        (schedule['pausedAt'] === null || date(schedule['pausedAt'])) &&
-        (schedule['resumedAt'] === null || date(schedule['resumedAt'])) &&
+        (schedule['pausedAt'] === null || validDate(schedule['pausedAt'])) &&
+        (schedule['resumedAt'] === null || validDate(schedule['resumedAt'])) &&
         rows(schedule['runs'], ['at', 'outcome']) &&
         schedule['runs'].every(
           (run) =>
-            date(run['at']) &&
+            validDate(run['at']) &&
             oneOf(run['outcome'], SCHEDULE_OUTCOMES) &&
             nullableString(run['sessionId'])
         )
@@ -1085,7 +1114,8 @@ export function validStateShape(value: unknown): value is Record<string, unknown
             isPositiveInteger(entry['pid']) &&
             Number(entry['pid']) > 1 &&
             /^[a-zA-Z0-9-]+$/.test(String(entry['token'])) &&
-            optional(entry['startedAt'], isPositiveInteger)
+            optional(entry['startedAt'], isPositiveInteger) &&
+            optional(entry['outside'], validOutsideProcesses)
         )
     ) &&
     validAccounts(value) &&
@@ -1116,19 +1146,7 @@ export function validStateShape(value: unknown): value is Record<string, unknown
         optional(session['waitingForConnection'], (value) => typeof value === 'boolean') &&
         optional(session['recoveryExhausted'], (value) => typeof value === 'boolean') &&
         optional(session['preview'], validSavedPreview) &&
-        optional(
-          session['skillFlow'],
-          (flow) =>
-            isRecord(flow) &&
-            typeof flow['name'] === 'string' &&
-            stringList(flow['skills']) &&
-            optional(
-              flow['fresh'],
-              (fresh) =>
-                isRecord(fresh) &&
-                optional(fresh['document'], (document) => typeof document === 'string')
-            )
-        ) &&
+        optional(session['skillFlow'], validSessionFlow) &&
         optional(session['cost'], validCost) &&
         optional(session['work'], validWork) &&
         optional(session['checker'], validChecker) &&

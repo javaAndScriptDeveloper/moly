@@ -19,7 +19,7 @@ export const windowsEs: Translation<'es'> = {
   },
   higgsfield: {
     storageFailed:
-      'No se pudo guardar el acceso a Higgsfield en el almacén cifrado de Moly Lab. Vuelve a entrar.'
+      'No se pudo guardar el acceso a Higgsfield en el almacén cifrado de Moly. Vuelve a entrar.'
   },
   skillBackup: {
     description:
@@ -64,24 +64,23 @@ export const windowsEs: Translation<'es'> = {
     configSharedNote: 'Compartidos: vienen de ~\\.claude y ~\\.codex.'
   },
   spaceAccounts: {
-    lead: 'Las sesiones de este espacio usan solo estas cuentas y empiezan en la que más margen tiene. Moly Lab rechaza los comandos habituales que las cambian, pero los agentes se ejecutan con tu usuario de Windows, así que no puede impedir que uno lea los accesos de tus otros espacios.'
+    lead: 'Las sesiones de este espacio usan solo estas cuentas y empiezan en la que más margen tiene. Moly rechaza los comandos habituales que las cambian, pero los agentes se ejecutan con tu usuario de Windows, así que no puede impedir que uno lea los accesos de tus otros espacios.'
   },
   spaceCommits: {
     fromMac: 'Desde tu equipo'
   },
   projectSecrets: {
-    lead: 'Los valores se quedan en el almacén cifrado de Moly Lab. Cada sesión nueva de este proyecto recibe cada uno como variable de entorno con ese nombre. Moly nunca muestra un valor, y a los agentes nunca se les da uno en el resultado de una herramienta.'
+    lead: 'Los valores se quedan en el almacén cifrado de Moly. Cada sesión nueva de este proyecto recibe cada uno como variable de entorno con ese nombre. Moly nunca muestra un valor, y a los agentes nunca se les da uno en el resultado de una herramienta.'
   },
   mcp: {
-    lead: 'Configura un servidor una vez y actívalo en los espacios y proyectos que lo usan. Los secretos se quedan en el almacén cifrado de Moly Lab y llegan a las sesiones al iniciarse.',
+    lead: 'Configura un servidor una vez y actívalo en los espacios y proyectos que lo usan. Los secretos se quedan en el almacén cifrado de Moly y llegan a las sesiones al iniciarse.',
     stored: 'Guardado cifrado',
     checking: 'Revisando el almacén cifrado',
     unread: 'No se pudo leer el almacén cifrado',
     inKeychain: 'guardado cifrado',
     import: {
-      keychain:
-        'Los valores se copian al almacén cifrado de Moly Lab. Nada se guarda en texto plano.',
-      copied: '{names}: el valor se copia al almacén cifrado de Moly Lab.'
+      keychain: 'Los valores se copian al almacén cifrado de Moly. Nada se guarda en texto plano.',
+      copied: '{names}: el valor se copia al almacén cifrado de Moly.'
     }
   },
   shortcuts: {
@@ -173,47 +172,46 @@ export const windowsEs: Translation<'es'> = {
   linear: {
     accounts: {
       migrationFailed:
-        'No se pudo terminar de migrar las conexiones de Linear guardadas. Reinicia Moly Lab.',
+        'No se pudo terminar de migrar las conexiones de Linear guardadas. Reinicia Moly.',
       migrationSkipped:
-        'No se pudieron mover {count} claves de Linear guardadas. Se conservaron sus entradas de servidor. Reinicia Moly Lab.',
+        'No se pudieron mover {count} claves de Linear guardadas. Se conservaron sus entradas de servidor. Reinicia Moly.',
       migrationCleanupFailed:
-        'Las conexiones de Linear se migraron, pero no se pudieron eliminar algunos secretos antiguos del almacén cifrado de Moly Lab.',
+        'Las conexiones de Linear se migraron, pero no se pudieron eliminar algunos secretos antiguos del almacén cifrado de Moly.',
       cleanupFailed:
-        'No se pudo eliminar la clave de Linear del almacén cifrado de Moly Lab. Inténtalo de nuevo.'
+        'No se pudo eliminar la clave de Linear del almacén cifrado de Moly. Inténtalo de nuevo.'
     },
     tools: {
-      keyUnreadable:
-        'Moly Lab no pudo leer la clave de Linear de este espacio en su almacén cifrado.'
+      keyUnreadable: 'Moly no pudo leer la clave de Linear de este espacio en su almacén cifrado.'
     },
     key: {
       detail:
-        'Elige una cuenta de Linear en Cuentas, en los ajustes de este espacio. Las credenciales se quedan en el almacén cifrado de Moly Lab; los agentes llegan a Linear a través de Moly Lab.',
+        'Elige una cuenta de Linear en Cuentas, en los ajustes de este espacio. Las credenciales se quedan en el almacén cifrado de Moly; los agentes llegan a Linear a través de Moly.',
       missing: '{server} no tiene clave en el almacén cifrado'
     }
   },
   errors: {
     retiredSecretCleanupFailed:
-      'No se pudo quitar del almacén cifrado de Moly Lab un token de una integración retirada. Moly Lab lo reintentará en el próximo inicio.',
+      'No se pudo quitar del almacén cifrado de Moly un token de una integración retirada. Moly lo reintentará en el próximo inicio.',
     images: {
       migrationSkipped:
-        'No se pudieron mover {count} claves de Linear guardadas. Se conservaron sus entradas de servidor. Reinicia Moly Lab.',
+        'No se pudieron mover {count} claves de Linear guardadas. Se conservaron sus entradas de servidor. Reinicia Moly.',
       migrationCleanupFailed:
-        'Las conexiones de Linear se migraron, pero no se pudieron eliminar algunos secretos antiguos del almacén cifrado de Moly Lab.'
+        'Las conexiones de Linear se migraron, pero no se pudieron eliminar algunos secretos antiguos del almacén cifrado de Moly.'
     },
     mcp: {
       cleanupFailed:
-        'Se guardaron los ajustes de MCP, pero no se pudieron quitar del almacén cifrado de Moly Lab las credenciales sin uso',
+        'Se guardaron los ajustes de MCP, pero no se pudieron quitar del almacén cifrado de Moly las credenciales sin uso',
       rollbackCleanupFailed:
-        'No se guardaron los ajustes de MCP. Las credenciales existentes siguen intactas, pero no se pudieron quitar del almacén cifrado de Moly Lab las credenciales preparadas',
+        'No se guardaron los ajustes de MCP. Las credenciales existentes siguen intactas, pero no se pudieron quitar del almacén cifrado de Moly las credenciales preparadas',
       migrationFailed:
-        'No se pudieron mover los servidores MCP a Ajustes: no se pudieron copiar sus secretos en el almacén cifrado de Moly Lab. No se cambió nada. Reinicia Moly Lab para intentarlo de nuevo.',
+        'No se pudieron mover los servidores MCP a Ajustes: no se pudieron copiar sus secretos en el almacén cifrado de Moly. No se cambió nada. Reinicia Moly para intentarlo de nuevo.',
       migrationCleanupFailed:
-        'Los servidores MCP se movieron a Ajustes, pero no se pudieron eliminar algunos secretos antiguos del almacén cifrado de Moly Lab. Moly Lab lo reintentará en el próximo inicio.',
+        'Los servidores MCP se movieron a Ajustes, pero no se pudieron eliminar algunos secretos antiguos del almacén cifrado de Moly. Moly lo reintentará en el próximo inicio.',
       secretMissing: 'falta el secreto en el almacén cifrado'
     },
     accountCredentialsRemoveFailed: 'No se pudo eliminar el archivo de credenciales de esta cuenta',
     notificationFailed:
-      'No se pudo mostrar una notificación. Comprueba que las notificaciones de Moly Lab estén activadas en Configuración de Windows › Sistema › Notificaciones.',
+      'No se pudo mostrar una notificación. Comprueba que las notificaciones de Moly estén activadas en Configuración de Windows › Sistema › Notificaciones.',
     keychain: {
       notOwned: 'El nombre del secreto debe empezar por molylab:'
     }

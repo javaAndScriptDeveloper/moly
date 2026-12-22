@@ -30,6 +30,7 @@ import {
   historyLinkedElsewhere
 } from './accounts/history-share'
 import { KeyedQueue } from './keyed-queue'
+import { AGENT_GROUP_MARKER } from './agents/process-snapshot'
 import { isIsolatedSpace, spaceAccountIds, spacesHoldingAccount } from './accounts/space-accounts'
 import { accountFollowsSet, linkAccountToSet, linksIntoSet, setRootsFor } from './config/own-set'
 import { cleanAmbientEnv } from './env-hygiene'
@@ -87,6 +88,7 @@ import { linearAccountFor } from './tickets/tickets'
 import { jiraAccountFor } from './jira/credentials'
 import { MAX_TOOL_WAIT_SEC, type MolylabMcp } from './comms/molylab-mcp'
 import { checkerBrief, type CheckerBrief } from './work/fresh-checks'
+import { workFlow } from '../shared/work-flow'
 import { unlinkShared } from './shared-link'
 import { shPath } from './shell-quote'
 import { OUTSIDE_APPS_TOKEN_ENV } from '../shared/outside-apps'
@@ -773,7 +775,8 @@ function acpServer(
 // Its mcp_servers table merges over the account's config.toml but replaces an app-server -c table,
 // and ACP-sent servers would replace it in turn; so Codex gets every Moly server here and none over
 // ACP. Without the approval mode Codex refuses each call under approval_policy never.
-// The features table merges over the account's [features] too.
+// The features table merges over the account's [features] too. Codex starts a stdio server with a
+// filtered environment, so env_vars passes the adapter's group marker on, which ends the helper with its session.
 function codexSessionConfig(
   servers: McpServer[],
   outsideAppNames: string[],
@@ -786,7 +789,12 @@ function codexSessionConfig(
     {
       ...('url' in server
         ? { url: server.url, http_headers: pairs(server.headers) }
-        : { command: server.command, args: server.args, env: pairs(server.env) }),
+        : {
+            command: server.command,
+            args: server.args,
+            env: pairs(server.env),
+            env_vars: [AGENT_GROUP_MARKER]
+          }),
       default_tools_approval_mode: 'approve'
     }
   ])
@@ -995,7 +1003,8 @@ export function buildSessionLaunch(
       defaultBranch: inputs.defaultBranch,
       branch: task.branch,
       ticket: task.ticket,
-      skillFlow: session.skillFlow,
+      skillFlow: workFlow(session) ?? undefined,
+      checksOnly: !session.skillFlow,
       orchestrator: task.orchestratorHome && !session.planner,
       planner: session.planner,
       language: inputs.language,

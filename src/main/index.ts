@@ -69,7 +69,15 @@ import { platformArg, rendererPlatform } from '../shared/platform'
 import { platform, systemSupported } from './platform'
 import { startRefusal } from './start-refusal'
 import { platformSupport } from '../shared/platform-support'
-import { appendRotating } from './rotating-log'
+import { appendStartLog, startLogPath } from './start-log'
+import {
+  openExternalLogged,
+  openFolderLogged,
+  recordOpen,
+  showFileLogged,
+  UNKNOWN_APP
+} from './open-log'
+import { existsSync } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { agentLogTarget, claudeHomes } from './agents/agent-log'
 import { deleteGrokSession } from './grok/session-delete'
@@ -80,7 +88,7 @@ import { openConversationIndex } from './conversations/conversation-index'
 import { registerConversationCommands } from './conversations/commands'
 import { shortCommit } from '../shared/commit'
 import type { OrchestratorEvent } from '../shared/orchestrator/state'
-import type { Journal } from './self-update/install-plan'
+import { renamedInstall, type Journal } from './self-update/install-plan'
 import type { MolyEvent, PreviewState, ResolvedTheme, SettingsView } from '../shared/types'
 import { setCopyPlatform, setLanguage, t, tEnglish } from '../renderer/src/strings/t'
 import { allowedHiggsfieldTool, finishedHiggsfieldResults } from '../shared/higgsfield'
@@ -183,6 +191,7 @@ import {
   clearRestartProblems
 } from './exit-log'
 import { appUserModelId, hideTestWindow, present, testHidden } from './presence'
+import { userDataFolder } from './user-data-folder'
 import { runStartup } from './startup'
 import { StartupQuit } from './startup-quit'
 import { showBoxOrLog } from './report-box'
@@ -212,8 +221,8 @@ import {
   type Helper
 } from './self-update/install-launcher'
 import { isQuiet, watchQuiet } from './self-update/quiet'
-import { APP_BUNDLE, installedApp } from './self-update/app-bundle'
-import { unlessCode } from './errno'
+import { installedApp, updateApp } from './self-update/app-bundle'
+import { exists, unlessCode } from './errno'
 import { installOnExit } from './self-update/install-on-exit'
 import { checkUpdateSignature } from './self-update/update-signature'
 import { keptLessons } from '../shared/orchestrator/summaries'
@@ -431,7 +440,7 @@ async function refuseStart(): Promise<boolean> {
   else {
     recordExit(refusal.message)
     const { response } = await dialog.showMessageBox(box)
-    if (link && response === 0) await shell.openExternal(link.url)
+    if (link && response === 0) await openExternalLogged('start-error', 'web-link', link.url)
   }
   app.exit(1)
   return true
@@ -442,6 +451,8 @@ async function start(): Promise<void> {
     contents.on('will-attach-webview', (event) => event.preventDefault())
   })
   await app.whenReady()
+  // Before anything shows the name: the Keychain name set at the bottom of this file lasts until ready.
+  app.setName(appName)
   if (await refuseStart()) return
   // The app bundle holds the camera and microphone entitlements for agents; its own pages never
   // capture, and Electron would otherwise grant them every media request.
@@ -612,22 +623,13 @@ async function start(): Promise<void> {
     onError: reportOnce
   })
   keepAwake.setMode(store.get().settings.keepAwake)
-  const startLog = join(paths.userData(), 'start.log')
-  // Synchronous, so the line of a lid restore on Quit is written before Moly exits.
-  const appendStartLog = (line: string): void => {
-    try {
-      appendRotating(startLog, `${line}\n`, 0o600)
-    } catch (error) {
-      console.error(t('errors.startLogFailed'), error)
-    }
-  }
   const lidHold = systemLidHold({
     platform,
     // Whole ms, as a holder file and the watchdog's arguments hold the start.
     self: { pid: process.pid, startedAt: Math.round(Date.now() - process.uptime() * 1000) },
     watchdogScript: join(__dirname, 'lid-watchdog.js'),
     nodeRunner: NODE_RUNNER,
-    startLog,
+    startLog: startLogPath(),
     writeLog: appendStartLog,
     powerSource: () => (powerMonitor.isOnBatteryPower() ? 'dc' : 'ac'),
     publish: (status) => emit({ type: 'lid-status', status }),
@@ -849,7 +851,7 @@ async function start(): Promise<void> {
     measure: () => measureStorage(diskFs, folders.measure),
     places: folders.places,
     openTargets: folders.open,
-    openPath: (path) => shell.openPath(path),
+    openPath: (path) => openFolderLogged('storage', path),
     stuckDeletes: () =>
       held?.stuck().map((path) => withTilde(path, paths.realHome(), platform)) ?? [],
     emit: (report) => emit({ type: 'storage', report })
@@ -978,7 +980,7 @@ async function start(): Promise<void> {
   void outsideApps.reconcile(store.get().outsideApps.enabled)
   const higgsfield = new HiggsfieldConnections({
     store,
-    openBrowser: openBrowserLink,
+    openBrowser: (url) => openBrowserLink(url, 'sign-in'),
     changed: () => manager.refreshIdentities()
   })
   molylabMcp.registerRemoteTools({
@@ -1210,14 +1212,17 @@ async function start(): Promise<void> {
     checks: manager.checks,
     stats: skillStats,
     sessions: manager,
-    placeInSpace: (spaceId, names) => skills.placeInSpace(spaceId, names)
+    checkers: checkSessions,
+    fixingTests: (builderId) => orchestratorWork.fixingTests(builderId),
+    placeInSpace: (spaceId, names) => skills.placeInSpace(spaceId, names),
+    itemChanged: (sessionId) => orchestratorWork.itemChanged(sessionId)
   })
   const workWatch = new WorkWatch({
     store,
     sessions: manager,
     gitEnv,
     continuing,
-    itemStuck: (sessionId) => orchestratorWork.itemStuck(sessionId)
+    itemStuck: (sessionId) => orchestratorWork.itemChanged(sessionId)
   })
   // After the switch controller, so a switch it starts at this turn end holds the nudge back.
   const stopWorkTurns = manager.onTurnEnd((event) => workWatch.turnEnded(event))
@@ -1331,7 +1336,7 @@ async function start(): Promise<void> {
   void cliUpdater?.start()
   const accounts = new AccountService({
     shellEnv: resolveShellEnv,
-    openUrl: openBrowserLink,
+    openUrl: (url) => openBrowserLink(url, 'sign-in'),
     copyText: (text) => clipboard.writeText(text),
     store,
     emit,
@@ -1628,7 +1633,7 @@ async function start(): Promise<void> {
   }
   const saveDiagnosticsFromMenu = async (): Promise<void> => {
     try {
-      shell.showItemInFolder(await saveDiagnostics())
+      showFileLogged('diagnostics', await saveDiagnostics())
     } catch (error) {
       await dialog.showMessageBox(window, {
         type: 'error',
@@ -1692,7 +1697,9 @@ async function start(): Promise<void> {
     diagnostics: {
       save: saveDiagnostics,
       show: (path) => {
-        if (savedDiagnostics.has(path)) shell.showItemInFolder(path)
+        if (savedDiagnostics.has(path)) showFileLogged('diagnostics', path)
+        else
+          recordOpen({ feature: 'diagnostics', kind: 'file', app: UNKNOWN_APP, outcome: 'failed' })
       }
     },
     window,
@@ -1930,16 +1937,21 @@ async function start(): Promise<void> {
       problems
     })
     if (!commit) return false
-    const app = installedApp(process.execPath)
-    const update = join(paths.updatesDir(), commit, APP_BUNDLE)
+    const replaced = installedApp(process.execPath)
     try {
+      // A build under another name goes beside the running app under that name.
+      const update = await updateApp(join(paths.updatesDir(), commit))
+      const app = join(dirname(replaced), basename(update))
+      // Checked before the app quits, as the helper would only find out after it copied everything.
+      if (renamedInstall({ app, replaced }) && (await exists(app)))
+        throw new Error(t('orchestrator.update.install.nameTaken', { path: app }))
       // Checked here rather than when the update is prepared, so an update prepared by an older
       // version or copied in by hand is refused too.
-      await checkUpdateSignature({ app, update, commit })
+      await checkUpdateSignature({ app: replaced, update, commit })
       await beginInstall({
         commit,
         ...INSTALL_HELPER,
-        paths: { app, update, state: paths.userData(), work: paths.installDir() }
+        paths: { app, replaced, update, state: paths.userData(), work: paths.installDir() }
       })
       return true
     } catch (error) {
@@ -2019,7 +2031,9 @@ async function start(): Promise<void> {
     await store.flush().catch(() => undefined)
     window.webContents.reload()
   }
-  const showAppMenu = (): void =>
+  const showAppMenu = (): void => {
+    // Otherwise the About panel shows productName, kept because it names the data folder.
+    if (platform === 'mac') app.setAboutPanelOptions({ applicationName: t('app.name') })
     Menu.setApplicationMenu(
       Menu.buildFromTemplate(
         appMenuTemplate(
@@ -2042,6 +2056,7 @@ async function start(): Promise<void> {
         )
       )
     )
+  }
   showAppMenu()
   if (platform === 'windows' && !hidden) {
     try {
@@ -2167,12 +2182,22 @@ async function start(): Promise<void> {
   if (startupQuit.release()) void quit.request()
 }
 
-// A run from source keeps its own profile: on the installed app's it would share that app's state and
-// single-instance lock while paths.molyHome() gives it a root of its own.
-if (!app.isPackaged) app.setPath('userData', `${app.getPath('userData')} Dev`)
+// Before anything can write into a folder under the app's name and tip the choice.
+const appName = app.getName()
+const userData = userDataFolder({
+  env: process.env,
+  appData: app.getPath('appData'),
+  appName,
+  packaged: app.isPackaged,
+  exists: existsSync
+})
+app.setPath('userData', userData.folder)
+// Chromium names the macOS Keychain item holding the safeStorage key after the app, once the main
+// script has run; start() gives the real name back first thing once ready. On Windows the key sits in
+// the folder's Local State.
+if (platform === 'mac' && userData.keychainName) app.setName(userData.keychainName)
 installExitLog(process)
 if (hidden) exitTestCopyOnUncaughtException(process)
-app.setPath('userData', paths.userData())
 const modelId = appUserModelId(platform, app.isPackaged, process.execPath)
 if (modelId) app.setAppUserModelId(modelId)
 protocol.registerSchemesAsPrivileged([

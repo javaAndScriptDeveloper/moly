@@ -13,7 +13,6 @@ import {
   TURN,
   waitForAgentStart
 } from './launch'
-import { fakeAgentCommand } from '../tests/fixtures/fake-agent-command'
 import { trashFolder } from './host'
 import { hostPlatform } from '../tests/test-home'
 
@@ -105,7 +104,6 @@ test('Free up moves old chats and rewind points to the Trash, deletes only the l
   const env = {
     MOLY_USER_DATA: join(dir, 'user-data'),
     MOLY_WORKTREE_ROOT: join(dir, 'worktrees'),
-    MOLY_AGENT_COMMAND: fakeAgentCommand(),
     MOLY_REAL_HOME: home,
     MOLY_HOME: join(dir, 'moly'),
     MOLY_ACCOUNTS_ROOT: join(home, 'molylab', 'accounts'),

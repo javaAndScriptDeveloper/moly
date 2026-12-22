@@ -5,7 +5,8 @@ name: Release
 # v* tags and whose reviewer approves each run, a re-run of failed jobs included. The Mac app is
 # built without secrets and signed in a separate job that runs no npm install and no build; the
 # Windows installer is still signed while electron-builder makes it, since its uninstaller is signed
-# and packed inside it in the same step.
+# and packed inside it in the same step. A dry-run tag, v<version>-dry.<n>, goes through the same
+# builds, signing and checks and opens no release.
 on:
   push:
     tags: ['v*']
@@ -25,15 +26,23 @@ jobs:
     name: Tag matches package.json
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    outputs:
+      dry_run: ${{ steps.tag.outputs.dry_run }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Check the tag names the version being built
+        id: tag
         run: |
           version="v$(node -p "require('./package.json').version")"
-          if [ "$version" != "$GITHUB_REF_NAME" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $version."
+          run="${GITHUB_REF_NAME#"$version-dry."}"
+          if [ "$GITHUB_REF_NAME" = "$version" ]; then
+            echo "dry_run=false" >> "$GITHUB_OUTPUT"
+          elif [ "$run" != "$GITHUB_REF_NAME" ] && [[ "$run" =~ ^[1-9][0-9]*$ ]]; then
+            echo "dry_run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $version, nor $version-dry.<n> for a run without a release."
             exit 1
           fi
 
@@ -59,7 +68,7 @@ jobs:
       - name: Pack the app
         id: pack
         run: |
-          tar -czf "$RUNNER_TEMP/moly-lab-app.tgz" -C dist/mac-arm64 "Moly Lab.app"
+          tar -czf "$RUNNER_TEMP/moly-lab-app.tgz" -C dist/mac-arm64 "Moly.app"
           echo "sha256=$(shasum -a 256 "$RUNNER_TEMP/moly-lab-app.tgz" | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
       # Artifacts are kept a week: long enough for the reviewer to approve signing and to re-run
       # failed jobs, which reuse them. A run approved later is re-run in full.
@@ -139,7 +148,7 @@ jobs:
           MOLY_NOTARY_KEY: ${{ runner.temp }}/notary-key.p8
           MOLY_NOTARY_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
           MOLY_NOTARY_ISSUER: ${{ secrets.APPLE_API_ISSUER_ID }}
-        run: node scripts/mac-sign-bundle.mjs "$RUNNER_TEMP/unpacked/Moly Lab.app" dist/release
+        run: node scripts/mac-sign-bundle.mjs "$RUNNER_TEMP/unpacked/Moly.app" dist/release
 
       - name: Remove the keychain and the API key
         if: always()
@@ -198,7 +207,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: windows
-          path: dist/Moly-Lab-Setup-*.exe
+          path: dist/Moly-Setup-*.exe
           if-no-files-found: error
           retention-days: 7
 
@@ -235,15 +244,15 @@ jobs:
             if ($signer -ne $expected) { throw "${leaf}: signed by the certificate with SHA-256 fingerprint $signer, not the one in WINDOWS_SIGNER_SHA256. Compare both with the certificate in the SSL.com account before changing the variable." }
             Write-Output "${leaf}: signature valid, timestamped and made by the pinned certificate"
           }
-          $installer = Get-ChildItem installer -Filter 'Moly-Lab-Setup-*.exe' | Select-Object -First 1
+          $installer = Get-ChildItem installer -Filter 'Moly-Setup-*.exe' | Select-Object -First 1
           if (-not $installer) { throw 'No installer was downloaded.' }
           Assert-Signed $installer.FullName
           $install = Start-Process -FilePath $installer.FullName -ArgumentList '/S' -Wait -PassThru
           if ($install.ExitCode -ne 0) { throw "The installer exited with code $($install.ExitCode)." }
-          $app = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'Moly Lab.exe' | Select-Object -First 1
-          if (-not $app) { throw 'The installer did not install Moly Lab.exe.' }
+          $app = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'Moly.exe' | Select-Object -First 1
+          if (-not $app) { throw 'The installer did not install Moly.exe.' }
           Assert-Signed $app.FullName
-          Assert-Signed (Join-Path $app.DirectoryName 'Uninstall Moly Lab.exe')
+          Assert-Signed (Join-Path $app.DirectoryName 'Uninstall Moly.exe')
           $unsigned = @(Get-ChildItem $app.DirectoryName -Recurse -Include *.exe, *.dll |
             Where-Object { (Get-AuthenticodeSignature -LiteralPath $_.FullName).Status -ne 'Valid' })
           Write-Output "Other .exe and .dll files without a valid signature (reported, not checked): $($unsigned.Count)"
@@ -251,7 +260,8 @@ jobs:
 
   draft-release:
     name: Draft release
-    needs: [mac-sign, windows-signature]
+    needs: [version, mac-sign, windows-signature]
+    if: needs.version.outputs.dry_run == 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -273,6 +283,10 @@ jobs:
           GH_REPO: ${{ github.repository }}
         working-directory: release
         run: |
+          if [[ "$GITHUB_REF_NAME" == *-dry.* ]]; then
+            echo "::error::$GITHUB_REF_NAME is a dry-run tag; a dry run opens no release."
+            exit 1
+          fi
           shopt -s nullglob
           dmgs=(*.dmg)
           exes=(*.exe)
@@ -285,7 +299,7 @@ jobs:
           drafts="$(gh api --paginate "repos/$GH_REPO/releases" --jq '.[] | select(.tag_name == env.GITHUB_REF_NAME) | .draft')"
           case "$drafts" in
             '')
-              gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "Moly Lab ${GITHUB_REF_NAME#v}" "${files[@]}" SHA256SUMS
+              gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "Moly ${GITHUB_REF_NAME#v}" "${files[@]}" SHA256SUMS
               ;;
             true)
               gh release upload "$GITHUB_REF_NAME" --clobber "${files[@]}" SHA256SUMS

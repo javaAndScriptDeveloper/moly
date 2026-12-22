@@ -14,9 +14,13 @@ const stateOf = (pid: number): string => {
 }
 
 // An exited child can stay an unreaped zombie for a moment; it holds nothing and counts as gone.
-export const expectProcessGone = (pid: number): void => {
+export const isProcessRunning = (pid: number): boolean => {
   const state = stateOf(pid)
-  expect(state === '' || state.startsWith('Z')).toBe(true)
+  return state !== '' && !state.startsWith('Z')
+}
+
+export const expectProcessGone = (pid: number): void => {
+  expect(isProcessRunning(pid)).toBe(false)
 }
 
 export const waitForProcessGone = (pid: number): Promise<void> =>

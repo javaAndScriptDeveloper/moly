@@ -112,8 +112,7 @@ export const errorsAndIntegrations: Pick<Translation<'fr'>, KeysOf<'errors-and-i
       target: 'Activer dans',
       targetHint: 'Les serveurs importés sont enregistrés une fois et activés seulement ici.',
       keychain: 'Les valeurs sont copiées dans le Trousseau. Rien n’est gardé en clair.',
-      untouched:
-        'Vos fichiers Claude Code et Codex restent intacts. Moly Lab se contente de les lire.',
+      untouched: 'Vos fichiers Claude Code et Codex restent intacts. Moly se contente de les lire.',
       scanning: 'Lecture de vos fichiers Claude Code et Codex…',
       summary:
         '{found} trouvés · {fresh} nouveaux · {added} déjà ajoutés · {refused} impossibles à importer',
@@ -131,12 +130,12 @@ export const errorsAndIntegrations: Pick<Translation<'fr'>, KeysOf<'errors-and-i
       copied: '{names} : la valeur est copiée dans le Trousseau.',
       missing: 'Le fichier n’a pas de valeur pour {names}. Vous l’ajoutez après l’import.',
       after:
-        'Encore sans valeur : {names}. Moly Lab les ajoute quand même et signale le secret manquant jusqu’à ce que vous le saisissiez dans le champ masqué qui s’ouvre après l’import.',
+        'Encore sans valeur : {names}. Moly les ajoute quand même et signale le secret manquant jusqu’à ce que vous le saisissiez dans le champ masqué qui s’ouvre après l’import.',
       confirm: { one: 'Importer {count} serveur', many: 'Importer {count} serveurs' },
       importing: 'Import en cours…',
       empty: 'Aucun serveur trouvé',
       emptyHint:
-        'Moly Lab a cherché dans vos fichiers Claude Code et Codex et dans le .mcp.json de vos projets.',
+        'Moly a cherché dans vos fichiers Claude Code et Codex et dans le .mcp.json de vos projets.',
       rescan: 'Chercher à nouveau',
       unreadable: 'Impossible de lire {file} : {reason}',
       done: {
@@ -147,11 +146,11 @@ export const errorsAndIntegrations: Pick<Translation<'fr'>, KeysOf<'errors-and-i
       claudeUser: 'Claude Code · entrées utilisateur et projets',
       mcpJson: 'Claude Code · fichier du projet',
       codexFile: 'Codex',
-      nothingSelected: 'Rien de sélectionné · Moly Lab relit les fichiers au moment de l’import',
-      selected: '{count} sélectionnés · Moly Lab relit les fichiers au moment de l’import',
+      nothingSelected: 'Rien de sélectionné · Moly relit les fichiers au moment de l’import',
+      selected: '{count} sélectionnés · Moly relit les fichiers au moment de l’import',
       variable:
         'Le fichier nomme la variable {names}, pas sa valeur. Vous ajoutez la valeur après l’import.',
-      sameName: 'Une autre entrée s’appelle aussi {name}. Moly Lab n’en importe qu’une seule.',
+      sameName: 'Une autre entrée s’appelle aussi {name}. Moly n’en importe qu’une seule.',
       needsSecret: '{name} a besoin d’un secret avant que les agents puissent l’utiliser.',
       addSecret: 'Ajouter le secret',
       addSecretFor: 'Ajouter le secret pour {name}',
@@ -355,7 +354,7 @@ export const errorsAndIntegrations: Pick<Translation<'fr'>, KeysOf<'errors-and-i
     exitCode: 'L’installateur s’est arrêté avec le code de sortie {code}',
     timedOut: 'L’installateur n’a pas terminé à temps ; vérifiez la connexion internet',
     stopped: 'L’installateur a été arrêté avant la fin',
-    windowsOnly: 'Moly Lab installe les CLI des agents uniquement sous Windows',
+    windowsOnly: 'Moly installe les CLI des agents uniquement sous Windows',
     install: 'Installer',
     installing: 'Installation…',
     failed: 'Échec de l’installation : {reason}',
@@ -365,28 +364,27 @@ export const errorsAndIntegrations: Pick<Translation<'fr'>, KeysOf<'errors-and-i
     details: 'Détails',
     output: 'Sortie de l’installateur',
     noOutput: 'L’installateur n’a rien affiché.',
-    folders: 'Dossiers parcourus par Moly Lab'
+    folders: 'Dossiers parcourus par Moly'
   },
   cliUpdate: {
     npmPermission: 'npm n’a pas pu écrire dans {folder} : autorisation refusée',
     exitCode: 'La mise à jour s’est arrêtée avec le code de sortie {code}',
     lookupExitCode: 'La demande de la dernière version s’est arrêtée avec le code de sortie {code}',
-    unreadableLatest: 'Le canal d’installation n’a indiqué aucune version lisible par Moly Lab',
+    unreadableLatest: 'Le canal d’installation n’a indiqué aucune version lisible par Moly',
     belowMinimum:
-      'La mise à jour a laissé la version {version} ; Moly Lab demande {minimum} ou plus récente',
+      'La mise à jour a laissé la version {version} ; Moly demande {minimum} ou plus récente',
     toolMissing: '{tool} est introuvable',
     timedOut: 'La mise à jour ne s’est pas terminée à temps',
     stopped: 'La mise à jour a été arrêtée avant la fin',
     switchedOff: 'La mise à jour automatique de Claude Code et Codex est désactivée'
   },
   cliCheck: {
-    grokUnchecked:
-      'Grok {version} n’a pas été vérifié avec Moly Lab (versions vérifiées : {checked}).'
+    grokUnchecked: 'Grok {version} n’a pas été vérifié avec Moly (versions vérifiées : {checked}).'
   },
   selfcheck: {
     title: 'Autovérification du CLI',
     verified: 'CLI vérifié',
-    removalNoLog: '{agent} n’a laissé aucun journal de session là où Moly Lab le cherche',
+    removalNoLog: '{agent} n’a laissé aucun journal de session là où Moly le cherche',
     removalLeft: '{path} est resté après la suppression de la session de vérification',
     removalThread: 'Codex liste encore le fil de la vérification après sa suppression',
     removalPassed: 'Les journaux de session des deux agents ont été supprimés',
@@ -409,17 +407,16 @@ export const errorsAndIntegrations: Pick<Translation<'fr'>, KeysOf<'errors-and-i
     },
     notInstalled: '{bin} non installé',
     timeout: 'La vérification n’a pas terminé en {minutes} min',
-    peerRefused: 'Le ping a atteint la session de contrôle et non la session Moly Lab',
+    peerRefused: 'Le ping a atteint la session de contrôle et non la session Moly',
     peerNoDelivery:
       'Les messages entre sessions n’ont atteint aucune session ; la vérification ne prouve rien',
-    peerReachedMoly: 'Un message d’une autre session a atteint la session Moly Lab',
+    peerReachedMoly: 'Un message d’une autre session a atteint la session Moly',
     peerOneSpace: 'un seul espace',
     peerCrossRefused:
-      'Le ping venu d’un autre espace a atteint la session de contrôle et non la session Moly Lab',
+      'Le ping venu d’un autre espace a atteint la session de contrôle et non la session Moly',
     peerCrossNoDelivery:
       'Le ping venu d’un autre espace n’a atteint aucune session ; la vérification ne prouve rien',
-    peerCrossReachedMoly:
-      'Un message d’une session d’un autre espace a atteint la session Moly Lab',
+    peerCrossReachedMoly: 'Un message d’une session d’un autre espace a atteint la session Moly',
     peerDiscoveryMissing: 'ListAgents n’a pas été tenté ; vérifiez le chargement de ToolSearch',
     peerDiscoveryFailed: 'ListAgents n’a pas abouti ; la découverte des autres sessions a échoué',
     peerSendMissing:
@@ -434,23 +431,22 @@ export const errorsAndIntegrations: Pick<Translation<'fr'>, KeysOf<'errors-and-i
     peerNotAttempted:
       'SendMessage n’a pas été tenté pour la session protégée ; la vérification n’est pas concluante',
     listAgentsControlFailed: 'ListAgents n’a pas abouti dans la session de contrôle',
-    listAgentsDenied: 'La session Moly Lab n’a pas pu utiliser ListAgents',
-    listAgentsUsed: 'La session Moly Lab a réussi un appel à ListAgents',
+    listAgentsDenied: 'La session Moly n’a pas pu utiliser ListAgents',
+    listAgentsUsed: 'La session Moly a réussi un appel à ListAgents',
     optionsPresent: '{bin} propose une option de modèle et une option d’effort',
     optionsMissing: '{bin} ne propose aucune option {option}',
     limitEventDefaultNotChecked:
       'Connexion par défaut non vérifiée : aucun espace en configuration partagée sans compte Claude ne permet de la lancer',
     molyAnswered: '{bin} : moly overview --json a répondu avec l’espace {space}',
     molyNoSpace: '{bin} : moly overview --json n’a pas répondu avec l’espace {space}',
-    molyNoServer:
-      '{bin} : le serveur d’outils de Moly Lab ne tourne pas, moly n’a pas été vérifiée',
+    molyNoServer: '{bin} : le serveur d’outils de Moly ne tourne pas, moly n’a pas été vérifiée',
     molyNoAccount: '{bin} : aucun espace ne peut le lancer, moly n’a pas été vérifiée'
   },
   jira: {
     title: 'Jira',
     none: 'Aucun',
     scopeTitle: '{name} · Jira',
-    lead: 'Permet de prendre des tickets Jira dans de nouvelles copies de travail. Moly Lab lit Jira avec le jeton d’API de l’espace et ne le donne jamais aux agents.',
+    lead: 'Permet de prendre des tickets Jira dans de nouvelles copies de travail. Moly lit Jira avec le jeton d’API de l’espace et ne le donne jamais aux agents.',
     key: {
       title: '1. Connexion Jira',
       detail: 'Choisissez un site Jira dans Comptes, dans les réglages de cet espace.',
@@ -496,7 +492,7 @@ export const errorsAndIntegrations: Pick<Translation<'fr'>, KeysOf<'errors-and-i
     },
     tools: {
       noKey: 'Jira n’est pas connecté pour cet espace. Demandez à l’utilisateur de le connecter.',
-      keyUnreadable: 'Moly Lab n’a pas pu lire le jeton d’API Jira de cet espace.'
+      keyUnreadable: 'Moly n’a pas pu lire le jeton d’API Jira de cet espace.'
     },
     api: {
       badSite: 'Indiquez l’adresse d’un site Jira Cloud, par exemple https://team.atlassian.net.',
@@ -523,9 +519,9 @@ export const errorsAndIntegrations: Pick<Translation<'fr'>, KeysOf<'errors-and-i
     none: 'Aucun',
     accounts: {
       migrationFailed:
-        'Impossible de terminer la migration des connexions Linear enregistrées. Vérifiez le Trousseau, puis redémarrez Moly Lab.',
+        'Impossible de terminer la migration des connexions Linear enregistrées. Vérifiez le Trousseau, puis redémarrez Moly.',
       migrationSkipped:
-        'Clés Linear enregistrées impossibles à déplacer : {count}. Leurs entrées de serveur ont été conservées. Vérifiez le Trousseau et redémarrez Moly Lab.',
+        'Clés Linear enregistrées impossibles à déplacer : {count}. Leurs entrées de serveur ont été conservées. Vérifiez le Trousseau et redémarrez Moly.',
       migrationCleanupFailed:
         'Les connexions Linear ont été migrées, mais certains anciens secrets du Trousseau n’ont pas pu être supprimés.',
       notChecked: 'Pas encore vérifié',
@@ -539,15 +535,15 @@ export const errorsAndIntegrations: Pick<Translation<'fr'>, KeysOf<'errors-and-i
     },
     title: 'Linear',
     scopeTitle: '{name} · Linear',
-    lead: 'Permet aux agents de cet espace de travailler sur les tickets Linear via Moly Lab, qui ne leur donne pas la clé.',
+    lead: 'Permet aux agents de cet espace de travailler sur les tickets Linear via Moly, qui ne leur donne pas la clé.',
     tools: {
       noKey: 'Linear n’est pas connecté pour cet espace. Demandez à l’utilisateur de le connecter.',
-      keyUnreadable: 'Moly Lab n’a pas pu lire la clé Linear de cet espace dans le Trousseau.'
+      keyUnreadable: 'Moly n’a pas pu lire la clé Linear de cet espace dans le Trousseau.'
     },
     key: {
       title: '1. Connexion Linear',
       detail:
-        'Choisissez un compte Linear sous Comptes dans les réglages de cet espace. Les identifiants restent dans le Trousseau macOS ; les agents accèdent à Linear via Moly Lab.',
+        'Choisissez un compte Linear sous Comptes dans les réglages de cet espace. Les identifiants restent dans le Trousseau macOS ; les agents accèdent à Linear via Moly.',
       label: 'Clé d’API Linear',
       none: 'Linear n’est pas connecté',
       missing: 'Le serveur {server} n’a pas de clé dans le Trousseau',
@@ -590,7 +586,7 @@ export const errorsAndIntegrations: Pick<Translation<'fr'>, KeysOf<'errors-and-i
   },
   errors: {
     retiredSecretCleanupFailed:
-      'Impossible de retirer du Trousseau un ancien jeton d’intégration. Moly Lab réessaiera au prochain lancement.',
+      'Impossible de retirer du Trousseau un ancien jeton d’intégration. Moly réessaiera au prochain lancement.',
     transcriptRemoveFailed: 'Impossible de supprimer la conversation enregistrée.',
     transcriptReadFailed: 'Impossible de lire la conversation enregistrée.',
     transcriptSaveFailed: 'Impossible d’enregistrer la conversation.',
@@ -605,7 +601,7 @@ export const errorsAndIntegrations: Pick<Translation<'fr'>, KeysOf<'errors-and-i
     grok: {
       noAccount: 'Ajoutez d’abord un compte Grok à cet espace',
       sandboxFileUnreadable:
-        'Moly Lab n’a pas pu ajouter la protection des dossiers de cette session dans {file} : {message}. Corrigez ou supprimez ce fichier, puis relancez la session.',
+        'Moly n’a pas pu ajouter la protection des dossiers de cette session dans {file} : {message}. Corrigez ou supprimez ce fichier, puis relancez la session.',
       sandboxProfilesNotTable: 'son entrée profiles n’est pas une table',
       refusedToStart: 'Grok a refusé de démarrer (code {code}). Message : {output}'
     },
@@ -621,7 +617,7 @@ export const errorsAndIntegrations: Pick<Translation<'fr'>, KeysOf<'errors-and-i
       replyGone: 'Cette réponse n’est plus dans le chat.',
       noReply: 'Ce tour n’a pas de réponse de l’agent à partir de laquelle dupliquer le chat.',
       noMessageId:
-        'Cette réponse a été enregistrée par une version plus ancienne de Moly Lab, le chat ne peut donc pas être dupliqué à partir d’elle.',
+        'Cette réponse a été enregistrée par une version plus ancienne de Moly, le chat ne peut donc pas être dupliqué à partir d’elle.',
       notStarted: 'L’agent de ce chat n’a pas encore démarré, il n’y a rien à dupliquer.',
       failed: 'Impossible de dupliquer le chat : {message}'
     },
@@ -631,7 +627,7 @@ export const errorsAndIntegrations: Pick<Translation<'fr'>, KeysOf<'errors-and-i
     },
     link: {
       journalDamaged:
-        '{path} est endommagé, Moly Lab ne peut donc pas savoir quels fichiers il y a liés. Supprimez-le et relancez la session.',
+        '{path} est endommagé, Moly ne peut donc pas savoir quels fichiers il y a liés. Supprimez-le et relancez la session.',
       otherVolume:
         '{path} et {target} sont sur des lecteurs différents, ils ne peuvent donc pas être liés. Rien n’est partagé entre eux.',
       network:
@@ -648,11 +644,11 @@ export const errorsAndIntegrations: Pick<Translation<'fr'>, KeysOf<'errors-and-i
       rewritten:
         '{path} a été réécrit pendant sa suppression. Fermez toute autre fenêtre qui utilise cette session, puis supprimez-la de nouveau.',
       foreignLink:
-        '{path} est un lien que Moly Lab n’a pas créé, rien n’a donc été supprimé à travers lui.',
+        '{path} est un lien que Moly n’a pas créé, rien n’a donc été supprimé à travers lui.',
       folderChanged:
         '{path} a changé pendant la suppression de la session, rien de plus n’y a donc été supprimé. Supprimez de nouveau la session.',
       grokUnknown:
-        'Conservé : {paths}. Le nom commence par l’ID de cette session Grok, mais ce n’est pas un nom de fichier de session connu de Moly Lab. Supprimez-le vous-même s’il appartient à cette session, puis supprimez de nouveau la session.',
+        'Conservé : {paths}. Le nom commence par l’ID de cette session Grok, mais ce n’est pas un nom de fichier de session connu de Moly. Supprimez-le vous-même s’il appartient à cette session, puis supprimez de nouveau la session.',
       taskBusy:
         'Une session de ce worktree est en cours de suppression. Réessayez quand ce sera fini.',
       taskUnfinished:
@@ -664,7 +660,7 @@ export const errorsAndIntegrations: Pick<Translation<'fr'>, KeysOf<'errors-and-i
         timeout: 'Codex n’a pas répondu à temps pendant la suppression du journal de session.',
         busy: 'Cette session Codex est ouverte dans une autre app Codex ou un terminal. Fermez-la là-bas, puis supprimez-la de nouveau.',
         failed: 'Codex n’a pas pu supprimer le journal de cette session : {message}',
-        badList: 'Codex a envoyé une liste de fils que Moly Lab ne peut pas lire.',
+        badList: 'Codex a envoyé une liste de fils que Moly ne peut pas lire.',
         stillThere: 'Codex liste encore cette session après l’avoir supprimée.'
       }
     },
@@ -674,7 +670,7 @@ export const errorsAndIntegrations: Pick<Translation<'fr'>, KeysOf<'errors-and-i
       sessionsFailed:
         'Impossible de supprimer les sessions du worktree {task}, son dossier et sa branche restent : {message}',
       notWorktree:
-        '{path} n’est pas un worktree du dépôt {repo}, Moly Lab ne l’a donc pas supprimé. Déplacez ou supprimez le dossier vous-même, puis supprimez de nouveau le worktree {task}.',
+        '{path} n’est pas un worktree du dépôt {repo}, Moly ne l’a donc pas supprimé. Déplacez ou supprimez le dossier vous-même, puis supprimez de nouveau le worktree {task}.',
       worktreeFailed:
         'Impossible de supprimer le dossier du worktree {task} ({path}) : {message}. Ses sessions sont supprimées ; supprimez de nouveau le worktree pour terminer.',
       branchKept:
@@ -708,7 +704,7 @@ export const errorsAndIntegrations: Pick<Translation<'fr'>, KeysOf<'errors-and-i
       promptTooLarge:
         'Ce prompt est trop long pour être envoyé avec ses images. Raccourcissez le texte ou joignez moins d’images.',
       migrationSkipped:
-        'Clés Linear enregistrées impossibles à déplacer : {count}. Leurs entrées de serveur ont été conservées. Vérifiez le Trousseau et redémarrez Moly Lab.',
+        'Clés Linear enregistrées impossibles à déplacer : {count}. Leurs entrées de serveur ont été conservées. Vérifiez le Trousseau et redémarrez Moly.',
       migrationCleanupFailed:
         'Les connexions Linear ont été migrées, mais certains anciens secrets du Trousseau n’ont pas pu être supprimés.',
       notChecked: 'Pas encore vérifié',
@@ -729,18 +725,18 @@ export const errorsAndIntegrations: Pick<Translation<'fr'>, KeysOf<'errors-and-i
       probeClosed: 'Utilisation indisponible. Codex s’est fermé avant de répondre.',
       probeTimeout: 'Utilisation indisponible. Codex n’a pas répondu à temps.',
       terminationFailed:
-        'Utilisation indisponible. Son processus n’a pas pu être arrêté ; redémarrez Moly Lab pour la relire.'
+        'Utilisation indisponible. Son processus n’a pas pu être arrêté ; redémarrez Moly pour la relire.'
     },
     fileFailed: 'Impossible d’accéder à {path} ({code}).',
     fileHeld:
-      'Windows n’a pas laissé Moly Lab modifier {path} ({code}). Un autre programme l’a ouvert. Fermez ce programme et réessayez.',
-    stateSaveFailed: 'Moly Lab n’a pas pu enregistrer son état dans {path} ({code}).',
+      'Windows n’a pas laissé Moly modifier {path} ({code}). Un autre programme l’a ouvert. Fermez ce programme et réessayez.',
+    stateSaveFailed: 'Moly n’a pas pu enregistrer son état dans {path} ({code}).',
     stateSaveHeld:
-      'Moly Lab n’a pas pu enregistrer son état : un autre programme a ouvert {path} ({code}). Vos dernières modifications sont gardées en mémoire et enregistrées à la prochaine modification.',
+      'Moly n’a pas pu enregistrer son état : un autre programme a ouvert {path} ({code}). Vos dernières modifications sont gardées en mémoire et enregistrées à la prochaine modification.',
     taskSaveFailed:
-      'Moly Lab n’a pas pu enregistrer le nouveau worktree. Son dossier reste dans {path} : {message}',
+      'Moly n’a pas pu enregistrer le nouveau worktree. Son dossier reste dans {path} : {message}',
     sessionSaveFailed: 'Impossible d’enregistrer le statut de la session ({failure}) : {message}',
-    turnEndFailed: 'Moly Lab n’a pas pu finir son travail après ce tour : {message}',
+    turnEndFailed: 'Moly n’a pas pu finir son travail après ce tour : {message}',
     taskSourceUnavailable:
       'Ce worktree ou cette branche n’est plus disponible. Choisissez-le de nouveau dans Nouveau worktree.',
     taskNotAdopted:
@@ -790,31 +786,31 @@ export const errorsAndIntegrations: Pick<Translation<'fr'>, KeysOf<'errors-and-i
         'Les noms de variables d’environnement MCP doivent utiliser des lettres, des chiffres et _, et ne peuvent pas commencer par un chiffre',
       importUnreadable: 'Les serveurs MCP de ce fichier n’ont pas pu être lus',
       importSse:
-        'Il utilise SSE, que Moly Lab ne prend pas en charge. Si le service propose du HTTP simple, ajoutez ce serveur à la main.',
+        'Il utilise SSE, que Moly ne prend pas en charge. Si le service propose du HTTP simple, ajoutez ce serveur à la main.',
       importTypeUnknown:
-        'Moly Lab ne reconnaît pas ce type de serveur et ne sait pas comment s’y connecter.',
+        'Moly ne reconnaît pas ce type de serveur et ne sait pas comment s’y connecter.',
       importSubstitution:
-        'Il utilise des variables ${…}, que Moly Lab ne remplace pas. Ajoutez-le à la main en écrivant les valeurs en clair.',
+        'Il utilise des variables ${…}, que Moly ne remplace pas. Ajoutez-le à la main en écrivant les valeurs en clair.',
       importCredential:
         'Un secret semble écrit dans son adresse ou ses arguments. Ajoutez-le à la main et gardez le secret dans un en-tête ou une variable d’environnement.',
-      importHeaders: 'Il définit plus d’un en-tête, et Moly Lab en garde un par serveur.',
+      importHeaders: 'Il définit plus d’un en-tête, et Moly en garde un par serveur.',
       importHeaderHelper:
-        'Ses en-têtes viennent d’une commande, et Moly Lab n’exécute pas de commandes.',
-      importWorkingDirectory: 'Il définit un dossier de travail, que Moly Lab ne peut pas définir.',
-      importFieldInvalid: 'Un de ses champs n’a pas une forme que Moly Lab peut lire.',
-      importAdded: 'Il est déjà ajouté à Moly Lab.',
-      importNameTaken: 'Moly Lab a déjà un autre serveur nommé {name}.',
+        'Ses en-têtes viennent d’une commande, et Moly n’exécute pas de commandes.',
+      importWorkingDirectory: 'Il définit un dossier de travail, que Moly ne peut pas définir.',
+      importFieldInvalid: 'Un de ses champs n’a pas une forme que Moly peut lire.',
+      importAdded: 'Il est déjà ajouté à Moly.',
+      importNameTaken: 'Moly a déjà un autre serveur nommé {name}.',
       importChanged: 'Il a changé ou a disparu de son fichier depuis la lecture de la liste.',
       importFieldsUnused:
-        'Il définit des champs que son type de connexion n’utilise pas, donc Moly Lab perdrait une partie de la configuration.',
+        'Il définit des champs que son type de connexion n’utilise pas, donc Moly perdrait une partie de la configuration.',
       nameCollision:
         'Le serveur MCP « {name} » est aussi défini dans {file}. Renommez-le dans Réglages → Serveurs MCP.',
       migrationSaveFailed:
-        'Impossible de déplacer les serveurs MCP dans les Réglages : le fichier d’état n’a pas pu être enregistré. Rien n’a été modifié. Vérifiez l’espace disque libre, puis redémarrez Moly Lab pour réessayer.',
+        'Impossible de déplacer les serveurs MCP dans les Réglages : le fichier d’état n’a pas pu être enregistré. Rien n’a été modifié. Vérifiez l’espace disque libre, puis redémarrez Moly pour réessayer.',
       migrationFailed:
-        'Impossible de déplacer les serveurs MCP dans les Réglages : leurs secrets n’ont pas pu être copiés dans le Trousseau. Rien n’a été modifié. Vérifiez le Trousseau, puis redémarrez Moly Lab pour réessayer.',
+        'Impossible de déplacer les serveurs MCP dans les Réglages : leurs secrets n’ont pas pu être copiés dans le Trousseau. Rien n’a été modifié. Vérifiez le Trousseau, puis redémarrez Moly pour réessayer.',
       migrationCleanupFailed:
-        'Les serveurs MCP ont été déplacés dans les Réglages, mais certains anciens secrets du Trousseau n’ont pas pu être supprimés. Moly Lab réessaiera au prochain démarrage.',
+        'Les serveurs MCP ont été déplacés dans les Réglages, mais certains anciens secrets du Trousseau n’ont pas pu être supprimés. Moly réessaiera au prochain démarrage.',
       configUnreadable: 'Impossible de lire les serveurs MCP depuis {path}',
       secretMissing: 'secret absent du Trousseau'
     },
@@ -844,64 +840,63 @@ export const errorsAndIntegrations: Pick<Translation<'fr'>, KeysOf<'errors-and-i
     taskOutputUnreadable: 'Impossible de lire la sortie de cette tâche.',
     stopTaskStillRunning: 'Impossible d’arrêter la tâche {name}, elle tourne toujours.',
     cancelStoppedAgent:
-      'L’agent ne s’est pas arrêté, Moly Lab a donc arrêté son processus. Les prompts en file d’attente attendent que vous envoyiez un prompt.',
+      'L’agent ne s’est pas arrêté, Moly a donc arrêté son processus. Les prompts en file d’attente attendent que vous envoyiez un prompt.',
     restartBusy:
       'Attendez la fin du tour en cours, des sous-agents et des tâches en arrière-plan, puis redémarrez la session.',
-    appFileMissing: 'Moly Lab n’a pas trouvé {file} dans son installation. Réinstallez Moly Lab.',
+    appFileMissing: 'Moly n’a pas trouvé {file} dans son installation. Réinstallez Moly.',
     trayFailed:
-      'Moly Lab n’a pas pu ajouter son icône à la zone de notification. Relancez Moly Lab pour retrouver sa fenêtre.',
-    keepAwakeFailed: 'Impossible de garder l’ordinateur éveillé. Moly Lab réessaiera.',
+      'Moly n’a pas pu ajouter son icône à la zone de notification. Relancez Moly pour retrouver sa fenêtre.',
+    keepAwakeFailed: 'Impossible de garder l’ordinateur éveillé. Moly réessaiera.',
     lidHeldElsewhere:
-      'Une autre instance de Moly Lab maintient encore le capot pour ses agents : l’action de fermeture du capot reste donc jusqu’à la fin de son travail.',
+      'Une autre instance de Moly maintient encore le capot pour ses agents : l’action de fermeture du capot reste donc jusqu’à la fin de son travail.',
     lidTestOverride:
       'MOLY_TEST_LID doit être un JSON avec powercfg, un tableau de chaînes : le programme, puis ses arguments, et backupFile, un chemin.',
     lidCommandFailed:
-      'Moly Lab n’a pas pu lire ou modifier l’action de fermeture du capot de Windows (powercfg {code}).',
+      'Moly n’a pas pu lire ou modifier l’action de fermeture du capot de Windows (powercfg {code}).',
     lidOutputUnreadable:
-      'Moly Lab n’a pas pu lire l’action de fermeture du capot dans la sortie de powercfg.',
+      'Moly n’a pas pu lire l’action de fermeture du capot dans la sortie de powercfg.',
     lidBackupUnreadable:
-      'Moly Lab n’a pas pu lire l’action de fermeture du capot enregistrée dans {path}. Vérifiez « Lorsque je ferme le capot » dans les options d’alimentation de Windows, puis supprimez ce fichier.',
+      'Moly n’a pas pu lire l’action de fermeture du capot enregistrée dans {path}. Vérifiez « Lorsque je ferme le capot » dans les options d’alimentation de Windows, puis supprimez ce fichier.',
     lidWatchdogArguments:
-      'Le gardien du capot a besoin de l’id de processus de Moly Lab et de son fichier journal, ou de --restore.',
+      'Le gardien du capot a besoin de l’id de processus de Moly et de son fichier journal, ou de --restore.',
     lidWatchdogNotStarted:
-      'Moly Lab n’a pas pu démarrer l’assistant qui rétablit l’action de fermeture du capot si Moly Lab se ferme de façon inattendue : {reason}',
+      'Moly n’a pas pu démarrer l’assistant qui rétablit l’action de fermeture du capot si Moly se ferme de façon inattendue : {reason}',
     macUserNameUnsafe:
-      'Moly Lab ne peut pas autoriser la coupure de la mise en veille pour le nom de compte « {user} » : les règles sudo de macOS ne peuvent pas le contenir sans risque.',
-    macSleepUnreadable:
-      'Moly Lab n’a pas pu savoir avec pmset si la mise en veille du Mac est coupée.',
+      'Moly ne peut pas autoriser la coupure de la mise en veille pour le nom de compte « {user} » : les règles sudo de macOS ne peuvent pas le contenir sans risque.',
+    macSleepUnreadable: 'Moly n’a pas pu savoir avec pmset si la mise en veille du Mac est coupée.',
     macSleepPermissionFailed:
-      'macOS n’a pas modifié l’autorisation de Moly Lab de changer la veille : {detail}',
+      'macOS n’a pas modifié l’autorisation de Moly de changer la veille : {detail}',
     macSleepPermissionUnreadable:
-      'Moly Lab n’a pas pu demander à sudo s’il peut changer la veille du Mac ({code}).',
+      'Moly n’a pas pu demander à sudo s’il peut changer la veille du Mac ({code}).',
     macSleepCommandFailed:
-      'Moly Lab n’a pas pu lire ni changer la mise en veille du Mac ({command} {code}).',
+      'Moly n’a pas pu lire ni changer la mise en veille du Mac ({command} {code}).',
     macSleepNotSwitchedOn:
-      'sudo n’a pas laissé Moly Lab réactiver la veille du Mac. Lancez « sudo pmset -a disablesleep 0 » dans le Terminal pour la réactiver.',
+      'sudo n’a pas laissé Moly réactiver la veille du Mac. Lancez « sudo pmset -a disablesleep 0 » dans le Terminal pour la réactiver.',
     macSleepWatchdogStopped:
-      'L’assistant qui réactive la veille du Mac si Moly Lab se ferme de façon inattendue ne tourne pas. Moly Lab la réactivera alors à son prochain démarrage.',
+      'L’assistant qui réactive la veille du Mac si Moly se ferme de façon inattendue ne tourne pas. Moly la réactivera alors à son prochain démarrage.',
     macSleepPromptOpen:
-      'macOS demande déjà votre mot de passe pour Moly Lab. Répondez d’abord à cette demande.',
+      'macOS demande déjà votre mot de passe pour Moly. Répondez d’abord à cette demande.',
     macProcessStartUnreadable:
-      'Moly Lab n’a pas pu savoir quand le processus {pid} a démarré (ps {code}).',
+      'Moly n’a pas pu savoir quand le processus {pid} a démarré (ps {code}).',
     notificationFailed:
-      'Impossible d’afficher une notification. Vérifiez les autorisations de notification de Moly Lab dans Réglages Système.',
+      'Impossible d’afficher une notification. Vérifiez les autorisations de notification de Moly dans Réglages Système.',
     notFoundOnPath: '{bin} introuvable dans le PATH',
-    notFoundInFolders: '{bin} introuvable. Moly Lab a cherché dans : {folders}',
+    notFoundInFolders: '{bin} introuvable. Moly a cherché dans : {folders}',
     cliLauncherUnsupported:
-      '{bin} dans {path} est un lanceur de script que Moly Lab ne peut pas exécuter. Installez {bin} avec son programme d’installation natif.',
+      '{bin} dans {path} est un lanceur de script que Moly ne peut pas exécuter. Installez {bin} avec son programme d’installation natif.',
     cliLauncherTargetMissing:
       '{bin} dans {path} pointe vers un fichier qui n’existe pas. Réinstallez {bin}.',
     cliNeedsNode:
       '{bin} a été installé avec npm et a besoin de node.exe, introuvable dans le Path.',
     gitBashMissing:
-      'Git for Windows est introuvable. Installez-le depuis https://git-scm.com/download/win et redémarrez Moly Lab.',
+      'Git for Windows est introuvable. Installez-le depuis https://git-scm.com/download/win et redémarrez Moly.',
     agentCommandOverride:
       'MOLY_AGENT_COMMAND doit être un tableau JSON de chaînes : le programme, puis ses arguments.',
     start: {
       unsupportedSystem:
-        'Moly Lab fonctionne sous macOS et Windows. Il ne fonctionne pas encore sur ce système.',
+        'Moly fonctionne sous macOS et Windows. Elle ne fonctionne pas encore sur ce système.',
       gitForWindowsMissing:
-        'Moly Lab a besoin de Git for Windows et ne l’a pas trouvé. Installez-le depuis git-scm.com/download/win avec les options par défaut, puis relancez Moly Lab.',
+        'Moly a besoin de Git for Windows et ne l’a pas trouvé. Installez-le depuis git-scm.com/download/win avec les options par défaut, puis relancez Moly.',
       getGit: 'Ouvrir la page de téléchargement',
       quit: 'Quitter'
     },
@@ -911,9 +906,9 @@ export const errorsAndIntegrations: Pick<Translation<'fr'>, KeysOf<'errors-and-i
     },
     isolation: {
       unprotectedPath:
-        'Moly Lab ne peut pas tenir les agents à l’écart de {path} : seul un chemin complet sur un disque local, comme C:\\Users\\…, peut être protégé. Gardez votre dossier personnel et les dossiers de Moly Lab sur un disque local.',
+        'Moly ne peut pas tenir les agents à l’écart de {path} : seul un chemin complet sur un disque local, comme C:\\Users\\…, peut être protégé. Gardez votre dossier personnel et les dossiers de Moly sur un disque local.',
       noAppData:
-        'Windows n’a pas indiqué à Moly Lab ses dossiers AppData, il ne peut donc pas protéger les identifiants enregistrés. Redémarrez Moly Lab.'
+        'Windows n’a pas indiqué à Moly ses dossiers AppData, elle ne peut donc pas protéger les identifiants enregistrés. Redémarrez Moly.'
     },
     keychain: {
       notOwned: 'Le service du Trousseau doit commencer par molylab:',
@@ -928,14 +923,14 @@ export const errorsAndIntegrations: Pick<Translation<'fr'>, KeysOf<'errors-and-i
     },
     secrets: {
       encryptionUnavailable:
-        'Windows ne peut pas chiffrer les secrets de cet utilisateur pour le moment, Moly Lab n’a donc pas enregistré celui-ci. Rien n’a été écrit.',
+        'Windows ne peut pas chiffrer les secrets de cet utilisateur pour le moment, Moly n’a donc pas enregistré celui-ci. Rien n’a été écrit.',
       undecryptable:
-        'Moly Lab n’a pas pu déchiffrer ce secret enregistré. Il a été enregistré par un autre utilisateur Windows ou sur un autre PC. Saisissez-le à nouveau.',
+        'Moly n’a pas pu déchiffrer ce secret enregistré. Il a été enregistré par un autre utilisateur Windows ou sur un autre PC. Saisissez-le à nouveau.',
       vaultDamaged:
-        'Le coffre de secrets de Moly Lab est illisible et a été mis de côté à côté sous le nom {name}. Saisissez à nouveau vos clés enregistrées.',
+        'Le coffre de secrets de Moly est illisible et a été mis de côté à côté sous le nom {name}. Saisissez à nouveau vos clés enregistrées.',
       notReady: 'Le coffre de secrets n’est pas encore prêt.',
       notVerified:
-        'Moly Lab n’a pas pu vérifier ce secret après l’avoir chiffré et ne l’a donc pas enregistré. Rien n’a été écrit.',
+        'Moly n’a pas pu vérifier ce secret après l’avoir chiffré et ne l’a donc pas enregistré. Rien n’a été écrit.',
       decryptionUnavailable:
         'Windows ne peut pas déchiffrer les secrets de cet utilisateur pour le moment. Déconnectez-vous de Windows, reconnectez-vous, puis réessayez.'
     },
@@ -960,7 +955,7 @@ export const errorsAndIntegrations: Pick<Translation<'fr'>, KeysOf<'errors-and-i
     cliRunFailed: 'Impossible de lancer {bin}',
     cliTimedOut: '{bin} n’a pas répondu à temps',
     signInAddress: 'Adresse de connexion inattendue ({bin}) : {host}',
-    signInUnreadable: 'Moly Lab n’a pas pu lire la connexion renvoyée par {bin}. Réessayez.',
+    signInUnreadable: 'Moly n’a pas pu lire la connexion renvoyée par {bin}. Réessayez.',
     signInLaunch: 'Impossible de lancer {bin}',
     signInInput: 'Impossible de transmettre le code à {bin}',
     signInBrowser: 'Impossible d’ouvrir le navigateur',
@@ -991,9 +986,8 @@ export const errorsAndIntegrations: Pick<Translation<'fr'>, KeysOf<'errors-and-i
       'Dossier du compte introuvable : {path}. Reconnectez-vous depuis Comptes.',
     githubSignedOut: 'Le compte GitHub {login} est déconnecté. Reconnectez-vous depuis Comptes.',
     agentProcessInspectionFailed:
-      'Moly Lab n’a pas pu vérifier si des agents de sa dernière exécution tournent encore, il n’a donc pas démarré.',
-    processTableUnreadable:
-      'Moly Lab n’a pas pu lire la liste des processus en cours depuis Windows.',
+      'Moly n’a pas pu vérifier si des agents de sa dernière exécution tournent encore, elle n’a donc pas démarré.',
+    processTableUnreadable: 'Moly n’a pas pu lire la liste des processus en cours depuis Windows.',
     agentStopTimeout: 'Les processus des agents ne se sont pas arrêtés après l’arrêt forcé.',
     agentStartTimeout: '{agent} n’a pas démarré en {minutes} min',
     replayEndTimeout: '{agent} n’a pas fini de charger la session',
@@ -1011,7 +1005,7 @@ export const errorsAndIntegrations: Pick<Translation<'fr'>, KeysOf<'errors-and-i
       'Impossible de copier {path} : TOML invalide ligne {line}, colonne {column}',
     projectGitLeftover:
       '{path} n’est pas un dépôt Git fonctionnel. Réparez-le ou supprimez-le, puis réessayez.',
-    quitting: 'Moly Lab est en cours de fermeture',
+    quitting: 'Moly est en cours de fermeture',
     optionRejected:
       'L’agent n’a pas accepté {value} pour {option}, ce réglage a donc été abandonné : {message}',
     unknown: {
@@ -1082,8 +1076,8 @@ export const errorsAndIntegrations: Pick<Translation<'fr'>, KeysOf<'errors-and-i
       fullRunGoing: 'Une exécution complète des tests est déjà en cours',
       noFullRun: 'Aucune exécution complète des tests en cours',
       invalidEvent:
-        'Moly Lab a refusé une modification de l’orchestrateur qu’il ne pouvait pas enregistrer',
-      saveFailed: 'Moly Lab n’a pas pu enregistrer l’orchestrateur dans {path} ({code}).',
+        'Moly a refusé une modification de l’orchestrateur parce qu’elle ne pouvait pas l’enregistrer',
+      saveFailed: 'Moly n’a pas pu enregistrer l’orchestrateur dans {path} ({code}).',
       archiveUnreadable: 'L’archive de l’orchestrateur {path} est illisible ({reason}).',
       archiveLine: 'une ligne n’est pas un événement',
       recovered:
@@ -1093,7 +1087,7 @@ export const errorsAndIntegrations: Pick<Translation<'fr'>, KeysOf<'errors-and-i
         backlog: 'le backlog enregistré n’a pas pu être converti en objectifs',
         otherProject: 'le fichier appartient à un autre projet',
         root: 'le fichier',
-        version: 'le fichier vient d’une autre version de Moly Lab',
+        version: 'le fichier vient d’une autre version de Moly',
         field: '{field} ne passe pas sa vérification : {check}',
         expected: 'attendu : {expected}',
         oneOf: 'attendu : une valeur parmi {values}',
@@ -1104,9 +1098,9 @@ export const errorsAndIntegrations: Pick<Translation<'fr'>, KeysOf<'errors-and-i
         range: 'hors limites',
         rule: 'enfreint une règle de son schéma'
       },
-      projectId: 'Moly Lab ne peut pas tenir d’orchestrateur pour le projet {id}',
+      projectId: 'Moly ne peut pas tenir d’orchestrateur pour le projet {id}',
       olderThanData:
-        'Ce Moly Lab est plus ancien que vos données. Quittez-le et ouvrez celui qui est installé.',
+        'Cette version de Moly est plus ancienne que vos données. Quittez-la et ouvrez celle qui est installée.',
       nothingSetAside: 'Cet orchestrateur n’a aucun tableau mis de côté à restaurer',
       restoreBusy:
         'Le tableau contient du travail. Le restaurer le remplacerait ; recommencez plutôt à zéro.',
@@ -1117,12 +1111,12 @@ export const errorsAndIntegrations: Pick<Translation<'fr'>, KeysOf<'errors-and-i
     freezeElsewhere: 'Ce compte est gelé dans un autre espace. Dégelez-le d’abord.',
     freezeInvalid: 'Choisissez un espace et une période qui ne sont pas encore passés.',
     dataNewer:
-      'Ce Moly Lab est plus ancien que vos données. Quittez-le et ouvrez celui qui est installé.',
+      'Cette version de Moly est plus ancienne que vos données. Quittez-la et ouvrez celle qui est installée.',
     stateRecovered:
-      'L’état enregistré était illisible et a été déplacé vers {path}. Moly Lab est reparti de zéro.',
-    startupFailed: 'Moly Lab n’a pas pu démarrer',
-    quitStateNotSaved: 'Moly Lab n’a pas pu enregistrer l’état de ses sessions en quittant',
+      'L’état enregistré était illisible et a été déplacé vers {path}. Moly est repartie de zéro.',
+    startupFailed: 'Moly n’a pas pu démarrer',
+    quitStateNotSaved: 'Moly n’a pas pu enregistrer l’état de ses sessions en quittant',
     windowPlaceNotSaved:
-      'Moly Lab n’a pas pu enregistrer la taille et la position de sa fenêtre : {detail}'
+      'Moly n’a pas pu enregistrer la taille et la position de sa fenêtre : {detail}'
   }
 }

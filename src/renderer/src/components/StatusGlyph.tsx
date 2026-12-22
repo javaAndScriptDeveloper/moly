@@ -12,7 +12,8 @@ const COLOR: Record<GlyphState, string> = {
   queued: 'text-st-queue',
   idle: 'text-st-idle',
   info: 'text-accent',
-  warning: 'text-st-wait'
+  warning: 'text-st-wait',
+  disconnected: 'text-st-error'
 }
 
 // One shape per state on a 24-unit grid, so a state reads without its colour.
@@ -57,6 +58,12 @@ const SHAPE: Record<GlyphState, ReactNode> = {
       <path d="M12 4.5 20.5 19.5H3.5Z" />
       <path d="M12 10v4" />
       <circle cx="12" cy="16.9" r="1.1" fill="currentColor" stroke="none" />
+    </>
+  ),
+  disconnected: (
+    <>
+      <circle cx="12" cy="12" r="8" />
+      <path d="m6.4 6.4 11.2 11.2" />
     </>
   )
 }

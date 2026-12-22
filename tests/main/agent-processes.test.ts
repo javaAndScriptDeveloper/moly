@@ -11,7 +11,6 @@ import {
   rememberAgentProcess,
   forgetAgentProcess,
   sweepAgentProcesses,
-  groupOwnedBy,
   withStartTime
 } from '../../src/main/agents/agent-processes'
 
@@ -33,6 +32,8 @@ async function setup(): Promise<{ store: StateStore; file: string }> {
   return { store, file }
 }
 const record = { pid: 12345, token: 'unique-process-token' }
+const psOutput = (command: string): string =>
+  `${process.pid} 1 ${process.pid} 00:09 Moly Lab\n12345 1 12345 00:05 ${command}\n`
 
 it('persists the process group and its identity before returning', async () => {
   const { store, file } = await setup()
@@ -45,7 +46,7 @@ it('persists the process group and its identity before returning', async () => {
 it('sweeps a matching descendant even after the leader exits, gently then forcibly', async () => {
   const { store } = await setup()
   await rememberAgentProcess(store, record)
-  vi.mocked(execFileSync).mockReturnValue('12345 node MOLY_AGENT_GROUP_ID=unique-process-token\n')
+  vi.mocked(execFileSync).mockReturnValue(psOutput('node MOLY_AGENT_GROUP_ID=unique-process-token'))
   vi.useFakeTimers({ fakeNodeBuiltins: true })
   let alive = true
   const kill = vi.spyOn(process, 'kill').mockImplementation((_pid, signal) => {
@@ -71,7 +72,7 @@ it('sweeps a matching descendant even after the leader exits, gently then forcib
 it('never signals a reused group id with a different identity', async () => {
   const { store } = await setup()
   await rememberAgentProcess(store, record)
-  vi.mocked(execFileSync).mockReturnValue('12345 node MOLY_AGENT_GROUP_ID=different\n')
+  vi.mocked(execFileSync).mockReturnValue(psOutput('node MOLY_AGENT_GROUP_ID=different'))
   const kill = vi.spyOn(process, 'kill')
   await sweepAgentProcesses(store, 'mac')
   expect(kill).not.toHaveBeenCalled()
@@ -93,12 +94,12 @@ it('keeps ownership records and blocks startup if process inspection fails', asy
 it('rechecks ownership before force so a reused group is never killed', async () => {
   const { store } = await setup()
   await rememberAgentProcess(store, record)
-  vi.mocked(execFileSync).mockReturnValue('12345 node MOLY_AGENT_GROUP_ID=unique-process-token\n')
+  vi.mocked(execFileSync).mockReturnValue(psOutput('node MOLY_AGENT_GROUP_ID=unique-process-token'))
   vi.useFakeTimers({ fakeNodeBuiltins: true })
   const kill = vi.spyOn(process, 'kill').mockReturnValue(true)
   const sweeping = sweepAgentProcesses(store, 'mac')
   await vi.advanceTimersByTimeAsync(1999)
-  vi.mocked(execFileSync).mockReturnValue('12345 unrelated\n')
+  vi.mocked(execFileSync).mockReturnValue(psOutput('unrelated'))
   await vi.advanceTimersByTimeAsync(2001)
   await sweeping
   expect(kill).not.toHaveBeenCalledWith(-record.pid, 'SIGKILL')
@@ -107,7 +108,7 @@ it('rechecks ownership before force so a reused group is never killed', async ()
 it('retains the record and rejects startup when the owned group cannot be stopped', async () => {
   const { store } = await setup()
   await rememberAgentProcess(store, record)
-  vi.mocked(execFileSync).mockReturnValue('12345 node MOLY_AGENT_GROUP_ID=unique-process-token\n')
+  vi.mocked(execFileSync).mockReturnValue(psOutput('node MOLY_AGENT_GROUP_ID=unique-process-token'))
   vi.useFakeTimers({ fakeNodeBuiltins: true })
   vi.spyOn(process, 'kill').mockReturnValue(true)
   const failed = expect(sweepAgentProcesses(store, 'mac')).rejects.toThrow('did not stop')
@@ -117,15 +118,117 @@ it('retains the record and rejects startup when the owned group cannot be stoppe
   expect(vi.getTimerCount()).toBe(0)
 })
 
-it.each([
-  ['12345 node MOLY_AGENT_GROUP_ID=unique-process-token', true],
-  ['54321 node MOLY_AGENT_GROUP_ID=unique-process-token', false],
-  ['12345 node MOLY_AGENT_GROUP_ID=unique-process', false],
-  ['12345 node MOLY_AGENT_GROUP_ID=unique-process-token-extra', false],
-  ['\n  \n', false],
-  ['\n  12345 node MOLY_AGENT_GROUP_ID=unique-process-token  \n', true]
-])('matches group ownership exactly: %j', (output, owned) => {
-  expect(groupOwnedBy(output, record)).toBe(owned)
+const NOW = 1_800_000_000_000
+const fakeClock = (): void => {
+  vi.useFakeTimers({ fakeNodeBuiltins: true, toFake: ['setTimeout', 'clearTimeout', 'Date'] })
+  vi.setSystemTime(NOW)
+}
+// The sweep saves its record on real file I/O before it waits, so the fake clock advances in steps between I/O turns.
+async function drain<T>(promise: Promise<T>): Promise<T> {
+  const settled = promise.then(
+    () => undefined,
+    () => undefined
+  )
+  let done = false
+  void settled.then(() => {
+    done = true
+  })
+  while (!done) {
+    await vi.advanceTimersByTimeAsync(50)
+    await new Promise((resolve) => setImmediate(resolve))
+  }
+  return promise
+}
+const outsideRow = (pid: number, command: string, parent = 1): string =>
+  `${pid} ${parent} ${pid} 00:05 ${command}\n`
+const MARKED = 'node MOLY_AGENT_GROUP_ID=unique-process-token'
+
+// `alive` is what the fake kernel holds; pids in `stubborn` never die from a signal.
+async function sweepWith(
+  store: StateStore,
+  table: string,
+  alive: Set<number>,
+  stubborn = new Set<number>()
+): Promise<number[]> {
+  vi.mocked(execFileSync).mockReturnValue(
+    `${process.pid} 1 ${process.pid} 00:09 Moly Lab\n${table}`
+  )
+  fakeClock()
+  const signalled: number[] = []
+  vi.spyOn(process, 'kill').mockImplementation((target, signal) => {
+    if (!alive.has(target)) throw Object.assign(new Error('gone'), { code: 'ESRCH' })
+    if (signal === 'SIGTERM' || signal === 'SIGKILL') {
+      signalled.push(target)
+      if (!stubborn.has(target)) alive.delete(target)
+    }
+    return true
+  })
+  await drain(sweepAgentProcesses(store, 'mac'))
+  return signalled
+}
+
+it('ends a marked process that left the group and a recorded one by its start time, and forgets the record', async () => {
+  const { store } = await setup()
+  await rememberAgentProcess(store, {
+    ...record,
+    outside: [{ pid: 777, startedAt: NOW - 5000 }]
+  })
+  const signalled = await sweepWith(
+    store,
+    outsideRow(12345, MARKED) +
+      outsideRow(666, MARKED) +
+      outsideRow(777, 'node scrubbed') +
+      outsideRow(888, 'node unrelated'),
+    new Set([-12345, 666, 777, 888])
+  )
+  expect(signalled.sort((a, b) => a - b)).toEqual([-12345, 666, 777])
+  expect(store.get().agentProcesses).toEqual([])
+})
+
+it('leaves a recorded pid alone when another process has reused it', async () => {
+  const { store } = await setup()
+  await rememberAgentProcess(store, {
+    ...record,
+    outside: [{ pid: 777, startedAt: NOW - 600_000 }]
+  })
+  const signalled = await sweepWith(
+    store,
+    outsideRow(12345, MARKED) + outsideRow(777, 'node reused'),
+    new Set([-12345, 777])
+  )
+  expect(signalled).toEqual([-12345])
+})
+
+it('leaves a process of a session started in this run alone, even as a child of a leftover', async () => {
+  const { store } = await setup()
+  await rememberAgentProcess(store, record)
+  const signalled = await sweepWith(
+    store,
+    outsideRow(12345, MARKED) +
+      outsideRow(666, MARKED) +
+      outsideRow(999, 'node MOLY_AGENT_GROUP_ID=new-run-token', 666),
+    new Set([-12345, 666, 999])
+  )
+  expect(signalled.sort((a, b) => a - b)).toEqual([-12345, 666])
+})
+
+it('keeps the updated record of a leftover that survives and still sweeps the next record', async () => {
+  const { store } = await setup()
+  await rememberAgentProcess(store, record)
+  await rememberAgentProcess(store, { pid: 23456, token: 'second' })
+  await expect(
+    sweepWith(
+      store,
+      outsideRow(12345, MARKED) +
+        outsideRow(777, MARKED) +
+        outsideRow(23456, 'node MOLY_AGENT_GROUP_ID=second'),
+      new Set([-12345, 777, -23456]),
+      new Set([777])
+    )
+  ).rejects.toThrow('did not stop')
+  expect(store.get().agentProcesses).toEqual([
+    { ...record, outside: [{ pid: 777, startedAt: NOW - 5000 }] }
+  ])
 })
 
 it('forgets only the matching record and persists the remainder', async () => {

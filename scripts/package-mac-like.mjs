@@ -13,10 +13,11 @@ import {
   sameSigner,
   secretsOf
 } from './mac-release-core.mjs'
+import { checkBundledDependencies } from './bundle-dependencies.mjs'
 import { checkNodeModules, entryAt, packageWith, run, stepsOf } from './mac-steps.mjs'
 
 // app:install copies from this path, as npm run package signs at it.
-const APP = join('dist', 'mac-arm64', 'Moly Lab.app')
+const APP = join('dist', 'mac-arm64', 'Moly.app')
 
 if (process.platform !== 'darwin') {
   console.error('package:like failed: a macOS build can only be signed on a Mac.')
@@ -31,7 +32,7 @@ if (process.arch !== 'arm64') {
 const installed = process.argv[2]
 if (!installed) {
   console.error(
-    'package:like failed: name the installed app, as in `npm run package:like -- "/Applications/Moly Lab.app"`.'
+    'package:like failed: name the installed app, as in `npm run package:like -- "/Applications/Moly.app"`.'
   )
   process.exit(1)
 }
@@ -39,6 +40,8 @@ if (!installed) {
 // A failed run leaves no app in dist, so nothing unsigned can be taken for the build asked for.
 const removeApp = () => rm(APP, { recursive: true, force: true })
 const step = stepsOf('package:like', removeApp)
+
+await step('check node_modules', [], checkNodeModules)
 
 const signature = await step("read the installed copy's signature", [], async () => {
   if (!(await entryAt(installed))) return null
@@ -75,8 +78,6 @@ if (signature?.kind !== 'developer-id') {
   console.log('The installed copy is a Developer ID release: packaging with the same signature.')
   const installedSecrets = secretsOf({ name: signature.authority })
 
-  await step('check node_modules', installedSecrets, checkNodeModules)
-
   const identity = await step(
     "find the installed copy's certificate",
     installedSecrets,
@@ -95,6 +96,10 @@ if (signature?.kind !== 'developer-id') {
 
   await step('sign and package the app', secrets, () =>
     packageWith((build) => developerIdConfig(build, identity.hash), secrets)
+  )
+
+  await step('check the packed dependencies', secrets, () =>
+    checkBundledDependencies(join(APP, 'Contents', 'Resources', 'app'))
   )
 
   await step('verify the signature', secrets, async () => {

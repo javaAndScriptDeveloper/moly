@@ -1,14 +1,27 @@
-import { ChevronDown, ChevronRight, Eye, X } from 'lucide-react'
+import { ChevronDown, ChevronRight, Eye, Undo2, X } from 'lucide-react'
 import { Fragment, useState } from 'react'
 import { MIN_PREVIEW_WIDTH, type Session } from '../../../shared/types'
+import { workFlow } from '../../../shared/work-flow'
 import { errorMessage } from '../format'
-import { useWorkChecks } from '../hooks'
+import { useFlowEvidence, useWorkChecks } from '../hooks'
 import { panelView, type PanelItem, type SkillRow } from '../skill-flow-panel'
 import { run, showSkillFlowPanel, useMoly } from '../store'
-import { plural, t } from '../strings/t'
+import { listNames, plural, t } from '../strings/t'
+import { LostWorkTools } from './LostWorkTools'
 import { SessionSkillFlow } from './SessionSkillFlow'
 import { SkillFlowPips } from './SkillFlowPips'
+import type { GlyphState } from '../glyphs'
 import { StatusGlyph } from './StatusGlyph'
+import { CloseItemAction, StuckStepActions } from './StuckStepActions'
+
+const ROW_GLYPHS = {
+  done: 'done',
+  skipped: 'paused',
+  running: 'running',
+  waiting: 'queued',
+  'no-report': 'warning',
+  'lost-contact': 'disconnected'
+} as const satisfies Record<SkillRow['state'], GlyphState>
 
 function RemarkList({ row }: { row: SkillRow }): React.JSX.Element {
   return (
@@ -43,7 +56,19 @@ function RemarkList({ row }: { row: SkillRow }): React.JSX.Element {
   )
 }
 
-function SkillRows({ item }: { item: PanelItem }): React.JSX.Element {
+function SkillRows({
+  item,
+  sessionId,
+  busy,
+  toolsOn,
+  act
+}: {
+  item: PanelItem
+  sessionId: string
+  busy: boolean
+  toolsOn: boolean
+  act: (action: Promise<unknown>) => void
+}): React.JSX.Element {
   const [opened, setOpened] = useState<ReadonlySet<string>>(new Set())
   const toggle = (name: string): void =>
     setOpened((current) => {
@@ -54,6 +79,7 @@ function SkillRows({ item }: { item: PanelItem }): React.JSX.Element {
   return (
     <>
       {item.rows.map((row) => {
+        const { skill } = row
         const expandable = row.remarks.length > 0
         const open = opened.has(row.name)
         const Chevron = open ? ChevronDown : ChevronRight
@@ -66,11 +92,7 @@ function SkillRows({ item }: { item: PanelItem }): React.JSX.Element {
               className={`flex min-h-[30px] w-full items-center gap-2 rounded-[4px] px-1 text-left text-[12.5px] ${expandable ? 'hover:bg-fill' : 'cursor-default'}`}
               onClick={() => toggle(row.name)}
             >
-              <StatusGlyph
-                state={
-                  row.state === 'done' ? 'done' : row.state === 'running' ? 'running' : 'queued'
-                }
-              />
+              <StatusGlyph state={ROW_GLYPHS[row.state]} />
               <span
                 className={`min-w-0 flex-1 truncate ${row.state === 'done' ? '' : 'text-muted'}`}
               >
@@ -85,10 +107,46 @@ function SkillRows({ item }: { item: PanelItem }): React.JSX.Element {
               {expandable && <Chevron className="lucide size-3.5 flex-none text-muted" />}
             </button>
             {open && <RemarkList row={row} />}
+            {row.stuck && skill !== null && (
+              <StuckStepActions
+                item={item}
+                skill={skill}
+                name={row.name}
+                sessionId={sessionId}
+                busy={busy}
+                toolsOn={toolsOn}
+              />
+            )}
+            {row.state === 'skipped' && skill !== null && !item.closed && (
+              <UndoButton
+                label={t('work.panel.undoSkip')}
+                busy={busy}
+                onClick={() => act(window.moly.unskipWorkStep(sessionId, item.id, skill))}
+              />
+            )}
           </Fragment>
         )
       })}
     </>
+  )
+}
+
+function UndoButton({
+  label,
+  busy,
+  onClick
+}: {
+  label: string
+  busy: boolean
+  onClick: () => void
+}): React.JSX.Element {
+  return (
+    <div className="mb-1.5 ml-6">
+      <button type="button" className="btn btn-ghost" disabled={busy} onClick={onClick}>
+        <Undo2 aria-hidden />
+        {label}
+      </button>
+    </div>
   )
 }
 
@@ -159,6 +217,7 @@ function ItemBlock({
   sessionId,
   open,
   busy,
+  toolsOn,
   toggle,
   act
 }: {
@@ -166,6 +225,7 @@ function ItemBlock({
   sessionId: string
   open: boolean
   busy: boolean
+  toolsOn: boolean
   toggle: () => void
   act: (action: Promise<unknown>) => void
 }): React.JSX.Element {
@@ -195,10 +255,18 @@ function ItemBlock({
       </button>
       {open && (
         <div className="pr-3 pb-2.5 pl-8">
-          {item.look.length > 0 && (
-            <WorthALook item={item} sessionId={sessionId} busy={busy} act={act} />
+          {item.closed && (
+            <UndoButton
+              label={t('work.panel.reopen')}
+              busy={busy}
+              onClick={() => act(window.moly.reopenWorkItem(sessionId, item.id))}
+            />
           )}
-          <SkillRows item={item} />
+          {item.stuck && <CloseItemAction item={item} sessionId={sessionId} busy={busy} />}
+          {item.look.length > 0 && (
+            <WorthALook item={item} sessionId={sessionId} busy={busy || !toolsOn} act={act} />
+          )}
+          <SkillRows item={item} sessionId={sessionId} busy={busy} toolsOn={toolsOn} act={act} />
         </div>
       )}
     </div>
@@ -255,6 +323,7 @@ export function SkillFlowPanel({ session }: { session: Session }): React.JSX.Ele
   const width = useMoly((store) => store.state?.settings.previewWidth ?? null)
   const previewOpen = useMoly((store) => store.previews[session.id]?.open ?? false)
   const { checks, failure } = useWorkChecks(session.id, session.work)
+  const evidence = useFlowEvidence(session)
   const [actFailure, setActFailure] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [expanded, setExpanded] = useState<Record<string, boolean>>({})
@@ -266,8 +335,9 @@ export function SkillFlowPanel({ session }: { session: Session }): React.JSX.Ele
       .catch((rejection: unknown) => setActFailure(errorMessage(rejection)))
       .finally(() => setBusy(false))
   }
-  const view = session.work ? panelView(session.work, checks) : null
+  const view = session.work ? panelView(session.work, checks, evidence) : null
   const flow = session.skillFlow
+  const workable = workFlow(session) !== null
   return (
     <section
       aria-label={t('work.panel.tab')}
@@ -303,8 +373,20 @@ export function SkillFlowPanel({ session }: { session: Session }): React.JSX.Ele
           {error}
         </p>
       )}
+      <LostWorkTools session={session} />
       <div className="min-h-0 flex-1 overflow-y-auto pb-4">
-        {flow && <SessionSkillFlow session={session} flow={flow} />}
+        {flow ? (
+          <SessionSkillFlow session={session} flow={flow} />
+        ) : (
+          workable && (
+            <div className="px-3.5 pt-3 pb-1">
+              <h2 className="text-[11px] font-semibold text-muted">{t('work.panel.heading')}</h2>
+              <p className="mt-1 text-xs text-muted [overflow-wrap:anywhere]">
+                {t('work.panel.checksOff', { items: listNames(view?.openTitles ?? []) })}
+              </p>
+            </div>
+          )
+        )}
         <div className="flex items-center gap-1.5 px-3.5 pt-3.5 pb-1 text-[11px] font-semibold text-muted">
           <h2>{t('work.panel.work')}</h2>
           {view && <span className="ml-auto font-normal">{view.counts}</span>}
@@ -319,16 +401,17 @@ export function SkillFlowPanel({ session }: { session: Session }): React.JSX.Ele
                   item={item}
                   sessionId={session.id}
                   open={open}
-                  busy={busy || !flow}
+                  busy={busy}
+                  toolsOn={workable}
                   toggle={() => setExpanded({ ...expanded, [item.id]: !open })}
                   act={act}
                 />
               )
             })}
-            {view.unchecked.length > 0 && (
+            {flow && view.unchecked.length > 0 && (
               <UncheckedRow
                 files={view.unchecked}
-                busy={busy || !flow}
+                busy={busy}
                 check={() => act(window.moly.checkUncheckedChanges(session.id))}
               />
             )}

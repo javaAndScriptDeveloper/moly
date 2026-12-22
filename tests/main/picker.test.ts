@@ -203,7 +203,7 @@ describe('picker', () => {
     await expect(picker.send('t', { type: 'mode', mode: 'element' })).resolves.toEqual({ ok: true })
     reply = { ok: 1 }
     await expect(picker.send('t', { type: 'mode', mode: null })).rejects.toThrow(
-      'The page sent a reply Moly Lab could not read'
+      'The page sent a reply Moly could not read'
     )
     await picker.detach('t')
   })

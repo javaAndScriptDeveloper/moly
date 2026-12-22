@@ -30,19 +30,19 @@ describe('signingOrder', () => {
     expect(
       signingOrder([
         'Frameworks/Electron Framework.framework',
-        'MacOS/Moly Lab',
+        'MacOS/Moly',
         'Frameworks/Electron Framework.framework/Versions/A/Electron Framework',
-        'Frameworks/Moly Lab Helper.app/Contents/MacOS/Moly Lab Helper',
-        'Frameworks/Moly Lab Helper.app',
+        'Frameworks/Moly Helper.app/Contents/MacOS/Moly Helper',
+        'Frameworks/Moly Helper.app',
         'Frameworks/Mantle.framework'
       ])
     ).toEqual([
       'Frameworks/Electron Framework.framework/Versions/A/Electron Framework',
-      'Frameworks/Moly Lab Helper.app/Contents/MacOS/Moly Lab Helper',
+      'Frameworks/Moly Helper.app/Contents/MacOS/Moly Helper',
       'Frameworks/Electron Framework.framework',
       'Frameworks/Mantle.framework',
-      'Frameworks/Moly Lab Helper.app',
-      'MacOS/Moly Lab'
+      'Frameworks/Moly Helper.app',
+      'MacOS/Moly'
     ])
   })
 })
@@ -54,7 +54,7 @@ describe('leftUnsigned', () => {
     ['Library/Extensions/Driver.kext', true],
     ['Resources/app/node_modules/playwright/.local-browsers/chromium/x', true],
     ['Resources/app/node_modules/puppeteer/.local-chromium/x', true],
-    ['MacOS/Moly Lab', false],
+    ['MacOS/Moly', false],
     ['Resources/app/node_modules/better/build/Release/addon.node', false]
   ])('%s → %s', (path, unsigned) => {
     expect(leftUnsigned(path)).toBe(unsigned)
@@ -68,7 +68,7 @@ describe('codesignArgs and entitlementsFor', () => {
   })
 
   it('forces, timestamps and hardens every signature, with no identifier or requirement', () => {
-    expect(codesignArgs('HASH', HELPER_ENTITLEMENTS, '/a/Moly Lab.app/Contents/MacOS/x')).toEqual([
+    expect(codesignArgs('HASH', HELPER_ENTITLEMENTS, '/a/Moly.app/Contents/MacOS/x')).toEqual([
       '--sign',
       'HASH',
       '--force',
@@ -77,7 +77,7 @@ describe('codesignArgs and entitlementsFor', () => {
       'runtime',
       '--entitlements',
       HELPER_ENTITLEMENTS,
-      '/a/Moly Lab.app/Contents/MacOS/x'
+      '/a/Moly.app/Contents/MacOS/x'
     ])
   })
 })
@@ -94,13 +94,13 @@ describe('entitlementsProblem', () => {
   })
 
   it('names what the app lacks when it got the helper entitlements', () => {
-    expect(entitlementsProblem(signedXml(HELPER_ENTITLEMENTS), app, 'Moly Lab.app')).toMatch(
-      /^Moly Lab\.app is not signed with the expected entitlements\. Missing or different: com\.apple\.security\.device\.camera, /
+    expect(entitlementsProblem(signedXml(HELPER_ENTITLEMENTS), app, 'Moly.app')).toMatch(
+      /^Moly\.app is not signed with the expected entitlements\. Missing or different: com\.apple\.security\.device\.camera, /
     )
   })
 
   it('names entitlements a helper should not have', () => {
-    expect(entitlementsProblem(signedXml(ENTITLEMENTS), helper, 'Moly Lab Helper.app')).toMatch(
+    expect(entitlementsProblem(signedXml(ENTITLEMENTS), helper, 'Moly Helper.app')).toMatch(
       /Not expected: com\.apple\.security\.device\.camera, .*automation\.apple-events\.$/
     )
   })
@@ -182,16 +182,16 @@ describe('teamIdOf', () => {
 
 describe('the .dmg', () => {
   it('is named and labelled as electron-builder names it', () => {
-    expect(dmgName('0.2.0', 'arm64')).toBe('Moly Lab-0.2.0-arm64.dmg')
-    expect(volumeName('0.2.0', 'arm64')).toBe('Moly Lab 0.2.0-arm64')
-    expect(volumeName('0.2.0', 'x64')).toBe('Moly Lab 0.2.0')
+    expect(dmgName('0.2.0', 'arm64')).toBe('Moly-0.2.0-arm64.dmg')
+    expect(volumeName('0.2.0', 'arm64')).toBe('Moly 0.2.0-arm64')
+    expect(volumeName('0.2.0', 'x64')).toBe('Moly 0.2.0')
   })
 
   it('is a compressed HFS+ image signed with the identity alone', () => {
-    expect(hdiutilArgs('/tmp/s', 'Moly Lab 0.2.0-arm64', '/out/x.dmg')).toEqual([
+    expect(hdiutilArgs('/tmp/s', 'Moly 0.2.0-arm64', '/out/x.dmg')).toEqual([
       'create',
       '-volname',
-      'Moly Lab 0.2.0-arm64',
+      'Moly 0.2.0-arm64',
       '-srcfolder',
       '/tmp/s',
       '-fs',
@@ -220,23 +220,23 @@ describe('signables', () => {
 
   it('finds Mach-O files and bundles, not other files or links', async () => {
     root = mkdtempSync(join(tmpdir(), 'moly-bundle-'))
-    file('MacOS/Moly Lab', thin)
+    file('MacOS/Moly', thin)
     file('Frameworks/Electron Framework.framework/Versions/A/Electron Framework', thin)
     symlinkSync('A', join(root, 'Frameworks/Electron Framework.framework/Versions/Current'))
     symlinkSync(
       'Versions/Current/Electron Framework',
       join(root, 'Frameworks/Electron Framework.framework/Electron Framework')
     )
-    file('Frameworks/Moly Lab Helper.app/Contents/MacOS/Moly Lab Helper', thin)
+    file('Frameworks/Moly Helper.app/Contents/MacOS/Moly Helper', thin)
     file('Resources/app/node_modules/addon/build/Release/addon.node', fat)
     file('Resources/icon.icns', [0x69, 0x63, 0x6e, 0x73, 0, 0])
     file('Resources/tiny', [0xcf, 0xfa])
     expect((await signables(root)).sort()).toEqual([
       'Frameworks/Electron Framework.framework',
       'Frameworks/Electron Framework.framework/Versions/A/Electron Framework',
-      'Frameworks/Moly Lab Helper.app',
-      'Frameworks/Moly Lab Helper.app/Contents/MacOS/Moly Lab Helper',
-      'MacOS/Moly Lab',
+      'Frameworks/Moly Helper.app',
+      'Frameworks/Moly Helper.app/Contents/MacOS/Moly Helper',
+      'MacOS/Moly',
       'Resources/app/node_modules/addon/build/Release/addon.node'
     ])
   })

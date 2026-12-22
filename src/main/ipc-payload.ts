@@ -1102,11 +1102,35 @@ const PAYLOADS: { [M in MolyMethod]: Params<Parameters<MolyApi[M]>> } = {
     ['sessionId', id],
     ['itemId', id]
   ],
+  runWorkStepAgain: [
+    ['sessionId', id],
+    ['itemId', id],
+    ['step', id]
+  ],
+  skipWorkStep: [
+    ['sessionId', id],
+    ['itemId', id],
+    ['step', id]
+  ],
+  unskipWorkStep: [
+    ['sessionId', id],
+    ['itemId', id],
+    ['step', id]
+  ],
+  closeWorkItem: [
+    ['sessionId', id],
+    ['itemId', id]
+  ],
+  reopenWorkItem: [
+    ['sessionId', id],
+    ['itemId', id]
+  ],
   editSkillFlow: [
     ['sessionId', id],
     ['skills', skillTexts]
   ],
   turnOffSkillFlow: [['sessionId', id]],
+  restoreWorkTools: [['sessionId', id]],
   checkUncheckedChanges: [['sessionId', id]],
   navigatePreview: [
     ['sessionId', id],

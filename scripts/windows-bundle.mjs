@@ -5,7 +5,7 @@ import { pipeline } from 'node:stream/promises'
 
 export const UNPACKED_DIR = 'dist/win-unpacked'
 export const APP_ROOT = 'resources/app'
-export const EXECUTABLE = 'Moly Lab.exe'
+export const EXECUTABLE = 'Moly.exe'
 
 /** Paths under APP_ROOT that a working app cannot start without. */
 export const REQUIRED_APP_FILES = [

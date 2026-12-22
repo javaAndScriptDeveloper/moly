@@ -11,6 +11,7 @@ import type { SessionWork, WorkChecks, WorkItem, WorkRemark } from '../../shared
 import type { GlyphState } from './glyphs'
 import { messageTimeLabel } from './format'
 import { holdReason } from './orchestrator-settings-view'
+import type { FlowEvidence } from './skill-flow-item'
 import { remarkSummary, skillRows, type SkillRow } from './skill-flow-panel'
 import { plural, t } from './strings/t'
 import { failedTestLines, liveRunText } from './test-progress-text'
@@ -102,7 +103,14 @@ export function offersTestsGoal(state: OrchestratorState): boolean {
 
 export const REACHED_CHECKING: readonly OrchestratorTask['step'][] = ['checking', 'ready', 'merged']
 
-const SKILL_GLYPHS = { done: 'done', running: 'running', waiting: 'idle' } as const
+const SKILL_GLYPHS = {
+  done: 'done',
+  skipped: 'paused',
+  running: 'running',
+  waiting: 'idle',
+  'no-report': 'warning',
+  'lost-contact': 'disconnected'
+} as const satisfies Record<SkillRow['state'], GlyphState>
 
 export interface CheckRound {
   lines: CheckLine[]
@@ -116,6 +124,7 @@ export interface CheckRound {
 export function taskRounds(
   task: OrchestratorTask,
   work: SessionWork | undefined,
+  evidence: FlowEvidence | null,
   reported?: WorkChecks,
   live?: LiveTestRun
 ): CheckRound[] {
@@ -124,10 +133,10 @@ export function taskRounds(
     if (testFixItem(item, task)) continue
     const previous = rounds.at(-1)
     if (item.recheck && previous) {
-      previous.lines.push(recheckLine(item, reported?.[item.id]))
+      previous.lines.push(recheckLine(item, reported?.[item.id], evidence))
       continue
     }
-    const rows = skillRows(item, reported?.[item.id])
+    const rows = skillRows(item, reported?.[item.id], evidence)
     rounds.push({
       lines: rows.map(({ name, state, summary }) => ({
         name,
@@ -155,9 +164,11 @@ function testsAfterFix({ step, status, check }: OrchestratorTask): boolean {
   return step === 'checking' && status !== 'stuck' && check?.fixingTests === true
 }
 
-// An item the builder opened while fixing failed tests: it is closed without checks, so it is no round.
+// An item the builder opened while fixing failed tests: it is done without checks, so it is no round.
+// One the author closed is a round, whatever its checks got to.
 function testFixItem(item: WorkItem, task: OrchestratorTask): boolean {
-  if (item.recheck || item.steps.some(({ status }) => status !== 'waiting')) return false
+  if (item.closed || item.recheck || item.steps.some(({ status }) => status !== 'waiting'))
+    return false
   return item.state === 'done' || task.check?.fixingTests === true
 }
 
@@ -165,11 +176,15 @@ const foundIn = (item: WorkItem): number =>
   item.steps.reduce((sum, { findings }) => sum + findings, 0)
 
 // "only the changes · 12 of 12 confirmed · 1 new remark, fixed"
-function recheckLine(item: WorkItem, reported: WorkChecks[string] | undefined): CheckLine {
+function recheckLine(
+  item: WorkItem,
+  reported: WorkChecks[string] | undefined,
+  evidence: FlowEvidence | null
+): CheckLine {
   const name = t('orchestrator.task.recheck')
   if (item.state === 'stuck')
     return { name, glyph: 'error', text: t('orchestrator.task.recheckStopped') }
-  const rows = skillRows(item, reported)
+  const rows = skillRows(item, reported, evidence)
   const pending = rows.slice(0, item.steps.length).find(({ state }) => state !== 'done')
   if (pending) return { name, glyph: SKILL_GLYPHS[pending.state], text: pending.summary }
   const confirmed = reported?.flatMap(({ confirmed }) =>
@@ -178,7 +193,7 @@ function recheckLine(item: WorkItem, reported: WorkChecks[string] | undefined): 
   const total = item.recheck?.remarks.length ?? 0
   return {
     name,
-    glyph: item.fixes === 'waiting' ? 'running' : 'done',
+    glyph: item.fixes === 'waiting' ? SKILL_GLYPHS[rows[rows.length - 1].state] : 'done',
     text: [
       t('orchestrator.task.recheckScope'),
       ...(confirmed?.length && total > 0

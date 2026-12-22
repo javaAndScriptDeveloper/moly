@@ -11,7 +11,8 @@ import { activeDuring, EditCalls, noteUnchecked, trackedPath, workActive } from 
 
 type Worktree = Pick<Task, 'projectId' | 'worktreePath'>
 
-// Watches sessions with a skill flow: nudges at turn end and notes the changes no work item covers.
+// Watches sessions whose items run under a flow: nudges at turn end, and while the session's own
+// flow is on, notes the changes no work item covers.
 export class WorkWatch {
   private readonly edits = new Map<string, EditCalls>()
   private readonly turns = new Map<string, { head: string | null; items: WorkItem[] }>()
@@ -31,7 +32,12 @@ export class WorkWatch {
   readonly toolCall: ToolCallHandler = (sessionId, update) => {
     const target = this.d.store.read((state) => {
       const live = flowSession(state, sessionId)
-      return live && { worktree: live.task.worktreePath, active: workActive(live.session.work) }
+      return (
+        live?.session.skillFlow && {
+          worktree: live.task.worktreePath,
+          active: workActive(live.session.work)
+        }
+      )
     })
     if (!target) return
     const calls = this.edits.get(sessionId) ?? new EditCalls()
@@ -73,6 +79,7 @@ export class WorkWatch {
       const items = work?.items ?? []
       return {
         task: found.task,
+        notes: found.session.skillFlow !== undefined,
         items,
         checkedApart: checkedApart(state, chainOf(found.session), items),
         asked: Boolean(pendingQuestion || operatorWait),
@@ -82,7 +89,7 @@ export class WorkWatch {
       }
     })
     if (!live) return
-    if (files.length) this.note(id, files, activeDuring(before?.items, live.items))
+    if (live.notes && files.length) this.note(id, files, activeDuring(before?.items, live.items))
     if (live.items.length) this.markLanded(id, await this.landed(live.task, head))
     const attention = this.d.sessions.getPendingAttention()
     const plan = planNudge({

@@ -56,7 +56,7 @@ export class CliCheckService {
         runSelfCheck({
           pathValue,
           nodeRunner: this.deps.nodeRunner,
-          onSpawn: (record) => rememberAgentProcess(this.deps.store, record),
+          onRecord: (record) => rememberAgentProcess(this.deps.store, record),
           onStopped: (record) => forgetAgentProcess(this.deps.store, record),
           signal: this.abort.signal,
           state: () => this.deps.store.get(),

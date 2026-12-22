@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { MAX_NUDGES } from '../src/main/work/nudge-policy'
+import { MAX_NUDGES } from '../src/shared/work-step-state'
 import type { Finding } from '../src/main/work/work-items'
 import { TESTS_ONLY_STEP } from '../src/shared/work-step'
 import { t } from '../src/renderer/src/strings/t'

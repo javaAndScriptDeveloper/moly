@@ -4,7 +4,7 @@ import type { KeysOf } from '../groups'
 export const work: Pick<Translation<'fr'>, KeysOf<'work'>> = {
   checkpoint: {
     linkNotAllowed:
-      'Windows n’a pas laissé Moly Lab restaurer le lien {path}. Activez le mode développeur dans les paramètres de Windows et annulez à nouveau.',
+      'Windows n’a pas laissé Moly restaurer le lien {path}. Activez le mode développeur dans les paramètres de Windows et annulez à nouveau.',
     sparse: 'Les points de contrôle ne prennent pas en charge les sparse checkouts',
     unmerged: 'Résolvez la fusion avant d’envoyer un lot',
     untracked:
@@ -51,16 +51,16 @@ export const work: Pick<Translation<'fr'>, KeysOf<'work'>> = {
   remove: {
     title: 'Retirer cette session ?',
     what: '{agent} · {task}',
-    body: 'Moly Lab arrête l’agent et supprime le chat de cette session, les messages en file d’attente et leurs images, les fichiers de passation et le journal de session propre à l’agent. Les fichiers et le git du worktree restent.',
+    body: 'Moly arrête l’agent et supprime le chat de cette session, les messages en file d’attente et leurs images, les fichiers de passation et le journal de session propre à l’agent. Les fichiers et le git du worktree restent.',
     bodyNoLog:
-      'Moly Lab arrête l’agent et supprime le chat de cette session, les messages en file d’attente et leurs images, et les fichiers de passation. Les fichiers et le git du worktree restent.',
+      'Moly arrête l’agent et supprime le chat de cette session, les messages en file d’attente et leurs images, et les fichiers de passation. Les fichiers et le git du worktree restent.',
     previous: 'Ses sessions archivées sont aussi supprimées ({count}).',
     background: 'Son travail en arrière-plan s’arrête ({count} en cours).',
     helpers: 'Les sessions qu’elle a lancées restent.',
     logUnnamed:
-      'Le journal de session propre à l’agent {agent} reste : Moly Lab ne peut pas déduire le nom du fichier à partir de l’ID de cette session.',
+      'Le journal de session propre à l’agent {agent} reste : Moly ne peut pas déduire le nom du fichier à partir de l’ID de cette session.',
     unverified:
-      'L’agent {agent} a changé depuis la dernière vérification de Moly Lab. Lancez d’abord l’autovérification, sinon une partie de son journal de session pourrait rester.',
+      'L’agent {agent} a changé depuis la dernière vérification de Moly. Lancez d’abord l’autovérification, sinon une partie de son journal de session pourrait rester.',
     openElsewhere: 'Si cette session est ouverte dans un terminal, fermez-la d’abord là-bas.',
     undo: 'Cette action est irréversible.',
     confirm: 'Retirer',
@@ -96,9 +96,9 @@ export const work: Pick<Translation<'fr'>, KeysOf<'work'>> = {
     previewFailed:
       'Impossible de vérifier ce qui serait perdu, donc rien ne peut être supprimé : {message}',
     repoMissing:
-      'Le dossier du dépôt {path} est introuvable : ses worktrees n’ont donc plus de branches à garder. Leurs sessions et les dossiers de worktree créés par Moly Lab sont supprimés.',
+      'Le dossier du dépôt {path} est introuvable : ses worktrees n’ont donc plus de branches à garder. Leurs sessions et les dossiers de worktree créés par Moly sont supprimés.',
     taskRepoMissing:
-      'Le dossier du dépôt {path} est introuvable, et sa branche locale a disparu avec lui. Ses sessions sont supprimées, ainsi que son dossier de worktree s’il a été créé par Moly Lab.',
+      'Le dossier du dépôt {path} est introuvable, et sa branche locale a disparu avec lui. Ses sessions sont supprimées, ainsi que son dossier de worktree s’il a été créé par Moly.',
     noMessage: 'L’échec n’a donné aucune raison. Fermez cette fenêtre et réessayez.',
     failedNotice: 'Impossible de supprimer {name} : {message}',
     busy: '{task} : un agent y travaille. Arrêtez d’abord son tour.',
@@ -226,6 +226,7 @@ export const work: Pick<Translation<'fr'>, KeysOf<'work'>> = {
     status: {
       building: 'En construction',
       checking: 'En vérification',
+      closed: 'Fermé par l’auteur',
       checkingStep: 'En vérification · étape {n} sur {of}',
       stuck: {
         one: 'Bloqué · relancé {count} fois',
@@ -236,8 +237,11 @@ export const work: Pick<Translation<'fr'>, KeysOf<'work'>> = {
     pip: {
       passed: 'réussi',
       'self-check': 'autovérification',
+      skipped: 'ignorée',
       running: 'en cours',
-      waiting: 'en attente'
+      waiting: 'en attente',
+      'no-report': 'aucun rapport',
+      'lost-contact': 'contact perdu'
     },
     line: {
       open: 'Ouvrir le préréglage de vérification',
@@ -271,10 +275,14 @@ export const work: Pick<Translation<'fr'>, KeysOf<'work'>> = {
       work: 'Travail',
       counts: 'Ouverts : {open} · Terminés : {done}',
       selfCheck: 'autovérification',
+      skipped: 'ignorée par l’auteur',
       running: 'en cours…',
       waiting: 'en attente',
       afterChecks: 'après les vérifications',
       fixesWaiting: 'en attente de décisions',
+      noReport: 'aucun rapport depuis {minutes} min',
+      lostContact: 'la session a perdu le contact',
+      closedUnreported: 'fermé sans rapport',
       fixesDone: 'terminées',
       noRemarks: 'aucune remarque',
       remarks: {
@@ -293,6 +301,22 @@ export const work: Pick<Translation<'fr'>, KeysOf<'work'>> = {
       lookReason: 'Agent : {reason}',
       fixAnyway: 'Corriger quand même',
       dismiss: 'Ignorer',
+      runAgain: 'Relancer',
+      skipStep: 'Passer cette étape',
+      closeItem: 'Fermer l’élément',
+      undoSkip: 'Annuler le saut',
+      reopen: 'Rouvrir',
+      runAsk: 'Relancer {step} ?',
+      runBody: 'Moly relance cette vérification de « {title} ».',
+      runBusy: 'Lancement…',
+      skipAsk: 'Passer {step} ?',
+      skipBody:
+        'L’étape est marquée comme passée par l’auteur et « {title} » continue sans son rapport. Vous pouvez annuler.',
+      skipBusy: 'Saut…',
+      closeAsk: 'Fermer « {title} » ?',
+      closeBody:
+        'L’élément se termine avec les remarques qu’il a déjà ; les rapports qui arrivent encore sont gardés. Vous pouvez le rouvrir.',
+      closeBusy: 'Fermeture…',
       unchecked: 'Modifié sans élément de travail ouvert',
       checkChanges: 'Vérifier ces modifications',
       edit: 'Modifier',
@@ -312,6 +336,8 @@ export const work: Pick<Translation<'fr'>, KeysOf<'work'>> = {
       turnOff: 'Désactiver le préréglage de vérification pour cette session',
       turnOffChecks: 'Désactiver les vérifications',
       offHint: 'Aucune vérification ne sera lancée pour le nouveau travail dans cette session.',
+      checksOff:
+        'Les vérifications sont désactivées pour le nouveau travail. Encore ouverts : {items}.',
       done: 'Terminés : {count}',
       empty:
         'Aucun élément de travail pour l’instant. L’agent en ouvre un pour chaque partie du travail.'
@@ -322,8 +348,34 @@ export const work: Pick<Translation<'fr'>, KeysOf<'work'>> = {
       landed: 'La branche a été fusionnée avec des étapes restantes'
     },
     noUnchecked: 'Aucune modification non vérifiée à vérifier.',
+    skip: {
+      skipped: '{step} est déjà ignorée.',
+      building:
+        '{item} est encore en construction, il n’y a donc encore rien à ignorer ni à fermer.',
+      reported: '{step} a déjà rendu son rapport, il n’y a donc rien à ignorer.',
+      notSkipped: '{step} n’a pas été ignorée, il n’y a donc rien à annuler.'
+    },
+    close: {
+      done: '{item} est déjà terminé, il n’y a donc rien à fermer.',
+      notClosed: '{item} n’a pas été fermé, il n’y a donc rien à rouvrir.'
+    },
+    runAgain: {
+      done: '{item} est déjà terminé, il n’y a donc rien à relancer.',
+      notWaiting: '{step} n’attend aucun rapport, il n’y a donc rien à relancer.',
+      running: '{step} tourne encore dans sa propre session.',
+      fixingTests:
+        'Des tests en échec sont en cours de correction ici, et seuls les tests vérifient cette correction. Les vérifications se lancent quand ils passent.',
+      toolsOff:
+        'Cette session ne peut plus rendre compte des vérifications, l’étape ne peut donc pas être relancée ici. Passez-la ou fermez l’élément.'
+    },
     notDeclined: 'La remarque {finding} n’a pas été refusée, il n’y a donc rien à renvoyer.',
     notActive: 'Cette session n’est plus active.',
+    checksOff: 'Les vérifications sont déjà désactivées pour cette session.',
+    lostTools:
+      'Les outils du flux de travail sont désactivés dans cette session ; impossible de rendre compte pour : {items}',
+    restoreTools: 'Rétablir',
+    notLost:
+      'Les outils du flux de travail de cette session ne sont pas désactivés, il n’y a rien à rétablir.',
     findings: {
       one: '{count} remarque',
       many: '{count} remarques'

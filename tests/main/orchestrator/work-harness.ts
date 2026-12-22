@@ -33,6 +33,7 @@ import type {
 import { fixtureGitEnv, runGit } from '../../fixtures/git'
 import { sessionOf, taskOf } from '../../fixtures/session'
 import { PROCESS_STATE_TIMEOUT_MS } from '../../fixtures/timeouts'
+import { turnFlowOff } from '../../../src/main/work/flow-edit'
 
 export let root: string
 export let repo: string
@@ -73,7 +74,7 @@ export const enqueue = vi.fn(async () => ({ queued: true }))
 export const takeSkillFlow = vi.fn(async (sessionId: string, flow: SessionSkillFlow | null) => {
   const session = byId(state.sessions, sessionId, 'session')
   if (flow) session.skillFlow = flow
-  else delete session.skillFlow
+  else turnFlowOff(session)
 })
 export const setOfferedOption = vi.fn<
   (sessionId: string, configId: string, value: string) => Promise<void>

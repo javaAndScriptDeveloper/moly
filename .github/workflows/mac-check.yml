@@ -112,7 +112,7 @@ jobs:
           done
           pgrep -U "$BUILD_ID" > /dev/null && fail "A process of the build user is still running."
           mkdir -m 700 "$RUNNER_TEMP/app"
-          sudo ditto "$BUILD_ROOT/src/dist/mac-arm64/Moly Lab.app" "$RUNNER_TEMP/app/Moly Lab.app"
+          sudo ditto "$BUILD_ROOT/src/dist/mac-arm64/Moly.app" "$RUNNER_TEMP/app/Moly.app"
           sudo chown -R "$(id -u):$(id -g)" "$RUNNER_TEMP/app"
           sudo rm -rf "$BUILD_ROOT"
           sudo dscl . -delete "/Users/$BUILD_USER"
@@ -166,7 +166,7 @@ jobs:
           mkdir -m 700 "$RUNNER_TEMP/tmp"
           /usr/bin/env -i HOME="$HOME" TMPDIR="$RUNNER_TEMP/tmp" PATH=/usr/bin:/bin:/usr/sbin:/sbin \
             MOLY_NOTARY_KEY="$RUNNER_TEMP/notary-key.p8" MOLY_NOTARY_KEY_ID="$KEY_ID" MOLY_NOTARY_ISSUER="$ISSUER" \
-            "$NODE_PATH_USED" scripts/mac-sign-bundle.mjs "$RUNNER_TEMP/app/Moly Lab.app" "$RUNNER_TEMP/release"
+            "$NODE_PATH_USED" scripts/mac-sign-bundle.mjs "$RUNNER_TEMP/app/Moly.app" "$RUNNER_TEMP/release"
 
       - name: Remove the keychain, the API key and the build user
         if: always()
@@ -187,15 +187,15 @@ jobs:
           if [ "${#dmgs[@]}" -ne 1 ]; then echo "::error::Expected one .dmg, found ${#dmgs[@]}."; exit 1; fi
           dmg="${dmgs[0]}"
           mount="$RUNNER_TEMP/mount"
-          copy="$RUNNER_TEMP/downloaded/Moly Lab.app"
+          copy="$RUNNER_TEMP/downloaded/Moly.app"
           notarized() { spctl -a -v "$@" 2>&1 | grep -q '^source=Notarized Developer ID$'; }
           xcrun stapler validate -q "$dmg" || { echo "::error::The .dmg carries no valid notarization ticket."; exit 1; }
           notarized -t open --context context:primary-signature "$dmg" || { echo "::error::Gatekeeper does not accept the .dmg."; exit 1; }
           hdiutil attach -readonly -nobrowse -noautoopen -mountpoint "$mount" "$dmg" > /dev/null
           trap 'hdiutil detach "$mount" > /dev/null' EXIT
-          codesign --verify --deep --strict "$mount/Moly Lab.app" || { echo "::error::The app in the .dmg does not verify."; exit 1; }
+          codesign --verify --deep --strict "$mount/Moly.app" || { echo "::error::The app in the .dmg does not verify."; exit 1; }
           mkdir -p "$(dirname "$copy")"
-          ditto "$mount/Moly Lab.app" "$copy"
+          ditto "$mount/Moly.app" "$copy"
           xattr -w com.apple.quarantine "0081;$(printf %x "$(date +%s)");Safari;" "$copy"
           notarized -t exec "$copy" || { echo "::error::Gatekeeper does not accept the app as downloaded."; exit 1; }
           echo "The .dmg and the app in it are notarized, stapled and accepted by Gatekeeper."

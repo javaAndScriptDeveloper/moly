@@ -251,7 +251,7 @@ export const accountsAndSettings: Pick<Translation<'ru'>, KeysOf<'accounts-and-s
     noTarget:
       '{agent} не может работать в этом пространстве. Сначала добавьте аккаунт {agent} в настройках пространства.',
     summaryUnfinished: 'Ход со сводкой для передачи не завершился',
-    stoppedAgent: 'Агент не остановился, поэтому Moly Lab остановил его процесс.',
+    stoppedAgent: 'Агент не остановился, поэтому Moly остановила его процесс.',
     stopFailed:
       'Не удалось остановить текущую работу: {message}. Переключение подождёт, пока она закончится.',
     workingTitle: 'Эта сессия работает',
@@ -363,7 +363,7 @@ export const accountsAndSettings: Pick<Translation<'ru'>, KeysOf<'accounts-and-s
     idleReaperInvalid: 'Введите целое число минут больше нуля.',
     keepAgentsUpdated: 'Держать Claude Code и Codex в актуальной версии',
     keepAgentsUpdatedHelp:
-      'Moly Lab проверяет версии раз в день и обновляет CLI, пока ни одна её сессия не работает. Запущенные сессии переходят на новую версию, как только освобождаются.',
+      'Moly проверяет версии раз в день и обновляет CLI, пока ни одна её сессия не работает. Запущенные сессии переходят на новую версию, как только освобождаются.',
     cliUpdates: {
       versions: 'Установлена: {installed} · Последняя: {latest}',
       notFound: 'не найдена',
@@ -371,7 +371,7 @@ export const accountsAndSettings: Pick<Translation<'ru'>, KeysOf<'accounts-and-s
       notChecked: 'ещё не проверена',
       checking: 'Проверка…',
       updated: 'Обновлено: {time}',
-      neverUpdated: 'Moly Lab её ещё не обновляла',
+      neverUpdated: 'Moly её ещё не обновляла',
       failed: 'Не удалось обновить: {reason}',
       checkNow: 'Проверить сейчас'
     },
@@ -417,7 +417,7 @@ export const accountsAndSettings: Pick<Translation<'ru'>, KeysOf<'accounts-and-s
     off: 'Никогда',
     awakeHelp: 'Не даёт засыпать при простое. Что делает закрытая крышка, задаётся ниже.',
     macSleepPermissionPrompt:
-      'Moly Lab хочет изменить, может ли она отключать и включать сон Mac, пока работают агенты.',
+      'Moly хочет изменить, может ли она отключать и включать сон Mac, пока работают агенты.',
     lid: {
       title: 'С закрытой крышкой',
       menuNote:
@@ -480,7 +480,7 @@ export const accountsAndSettings: Pick<Translation<'ru'>, KeysOf<'accounts-and-s
     summaryLanguageHelp:
       'На этом языке пишутся сводки целей, заметки «готово» и ответы оркестратора.',
     about: 'О программе',
-    build: 'Moly Lab {version} · сборка {builtAt}',
+    build: 'Moly {version} · сборка {builtAt}',
     changelog: 'Список изменений',
     help: 'Справка',
     accounts: 'Аккаунты',
@@ -504,7 +504,7 @@ export const accountsAndSettings: Pick<Translation<'ru'>, KeysOf<'accounts-and-s
       many: '{count} MCP-серверам не хватает секрета'
     },
     version: 'v{version}',
-    aboutVersion: 'О Moly Lab {version}',
+    aboutVersion: 'О Moly {version}',
     cliMissing: 'не установлен',
     openChangelog: 'Открыть'
   },
@@ -530,7 +530,7 @@ export const accountsAndSettings: Pick<Translation<'ru'>, KeysOf<'accounts-and-s
     waiting: 'Завершите вход в браузере.',
     sameEmail: 'Та же почта, что у {label}, — добавлен как отдельный профиль',
     remove: 'Удалить',
-    removeConfirm: 'Убирает аккаунт из Moly Lab и удаляет его папку.',
+    removeConfirm: 'Убирает аккаунт из Moly и удаляет его папку.',
     codeCopied: 'Код скопирован. Вставьте его на открывшейся странице GitHub.',
     copyCode: 'Скопировать код',
     openGithub: 'Открыть GitHub',
@@ -562,7 +562,7 @@ export const accountsAndSettings: Pick<Translation<'ru'>, KeysOf<'accounts-and-s
   },
   isolation: {
     launcherPathUnsupported:
-      'Moly Lab не может записать защиту команд: командные файлы Windows не могут содержать путь {path}. Установите Moly Lab на тот же диск, что и папка пользователя, в папку, путь к которой содержит только латинские буквы, цифры, пробелы и обычные знаки препинания и не содержит кавычек.',
+      'Moly не может записать защиту команд: командные файлы Windows не могут содержать путь {path}. Установите Moly на тот же диск, что и папка пользователя, в папку, путь к которой содержит только латинские буквы, цифры, пробелы и обычные знаки препинания и не содержит кавычек.',
     installFailed: 'Не удалось установить защиту сессии: {message}'
   },
   config: {
@@ -601,8 +601,8 @@ export const accountsAndSettings: Pick<Translation<'ru'>, KeysOf<'accounts-and-s
   strict: {
     linkInvalid: 'Введите путь внутри домашней папки, например .nvm или .config/mise',
     folderUnreadable:
-      'Moly Lab не может прочитать {path}, поэтому не может проверить его на ссылки в личные папки',
-    linkMolylab: 'Собственная папка Moly Lab в строгом режиме никогда не подключается',
+      'Moly не может прочитать {path}, поэтому не может проверить его на ссылки в личные папки',
+    linkMolylab: 'Собственная папка Moly в строгом режиме никогда не подключается',
     linkLibrary: 'Подключите папку внутри Library, например Library/Keychains, а не саму Library',
     linkStartupFile: 'Файлы запуска оболочки в строгом режиме никогда не подключаются',
     homeImport:
@@ -611,7 +611,7 @@ export const accountsAndSettings: Pick<Translation<'ru'>, KeysOf<'accounts-and-s
   },
   spaceAccounts: {
     title: 'Аккаунты',
-    lead: 'Сессии в этом пространстве используют только эти аккаунты и начинают с того, у которого больше всего запаса. Moly Lab блокирует обычные команды переключения аккаунтов, но агенты работают от вашего пользователя Mac, поэтому Moly Lab не может запретить им читать входы других пространств.',
+    lead: 'Сессии в этом пространстве используют только эти аккаунты и начинают с того, у которого больше всего запаса. Moly блокирует обычные команды переключения аккаунтов, но агенты работают от вашего пользователя Mac, поэтому Moly не может запретить им читать входы других пространств.',
     left: 'осталось {percent}%',
     notRead: 'ещё не прочитано',
     remove: 'Убрать {name} из этого пространства',
@@ -774,7 +774,7 @@ export const accountsAndSettings: Pick<Translation<'ru'>, KeysOf<'accounts-and-s
       missing: 'не найдена',
       'never-shared': 'подключать запрещено',
       invalid: 'не разрешена',
-      loop: 'ведёт в папку Moly Lab'
+      loop: 'ведёт в папку Moly'
     },
     failed: 'Не удалось изменить изоляцию этого пространства. Попробуйте снова.',
     configTitle: 'Навыки, плагины и хуки',

@@ -2,7 +2,7 @@ import { setTimeout as sleep } from 'node:timers/promises'
 import { t } from '../../renderer/src/strings/t'
 import { messageOf } from '../../shared/errors'
 import { installOps, isAlive, readJournal } from './install-ops'
-import { abandonInstall, runInstall } from './install-runner'
+import { runOrAbandon } from './install-runner'
 
 // Started detached by the app with the work folder and the app's pid. It waits for the app to
 // exit, so the state folder is copied only once nothing writes to it, then runs the journal.
@@ -17,12 +17,7 @@ async function main(): Promise<void> {
   // The apps it starts must run as apps, not as Node.
   const env = { ...process.env }
   delete env['ELECTRON_RUN_AS_NODE']
-  const ops = installOps(env)
-  try {
-    await runInstall(journal, ops)
-  } catch (error) {
-    await abandonInstall(journal, messageOf(error), ops)
-  }
+  await runOrAbandon(journal, installOps(env))
 }
 
 // Anything left reaches only a terminal, as the app starts the helper with no pipes; a journal it

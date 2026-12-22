@@ -43,7 +43,7 @@ describe('esignerSetup', () => {
 describe('signArgs', () => {
   it('signs the file in place with the eSigner sign-in, one argument per value', () => {
     expect(
-      signArgs('/tools/jar/code_sign_tool-1.3.2.jar', esignerSetup(env), 'C:\\out\\Moly Lab.exe')
+      signArgs('/tools/jar/code_sign_tool-1.3.2.jar', esignerSetup(env), 'C:\\out\\Moly.exe')
     ).toEqual([
       '-jar',
       '/tools/jar/code_sign_tool-1.3.2.jar',
@@ -52,7 +52,7 @@ describe('signArgs', () => {
       '-password= pass word ',
       '-credential_id=cred-1',
       '-totp_secret=totp-secret',
-      '-input_file_path=C:\\out\\Moly Lab.exe',
+      '-input_file_path=C:\\out\\Moly.exe',
       '-override=true'
     ])
   })

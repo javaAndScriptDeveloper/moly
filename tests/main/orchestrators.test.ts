@@ -579,7 +579,7 @@ it('leaves the previous state readable when a write is interrupted half way', as
   interrupt.next = true
   before.dispatch('p1', urgent)
   await expect(before.flush()).rejects.toThrow(
-    `Moly Lab could not save the orchestrator to ${join(dir, 'p1.json')} (ENOSPC).`
+    `Moly could not save the orchestrator to ${join(dir, 'p1.json')} (ENOSPC).`
   )
   expect(reported).toHaveLength(1)
   expect(readdirSync(dir)).toEqual(['p1.json'])
@@ -690,14 +690,14 @@ it('treats a file that belongs to another project as unreadable', async () => {
 
 it('keeps no orchestrator for a project id that is not a plain name', () => {
   const orchestrators = open(['../p1'])
-  expect(reported).toEqual(['Moly Lab cannot keep an orchestrator for project ../p1'])
+  expect(reported).toEqual(['Moly cannot keep an orchestrator for project ../p1'])
   expect(() => orchestrators.get('../p1')).toThrow('No orchestrator for project ../p1')
   expect(() => orchestrators.dispatch('../p1', goal)).toThrow('No orchestrator for project ../p1')
 })
 
 it('refuses an event its file could not hold', () => {
   const orchestrators = open(['p1'])
-  const refused = 'Moly Lab refused a change to the orchestrator that it could not save'
+  const refused = 'Moly refused a change to the orchestrator that it could not save'
   expect(() =>
     orchestrators.dispatch('p1', { type: 'settings-changed', at, settings: { tasksAtOnce: 0 } })
   ).toThrow(refused)
@@ -820,7 +820,7 @@ it('keeps the card across a restart until the author chooses', async () => {
 it('keeps the card when the set-aside board still cannot be read', async () => {
   const { orchestrators } = setAside()
   await expect(orchestrators.restore('p1')).rejects.toThrow(
-    'The set-aside board still cannot be read (the file comes from a different version of Moly Lab).'
+    'The set-aside board still cannot be read (the file comes from a different version of Moly).'
   )
   expect(orchestrators.get('p1').setAside).toBeDefined()
 })

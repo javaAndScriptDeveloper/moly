@@ -93,13 +93,13 @@ it('waits for durable ownership before returning and forgets it only after group
   vi.mocked(spawn).mockReturnValue(child)
   const registered = Promise.withResolvers<void>()
   const saved = Promise.withResolvers<void>()
-  const onSpawn = vi.fn(() => {
+  const onRecord = vi.fn(() => {
     registered.resolve()
     return saved.promise
   })
   const onStopped = vi.fn(async () => {})
   let ready = false
-  const spawning = AcpSession.spawn({ ...options, onSpawn, onStopped }).then((session) => {
+  const spawning = AcpSession.spawn({ ...options, onRecord, onStopped }).then((session) => {
     ready = true
     return session
   })
@@ -108,7 +108,7 @@ it('waits for durable ownership before returning and forgets it only after group
   const env = vi.mocked(spawn).mock.calls[0]?.[2]?.env
   const record = { pid: 12345, token: env?.MOLY_AGENT_GROUP_ID }
   expect(record.token).toEqual(expect.any(String))
-  expect(onSpawn).toHaveBeenCalledWith(record)
+  expect(onRecord).toHaveBeenCalledWith(record)
   saved.resolve()
   const session = await spawning
   expect(onStopped).not.toHaveBeenCalled()
@@ -140,26 +140,26 @@ const tableWithAgent = (): ProcessTable => ({
 it('on Windows remembers the agent before reading its start time, then adds it', async () => {
   windowsAgent()
   const order: string[] = []
-  const onSpawn = vi.fn(async (record: AgentProcess) => {
+  const onRecord = vi.fn(async (record: AgentProcess) => {
     order.push(record.startedAt === undefined ? 'remembered' : 'timed')
   })
   readTable.mockImplementation(async () => {
     order.push('read')
     return tableWithAgent()
   })
-  await AcpSession.spawn({ ...options, onSpawn })
+  await AcpSession.spawn({ ...options, onRecord })
   expect(order).toEqual(['remembered', 'read', 'timed'])
-  expect(onSpawn).toHaveBeenLastCalledWith(expect.objectContaining({ pid: 12345, startedAt }))
+  expect(onRecord).toHaveBeenLastCalledWith(expect.objectContaining({ pid: 12345, startedAt }))
 })
 
 it('on Windows does not remember again an agent that exited during the read', async () => {
   const child = windowsAgent()
-  const onSpawn = vi.fn(async () => {})
+  const onRecord = vi.fn(async () => {})
   readTable.mockImplementation(async () => {
     Object.assign(child, { exitCode: 1 })
     return tableWithAgent()
   })
-  await AcpSession.spawn({ ...options, onSpawn })
-  expect(onSpawn).toHaveBeenCalledTimes(1)
-  expect(onSpawn).toHaveBeenCalledWith(expect.not.objectContaining({ startedAt }))
+  await AcpSession.spawn({ ...options, onRecord })
+  expect(onRecord).toHaveBeenCalledTimes(1)
+  expect(onRecord).toHaveBeenCalledWith(expect.not.objectContaining({ startedAt }))
 })

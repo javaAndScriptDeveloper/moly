@@ -139,7 +139,7 @@ describe('pickIdentity', () => {
 })
 
 const developerIdSigned = [
-  'Executable=/Applications/Moly Lab.app/Contents/MacOS/Moly Lab',
+  'Executable=/Applications/Moly.app/Contents/MacOS/Moly',
   'Identifier=dev.molylab.app',
   'CodeDirectory v=20500 size=1234 flags=0x10000(runtime) hashes=27+7 location=embedded',
   `Authority=${developerId.name}`,
@@ -148,7 +148,7 @@ const developerIdSigned = [
   'TeamIdentifier=ABCDE12345'
 ].join('\n')
 const adhocSigned = [
-  'Executable=/Applications/Moly Lab.app/Contents/MacOS/Moly Lab',
+  'Executable=/Applications/Moly.app/Contents/MacOS/Moly',
   'CodeDirectory v=20400 size=1234 flags=0x2(adhoc) hashes=27+7 location=embedded',
   'Signature=adhoc',
   'TeamIdentifier=not set'
@@ -355,7 +355,7 @@ describe('parseSubmission', () => {
 describe('rejectionReport', () => {
   it("quotes the outcome and notarytool's log", () => {
     const submission = { id: '0f1e', status: 'Invalid', message: 'Processing complete' }
-    const log = '{\n  "status": "Invalid",\n  "issues": [{ "path": "Moly Lab.dmg" }]\n}\n'
+    const log = '{\n  "status": "Invalid",\n  "issues": [{ "path": "Moly.dmg" }]\n}\n'
     expect(rejectionReport(submission, log)).toBe(
       `Apple did not accept the .dmg (Invalid: Processing complete).\nnotarytool log:\n${log.trim()}`
     )
@@ -366,15 +366,15 @@ describe('gatekeeperAccepts', () => {
   it('accepts a notarized Developer ID app', () => {
     expect(
       gatekeeperAccepts(
-        'dist/release/mac-arm64/Moly Lab.app: accepted\nsource=Notarized Developer ID\norigin=[signing identity]\n'
+        'dist/release/mac-arm64/Moly.app: accepted\nsource=Notarized Developer ID\norigin=[signing identity]\n'
       )
     ).toBe(true)
   })
 
   it.each([
-    ['an app that is only Developer ID signed', 'Moly Lab.app: accepted\nsource=Developer ID\n'],
-    ['a rejected app', 'Moly Lab.app: rejected\nsource=Unnotarized Developer ID\n'],
-    ['an ad-hoc app', 'Moly Lab.app: rejected\nsource=no usable signature\n']
+    ['an app that is only Developer ID signed', 'Moly.app: accepted\nsource=Developer ID\n'],
+    ['a rejected app', 'Moly.app: rejected\nsource=Unnotarized Developer ID\n'],
+    ['an ad-hoc app', 'Moly.app: rejected\nsource=no usable signature\n']
   ])('refuses %s', (_, output) => {
     expect(gatekeeperAccepts(output)).toBe(false)
   })
@@ -418,7 +418,7 @@ describe('package-mac-release', () => {
 
 describe('package-mac-like', () => {
   const SCRIPT = fileURLToPath(new URL('../../scripts/package-mac-like.mjs', import.meta.url))
-  const APP = join('dist', process.arch === 'arm64' ? 'mac-arm64' : 'mac', 'Moly Lab.app')
+  const APP = join('dist', process.arch === 'arm64' ? 'mac-arm64' : 'mac', 'Moly.app')
   const dirs: string[] = []
   afterEach(() => {
     for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true })
@@ -443,7 +443,7 @@ describe('package-mac-like', () => {
     dirs.push(dir)
     mkdirSync(join(dir, 'node_modules'))
     mkdirSync(join(dir, APP), { recursive: true })
-    const installed = join(dir, 'installed', 'Moly Lab.app')
+    const installed = join(dir, 'installed', 'Moly.app')
     if (o.signature !== null) mkdirSync(installed, { recursive: true })
     const npmCalls = join(dir, 'npm-calls')
     const fakes = {
@@ -493,7 +493,7 @@ describe('package-mac-like', () => {
     ],
     [
       'an unsigned copy',
-      { signature: 'Moly Lab.app: code object is not signed at all', codesignExit: 1 },
+      { signature: 'Moly.app: code object is not signed at all', codesignExit: 1 },
       'is not signed, so there is no build to match.'
     ]
   ])('refuses %s and leaves no app', async (_, installed, reason) => {

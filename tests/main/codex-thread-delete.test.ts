@@ -235,7 +235,7 @@ it('checks a foreign shell snapshot root before deleting any thread', async () =
   const { symlink } = await import('node:fs/promises')
   await symlink(home, join(home, 'shell_snapshots'))
   const deleted = vi.fn()
-  await expect(remove({ deleted })).rejects.toThrow('link Moly Lab did not make')
+  await expect(remove({ deleted })).rejects.toThrow('link Moly did not make')
   expect(deleted).not.toHaveBeenCalled()
   expect((await calls()).filter(({ method }) => method === 'thread/delete')).toEqual([])
 })

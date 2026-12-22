@@ -26,6 +26,6 @@ it('fails before launching when the bundle is missing instead of skipping', asyn
 it('names the command that brings the packaged app on each system', () => {
   expect(missingPackagedApp('mac')).toMatch(/npm run e2e:packaged/)
   expect(missingPackagedApp('windows')).toContain(
-    'Set MOLY_PACKAGED_DIR to the folder that holds "Moly Lab.exe", then run npm run suite:packaged.'
+    'Set MOLY_PACKAGED_DIR to the folder that holds "Moly.exe", then run npm run suite:packaged.'
   )
 })

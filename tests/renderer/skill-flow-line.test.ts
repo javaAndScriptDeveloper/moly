@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { flowLine } from '../../src/renderer/src/skill-flow-line'
-import { doneItem, workItem, workOf } from '../fixtures/work-item'
+import { flowLine, type FlowLine } from '../../src/renderer/src/skill-flow-line'
+import type { SessionWork } from '../../src/shared/types'
+import { doneItem, evidenceOf, LAST_ACTIVE_AT, workItem, workOf } from '../fixtures/work-item'
+
+const lineOf = (work: SessionWork | undefined): FlowLine | null => flowLine(work, evidenceOf())
 
 describe('the skill flow line', () => {
   it('hides when there is no work, or every item is done and nothing needs a look', () => {
-    expect(flowLine(undefined)).toBeNull()
-    expect(flowLine(workOf([]))).toBeNull()
-    expect(flowLine(workOf([doneItem(), doneItem({ id: 'W2' })]))).toBeNull()
+    expect(lineOf(undefined)).toBeNull()
+    expect(lineOf(workOf([]))).toBeNull()
+    expect(lineOf(workOf([doneItem(), doneItem({ id: 'W2' })]))).toBeNull()
   })
 
   it('shows an item being built with every step waiting', () => {
@@ -17,7 +20,7 @@ describe('the skill flow line', () => {
         { skill: 'beta', status: 'waiting', findings: 0 }
       ]
     })
-    expect(flowLine(workOf([building]))).toEqual({
+    expect(lineOf(workOf([building]))).toEqual({
       title: 'Add a dark theme',
       pips: ['waiting', 'waiting'],
       step: null,
@@ -30,7 +33,7 @@ describe('the skill flow line', () => {
       fixes: 'waiting',
       counts: { found: 1, outside: 0, applied: 0, rejected: 0 }
     })
-    const line = flowLine(
+    const line = lineOf(
       workOf(
         [
           checking,
@@ -54,7 +57,7 @@ describe('the skill flow line', () => {
   })
 
   it('counts other items in checking apart from those being built', () => {
-    const line = flowLine(
+    const line = lineOf(
       workOf([workItem(), workItem({ id: 'W2' }), workItem({ id: 'W3', state: 'building' })])
     )
     expect(line?.notes).toEqual([
@@ -70,7 +73,7 @@ describe('the skill flow line', () => {
         { skill: 'beta', status: 'waiting', findings: 0 }
       ]
     })
-    expect(flowLine(workOf([item]))).toMatchObject({
+    expect(lineOf(workOf([item]))).toMatchObject({
       pips: ['self-check', 'running'],
       step: 'step 2 of 2'
     })
@@ -81,7 +84,7 @@ describe('the skill flow line', () => {
       steps: [{ skill: 'alpha', status: 'passed', findings: 1 }],
       fixes: 'waiting'
     })
-    expect(flowLine(workOf([item]))).toMatchObject({
+    expect(lineOf(workOf([item]))).toMatchObject({
       pips: ['passed', 'running'],
       step: 'step 2 of 2'
     })
@@ -89,7 +92,7 @@ describe('the skill flow line', () => {
 
   it('says how often a stuck item was nudged, ahead of items still being checked', () => {
     const stuck = workItem({ id: 'W2', title: 'Fix login button', state: 'stuck', nudges: 3 })
-    expect(flowLine(workOf([workItem(), stuck]))).toEqual({
+    expect(lineOf(workOf([workItem(), stuck]))).toEqual({
       title: 'Fix login button',
       pips: ['passed', 'passed', 'waiting'],
       step: null,
@@ -102,8 +105,8 @@ describe('the skill flow line', () => {
 
   it('does not call a dismissed stuck item stuck', () => {
     const stuck = workItem({ state: 'stuck', nudges: 3, dismissed: true })
-    expect(flowLine(workOf([stuck]))?.notes).toEqual([])
-    expect(flowLine(workOf([workItem(), stuck]))?.title).toBe('Add a dark theme')
+    expect(lineOf(workOf([stuck]))?.notes).toEqual([])
+    expect(lineOf(workOf([workItem(), stuck]))?.title).toBe('Add a dark theme')
   })
 
   it('shows a done item with an important remark declined, in red', () => {
@@ -116,7 +119,7 @@ describe('the skill flow line', () => {
       counts: { found: 11, outside: 0, applied: 8, rejected: 3 },
       importantDeclined: 1
     })
-    expect(flowLine(workOf([item]))).toEqual({
+    expect(lineOf(workOf([item]))).toEqual({
       title: 'Add a dark theme',
       pips: ['passed', 'passed', 'passed'],
       step: null,
@@ -125,17 +128,47 @@ describe('the skill flow line', () => {
         { text: '1 important remark declined', tone: 'err' }
       ]
     })
-    expect(flowLine(workOf([{ ...item, importantDeclined: 2 }]))?.notes[1].text).toBe(
+    expect(lineOf(workOf([{ ...item, importantDeclined: 2 }]))?.notes[1].text).toBe(
       '2 important remarks declined'
     )
   })
 
   it('shows only the unchecked changes when every item is done', () => {
-    expect(flowLine(workOf([doneItem()], { unchecked: ['a.ts'] }))).toEqual({
+    expect(lineOf(workOf([doneItem()], { unchecked: ['a.ts'] }))).toEqual({
       title: null,
       pips: [],
       step: null,
       notes: [{ text: '1 unchecked change', tone: 'warn' }]
+    })
+  })
+})
+
+describe('the skill flow line on a silent step', () => {
+  it('says how long no report came, in the pips and in a note', () => {
+    const line = flowLine(
+      workOf([workItem()]),
+      evidenceOf({ status: 'idle' }, { now: LAST_ACTIVE_AT + 11 * 60_000 })
+    )
+    expect(line).toMatchObject({
+      pips: ['passed', 'passed', 'no-report'],
+      step: 'step 3 of 3',
+      notes: [{ text: 'no report for 11 min', tone: 'warn' }]
+    })
+  })
+
+  it('waits without a note while no report is due yet', () => {
+    const line = flowLine(
+      workOf([workItem()]),
+      evidenceOf({ status: 'idle' }, { now: LAST_ACTIVE_AT + 9 * 60_000 })
+    )
+    expect(line).toMatchObject({ pips: ['passed', 'passed', 'waiting'], notes: [] })
+  })
+
+  it('says the session lost contact once its builder has no skill flow', () => {
+    const line = flowLine(workOf([workItem()]), evidenceOf({ skillFlow: undefined }))
+    expect(line).toMatchObject({
+      pips: ['passed', 'passed', 'lost-contact'],
+      notes: [{ text: 'session lost contact', tone: 'err' }]
     })
   })
 })

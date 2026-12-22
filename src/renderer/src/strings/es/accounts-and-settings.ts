@@ -213,14 +213,14 @@ export const accountsAndSettings: Pick<Translation<'es'>, KeysOf<'accounts-and-s
   },
   isolation: {
     launcherPathUnsupported:
-      'Moly Lab no puede escribir sus protecciones de comandos: los archivos de comandos de Windows no pueden contener la ruta {path}. Instala Moly Lab en la misma unidad que tu carpeta de usuario, en una carpeta cuya ruta tenga solo letras latinas sin acentos, dígitos, espacios y signos de puntuación comunes, y ninguna comilla.',
+      'Moly no puede escribir sus protecciones de comandos: los archivos de comandos de Windows no pueden contener la ruta {path}. Instala Moly en la misma unidad que tu carpeta de usuario, en una carpeta cuya ruta tenga solo letras latinas sin acentos, dígitos, espacios y signos de puntuación comunes, y ninguna comilla.',
     installFailed: 'No se pudieron instalar las protecciones de la sesión: {message}'
   },
   strict: {
     linkInvalid: 'Escribe una ruta dentro de tu carpeta personal, como .nvm o .config/mise',
     folderUnreadable:
-      'Moly Lab no puede leer {path}, así que no puede comprobar si tiene enlaces a carpetas privadas',
-    linkMolylab: 'La carpeta de Moly Lab nunca se comparte en modo estricto',
+      'Moly no puede leer {path}, así que no puede comprobar si tiene enlaces a carpetas privadas',
+    linkMolylab: 'La carpeta de Moly nunca se comparte en modo estricto',
     linkLibrary:
       'Comparte una carpeta dentro de Library, como Library/Keychains, no Library entera',
     linkStartupFile: 'Los archivos de inicio de la shell nunca se comparten en modo estricto',
@@ -290,7 +290,7 @@ export const accountsAndSettings: Pick<Translation<'es'>, KeysOf<'accounts-and-s
       missing: 'no encontrado',
       'never-shared': 'nunca se comparte',
       invalid: 'no permitido',
-      loop: 'lleva a la carpeta de Moly Lab'
+      loop: 'lleva a la carpeta de Moly'
     },
     failed: 'No se pudo cambiar el aislamiento de este espacio. Inténtalo de nuevo.',
     configTitle: 'Habilidades, plugins y hooks',
@@ -314,7 +314,7 @@ export const accountsAndSettings: Pick<Translation<'es'>, KeysOf<'accounts-and-s
   },
   spaceAccounts: {
     title: 'Cuentas',
-    lead: 'Las sesiones de este espacio usan solo estas cuentas y empiezan en la que más margen tiene. Moly Lab rechaza los comandos habituales que las cambian, pero los agentes se ejecutan con tu usuario del Mac, así que no puede impedir que uno lea los accesos de tus otros espacios.',
+    lead: 'Las sesiones de este espacio usan solo estas cuentas y empiezan en la que más margen tiene. Moly rechaza los comandos habituales que las cambian, pero los agentes se ejecutan con tu usuario del Mac, así que no puede impedir que uno lea los accesos de tus otros espacios.',
     left: 'queda {percent}%',
     notRead: 'aún sin leer',
     remove: 'Quitar {name} de este espacio',
@@ -388,7 +388,7 @@ export const accountsAndSettings: Pick<Translation<'es'>, KeysOf<'accounts-and-s
     noTarget:
       '{agent} no puede ejecutarse en este espacio. Primero añade una cuenta de {agent} en los ajustes del espacio.',
     summaryUnfinished: 'El turno del resumen para el traspaso no terminó',
-    stoppedAgent: 'El agente no se detuvo, así que Moly Lab detuvo su proceso.',
+    stoppedAgent: 'El agente no se detuvo, así que Moly detuvo su proceso.',
     stopFailed: 'No se pudo detener el trabajo actual: {message}. El cambio espera a que termine.',
     workingTitle: 'Esta sesión está trabajando',
     workingQuestion: '¿Detener el trabajo actual y seguir en {label}?',
@@ -599,7 +599,7 @@ export const accountsAndSettings: Pick<Translation<'es'>, KeysOf<'accounts-and-s
     idleReaperInvalid: 'Escribe un número entero de minutos mayor que cero.',
     keepAgentsUpdated: 'Mantener Claude Code y Codex al día',
     keepAgentsUpdatedHelp:
-      'Moly Lab comprueba una vez al día y actualiza una CLI mientras ninguna de sus sesiones esté trabajando. Las sesiones en curso se reinician con la nueva versión cuando quedan inactivas.',
+      'Moly comprueba una vez al día y actualiza una CLI mientras ninguna de sus sesiones esté trabajando. Las sesiones en curso se reinician con la nueva versión cuando quedan inactivas.',
     cliUpdates: {
       versions: 'Instalada: {installed} · Última: {latest}',
       notFound: 'no encontrada',
@@ -607,7 +607,7 @@ export const accountsAndSettings: Pick<Translation<'es'>, KeysOf<'accounts-and-s
       notChecked: 'aún sin comprobar',
       checking: 'Comprobando…',
       updated: 'Actualizada: {time}',
-      neverUpdated: 'Moly Lab aún no la ha actualizado',
+      neverUpdated: 'Moly aún no la ha actualizado',
       failed: 'Error al actualizar: {reason}',
       checkNow: 'Comprobar ahora'
     },
@@ -651,7 +651,7 @@ export const accountsAndSettings: Pick<Translation<'es'>, KeysOf<'accounts-and-s
     off: 'Desactivado',
     awakeHelp: 'Evita la suspensión por inactividad. Lo que hace cerrar la tapa se elige abajo.',
     macSleepPermissionPrompt:
-      'Moly Lab quiere cambiar si puede apagar y encender el reposo del Mac mientras trabajan los agentes.',
+      'Moly quiere cambiar si puede apagar y encender el reposo del Mac mientras trabajan los agentes.',
     lid: {
       title: 'Con la tapa cerrada',
       menuNote:
@@ -717,7 +717,7 @@ export const accountsAndSettings: Pick<Translation<'es'>, KeysOf<'accounts-and-s
     summaryLanguageHelp:
       'Los resúmenes de objetivos, las notas de “hecho” y las respuestas del orquestador se escriben en este idioma.',
     about: 'Acerca de',
-    build: 'Moly Lab {version} · compilado {builtAt}',
+    build: 'Moly {version} · compilada {builtAt}',
     changelog: 'Novedades',
     help: 'Ayuda',
     accounts: 'Cuentas',
@@ -739,7 +739,7 @@ export const accountsAndSettings: Pick<Translation<'es'>, KeysOf<'accounts-and-s
       many: '{count} servidores MCP sin secreto'
     },
     version: 'v{version}',
-    aboutVersion: 'Acerca de Moly Lab {version}',
+    aboutVersion: 'Acerca de Moly {version}',
     cliMissing: 'no instalado',
     openChangelog: 'Abrir'
   },
@@ -765,7 +765,7 @@ export const accountsAndSettings: Pick<Translation<'es'>, KeysOf<'accounts-and-s
     waiting: 'Termina de entrar en tu navegador.',
     sameEmail: 'Mismo email que {label}: se añadió como perfil aparte',
     remove: 'Quitar',
-    removeConfirm: 'Quita la cuenta de Moly Lab y elimina su carpeta.',
+    removeConfirm: 'Quita la cuenta de Moly y elimina su carpeta.',
     codeCopied: 'Código copiado. Pégalo en la página de GitHub que se abrió.',
     copyCode: 'Copiar código',
     openGithub: 'Abrir GitHub',

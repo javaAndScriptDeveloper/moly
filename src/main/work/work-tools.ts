@@ -8,6 +8,7 @@ import type {
   WorkRecheck
 } from '../../shared/types'
 import { projectOfSession } from '../../shared/sessions'
+import { openItemsWithoutFlow } from '../../shared/work-flow'
 import { tEnglish } from '../../renderer/src/strings/t'
 import type { MolylabContext, MolylabMcp } from '../comms/molylab-mcp'
 import type { StateStore } from '../store'
@@ -17,7 +18,7 @@ import type { ChecksFiles } from './checks-files'
 import type { CheckSessions } from './check-sessions'
 import { checkerOf, checkerRefusal, type CheckerView } from './fresh-checks'
 import type { SkillStats } from './skill-stats'
-import { changeItem } from './save-item'
+import { changeItem, withReportTime } from './save-item'
 import { skillFlowRules } from './rules'
 import {
   emptyChecks,
@@ -42,14 +43,31 @@ interface Caller {
   chain: string
 }
 
+// A session whose open items lost their flow keeps the tools listed, and each refuses with why.
 function caller(store: Pick<StateStore, 'read'>, ctx: MolylabContext): Caller {
-  const session = store.read((state) => {
-    const live = flowSession(state, ctx.callerSessionId)
-    const project = state.projects.find(({ id }) => id === live?.task.projectId)
-    return live && project?.spaceId === ctx.spaceId ? live.session : null
+  const found = store.read((state) => {
+    const session = state.sessions.find(({ id }) => id === ctx.callerSessionId)
+    if (!session || projectOfSession(state, session)?.spaceId !== ctx.spaceId) return null
+    return { live: flowSession(state, session.id), stranded: openItemsWithoutFlow(session) }
   })
-  if (!session?.skillFlow) throw new CommandUnavailable(tEnglish('work.unavailable'))
-  return { session, flow: session.skillFlow, chain: chainOf(session) }
+  if (found?.live) {
+    const { session, flow } = found.live
+    return { session, flow, chain: chainOf(session) }
+  }
+  if (found?.stranded.length)
+    throw new CommandRefusal(
+      tEnglish('work.lostTools', {
+        items: new Intl.ListFormat('en').format(found.stranded.map(({ id }) => id))
+      })
+    )
+  throw new CommandUnavailable(tEnglish('work.unavailable'))
+}
+
+// New items open only under the session's own flow; one turned off leaves its open items running.
+function opener(store: Pick<StateStore, 'read'>, ctx: MolylabContext): Caller {
+  const found = caller(store, ctx)
+  if (!found.session.skillFlow) throw new CommandUnavailable(tEnglish('work.unavailable'))
+  return found
 }
 
 // A checker in the caller's space; it may only report, and only its own step.
@@ -58,6 +76,10 @@ function checkerCaller(store: Pick<StateStore, 'read'>, ctx: MolylabContext): Ch
     const view = checkerOf(state, ctx.callerSessionId)
     return view && projectOfSession(state, view.checker)?.spaceId === ctx.spaceId ? view : null
   })
+}
+
+function stamped<T extends { item: WorkItem }>(changed: T): T {
+  return { ...changed, item: withReportTime(changed.item) }
 }
 
 function reportedFindings(findings: Finding[]): { id: string; where: string }[] {
@@ -79,28 +101,31 @@ export class WorkTools {
   constructor(private readonly d: WorkToolsDeps) {}
 
   register(mcp: Pick<MolylabMcp, 'registerTool'>): void {
-    const available = (ctx: MolylabContext): boolean => {
-      try {
-        caller(this.d.store, ctx)
-        return true
-      } catch {
-        return false
+    const passes =
+      (check: typeof caller) =>
+      (ctx: MolylabContext): boolean => {
+        try {
+          check(this.d.store, ctx)
+          return true
+        } catch (error) {
+          return error instanceof CommandRefusal
+        }
       }
-    }
+    const available = passes(caller)
     const writes = { available, access: 'write', area: 'work' } as const
     mcp.registerTool(
       'start_work',
       workInput.start,
       async (ctx, input) => this.start(ctx, input),
       tEnglish('work.startDescription'),
-      writes
+      { ...writes, available: passes(opener) }
     )
     mcp.registerTool(
       'work_built',
       workInput.built,
       async (ctx, input) => {
         const { status } = await this.change(ctx, input.item, (item, checks) => ({
-          item: markBuilt(item, checks),
+          item: item.state === 'building' ? withReportTime(markBuilt(item, checks)) : item,
           checks
         }))
         await this.d.checkers.start(ctx.callerSessionId, input.item)
@@ -121,7 +146,7 @@ export class WorkTools {
           throw new Error(tEnglish('work.checkedApart', { step: input.step, item: input.item }))
         const { item, ...report } = input
         const { status, changed } = await this.change(ctx, item, (current, checks, others) =>
-          reportCheck(current, checks, report, others)
+          stamped(reportCheck(current, checks, report, others))
         )
         return { ...status, findings: reportedFindings(changed.findings) }
       },
@@ -138,7 +163,7 @@ export class WorkTools {
       async (ctx, input) =>
         (
           await this.change(ctx, input.item, (item, checks) =>
-            reportFixes(item, checks, input.decisions)
+            stamped(reportFixes(item, checks, input.decisions))
           )
         ).status,
       tEnglish('work.reportFixesDescription'),
@@ -157,7 +182,7 @@ export class WorkTools {
     ctx: MolylabContext,
     { recheck, ...input }: { title: string; ticket?: string; recheck?: string }
   ): Promise<{ item: string; steps: string[] }> {
-    const { session, flow, chain } = caller(this.d.store, ctx)
+    const { session, flow, chain } = opener(this.d.store, ctx)
     if (recheck && !canRecheck(flow)) throw new Error(tEnglish('work.recheck.unavailable'))
     const opened = recheck ? await this.recheckInput(session.work, chain, recheck, input) : input
     const { work, item } = startWork(session.work, chain, flow, opened)
@@ -208,9 +233,11 @@ export class WorkTools {
       () => owner().work,
       item,
       (current, checks, others) =>
-        couldNotRun === undefined
-          ? reportCheck(current, checks, { step, fresh: true, findings, earlier }, others)
-          : { item: stopCheck(current, step, couldNotRun), checks, findings: [] }
+        stamped(
+          couldNotRun === undefined
+            ? reportCheck(current, checks, { step, fresh: true, findings, earlier }, others)
+            : { item: stopCheck(current, step, couldNotRun), checks, findings: [] }
+        )
     )
     await this.stamp(target.id, changed.item)
     await this.d.checkers.reported(ctx.callerSessionId, target.id, changed)
@@ -253,7 +280,7 @@ export class WorkTools {
     const items = id === undefined ? (session.work?.items ?? []) : [findItem(session.work, id)]
     const file = await this.d.checks.read(chain)
     return {
-      rules: skillFlowRules(flow),
+      rules: skillFlowRules(flow, session.skillFlow !== undefined),
       items: items.map((item) => itemStatus(item, file.items[item.id] ?? emptyChecks()))
     }
   }

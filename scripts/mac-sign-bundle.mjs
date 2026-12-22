@@ -1,9 +1,9 @@
 // @ts-check
-// Signs a Moly Lab.app built on another machine with Developer ID, packs it into a .dmg, then
+// Signs a Moly.app built on another machine with Developer ID, packs it into a .dmg, then
 // signs, notarizes and staples that. Only Apple's tools touch the app: nothing in it is started
 // or loaded. Everything imported here is Node or this folder, so it runs without npm.
 // Everything printed once the identity is known goes through redact().
-// Usage: node scripts/mac-sign-bundle.mjs <path to Moly Lab.app> <folder for the .dmg>
+// Usage: node scripts/mac-sign-bundle.mjs <path to Moly.app> <folder for the .dmg>
 import { mkdir, mkdtemp, readFile, rm, stat, symlink } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, join, relative, resolve } from 'node:path'
@@ -36,7 +36,7 @@ import { run, stepsOf } from './mac-steps.mjs'
 const [appArgument, outArgument] = process.argv.slice(2)
 if (process.platform !== 'darwin' || !appArgument || !outArgument) {
   console.error(
-    'mac-sign-bundle failed: run it on a Mac as `node scripts/mac-sign-bundle.mjs <path to Moly Lab.app> <folder for the .dmg>`.'
+    'mac-sign-bundle failed: run it on a Mac as `node scripts/mac-sign-bundle.mjs <path to Moly.app> <folder for the .dmg>`.'
   )
   process.exit(1)
 }

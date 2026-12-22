@@ -12,7 +12,7 @@ import {
 } from '../scripts/windows-bundle.mjs'
 
 const goodListing = [
-  'Moly Lab.exe',
+  'Moly.exe',
   'resources/app/package.json',
   ...REQUIRED_APP_FILES.map((file) => `${APP_ROOT}/${file}`),
   'resources/app/resources/codex/molylab.rules',
@@ -25,7 +25,7 @@ describe('bundleProblems', () => {
   })
 
   it.each([
-    ['Moly Lab.exe', 'Moly Lab.exe'],
+    ['Moly.exe', 'Moly.exe'],
     ['resources/app/out/main/build.json', 'resources/app/out/main/build.json'],
     [
       'resources/app/node_modules/@agentclientprotocol/codex-acp/dist/index.js',
@@ -94,16 +94,14 @@ it('tells Mach-O files from Windows executables by their first bytes', () => {
 
 it('writes a checksum line sha256sum and Get-FileHash users can compare', () => {
   const hex = 'ab'.repeat(32)
-  expect(checksumLine(hex, 'Moly-Lab-Setup-0.1.0-x64.exe')).toBe(
-    `${hex}  Moly-Lab-Setup-0.1.0-x64.exe\n`
-  )
+  expect(checksumLine(hex, 'Moly-Setup-0.1.0-x64.exe')).toBe(`${hex}  Moly-Setup-0.1.0-x64.exe\n`)
 })
 
 it('reads the installer and its checksum back from SHA256SUMS', () => {
   const hex = 'ab'.repeat(32)
-  expect(installerChecksum(checksumLine(hex, 'Moly-Lab-Setup-0.1.0-x64.exe'))).toEqual({
+  expect(installerChecksum(checksumLine(hex, 'Moly-Setup-0.1.0-x64.exe'))).toEqual({
     sha256: hex,
-    installer: 'Moly-Lab-Setup-0.1.0-x64.exe'
+    installer: 'Moly-Setup-0.1.0-x64.exe'
   })
   expect(() => installerChecksum('')).toThrow('SHA256SUMS names no installer')
 })

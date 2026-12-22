@@ -20,6 +20,7 @@ it('opens a valid URL in the browser', async () => {
   const frame = {}
   registerIpc({
     skills: { api: {} },
+    store: { get: () => ({ projects: [] }) },
     window: { isDestroyed: () => false, webContents: { id: 1, mainFrame: frame } }
   } as unknown as IpcDeps)
   const handler = mocks.handlers.get('moly:openExternal')
@@ -33,6 +34,7 @@ it('reports browser launch failure without exposing OS details', async () => {
   const frame = {}
   registerIpc({
     skills: { api: {} },
+    store: { get: () => ({ projects: [] }) },
     window: { isDestroyed: () => false, webContents: { id: 1, mainFrame: frame } }
   } as unknown as IpcDeps)
   const handler = mocks.handlers.get('moly:openExternal')

@@ -114,7 +114,7 @@ describe('language', () => {
   // as printed on the keyboard.
   it('writes every English phrase in Russian', () => {
     const english = stringsOf(en)
-    const names = [...PRODUCT_NAMES, 'Moly Lab', 'Pull request']
+    const names = [...PRODUCT_NAMES, 'Moly', 'Pull request']
     const phrase = (text: string): boolean =>
       /[A-Za-z]{2,}\s+[A-Za-z]{2,}/.test(
         names.reduce((rest, name) => rest.replaceAll(name, ''), text.replace(/\{\w+\}/g, ''))
@@ -275,12 +275,12 @@ describe('worktree terminology', () => {
       'background.stopTasks': 'Stop tasks',
       'chat.tasksStopped.one': 'You stopped 1 background task',
       'chat.tasksStopped.many': 'You stopped {count} background tasks',
-      'chat.tasksStoppedByRestart.one': 'Moly Lab restarted and stopped 1 background task',
-      'chat.tasksStoppedByRestart.many': 'Moly Lab restarted and stopped {count} background tasks',
+      'chat.tasksStoppedByRestart.one': 'Moly restarted and stopped 1 background task',
+      'chat.tasksStoppedByRestart.many': 'Moly restarted and stopped {count} background tasks',
       'chat.tasksStoppedByAccountSwitch.one':
-        'Moly Lab stopped 1 background task to switch accounts',
+        'Moly stopped 1 background task to switch accounts',
       'chat.tasksStoppedByAccountSwitch.many':
-        'Moly Lab stopped {count} background tasks to switch accounts',
+        'Moly stopped {count} background tasks to switch accounts',
       'errors.stopTaskFailed': 'Could not stop this task. Try again.',
       'errors.askTaskEnded': 'This task has already ended.',
       'errors.taskOutputUnreadable': 'Could not read this task’s output.',

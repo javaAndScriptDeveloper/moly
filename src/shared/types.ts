@@ -1150,11 +1150,18 @@ export type CliInstallEvent = { type: 'cli-install'; agent: AgentKind } & (
   { state: 'installing' } | CliInstallResult
 )
 
+export interface ProcessIdentity {
+  pid: number
+  startedAt: number
+}
+
 export interface AgentProcess {
   pid: number
   token: string
   // Unix ms; recorded on Windows, where pid + start time tell the agent apart from a reused pid.
   startedAt?: number
+  // Processes of this session that left its group (Mac); a pid counts only while its start time still matches.
+  outside?: ProcessIdentity[]
 }
 
 export type AgentChoice = Pick<SessionConfigSelectOption, 'value' | 'name'>
@@ -1669,8 +1676,14 @@ export interface MolyApi {
   readSkillFlowTotals(): Promise<SkillFlowTotals[]>
   fixRemarkAnyway(sessionId: string, itemId: string, findingId: string): Promise<void>
   dismissWorkLook(sessionId: string, itemId: string): Promise<void>
+  runWorkStepAgain(sessionId: string, itemId: string, step: string): Promise<void>
+  skipWorkStep(sessionId: string, itemId: string, step: string): Promise<void>
+  unskipWorkStep(sessionId: string, itemId: string, step: string): Promise<void>
+  closeWorkItem(sessionId: string, itemId: string): Promise<void>
+  reopenWorkItem(sessionId: string, itemId: string): Promise<void>
   editSkillFlow(sessionId: string, skills: string[]): Promise<PresetResult | null>
   turnOffSkillFlow(sessionId: string): Promise<void>
+  restoreWorkTools(sessionId: string): Promise<void>
   checkUncheckedChanges(sessionId: string): Promise<void>
   navigatePreview(sessionId: string, input: string): Promise<void>
   previewHistory(sessionId: string, action: PreviewHistoryAction): Promise<void>
@@ -1822,7 +1835,8 @@ export interface MolyApi {
     o?: { allGithub?: boolean; githubOnly?: boolean }
   ): Promise<TicketList[]>
   createTaskFromTicket(input: TicketTaskInput): Promise<{ task: Task; session: Session }>
-  openExternal(url: string): Promise<void>
+  // Resolves to a line to show when the link went to the built-in browser instead of the default one.
+  openExternal(url: string): Promise<string | null>
   openStorage(): Promise<void>
   showStorageFolder(key: StorageKey): Promise<void>
   freeStorage(requests: FreeRequest[]): Promise<void>
@@ -2112,7 +2126,7 @@ export interface CheckerRole {
 
 export const WORK_STATES = ['building', 'checking', 'done', 'stuck'] as const
 export type WorkState = (typeof WORK_STATES)[number]
-export const WORK_STEP_STATUSES = ['waiting', 'passed', 'self-check'] as const
+export const WORK_STEP_STATUSES = ['waiting', 'passed', 'self-check', 'skipped'] as const
 export const WORK_FIXES = ['none', 'waiting', 'passed'] as const
 
 // The state.json summary of a work item; its findings and decisions live in the chain's checks file.
@@ -2134,10 +2148,14 @@ export interface WorkItem {
   // once the item carries on.
   stuckReason?: string
   stuckKind?: StopKind
+  // The author closed the item with its findings so far; it is done but was never counted.
+  closed?: true
   // Opened with a session made for a ticket and not yet taken by the builder's start_work.
   forTicket?: true
   // The commit the worktree was at when the last check of this item came in.
   checkedAt?: string
+  // When Moly last accepted work_built, a check report or fixes for it; absent until the first.
+  lastReportAt?: string
   // Set on an item that re-checks the fixes of an earlier one.
   recheck?: WorkRecheck
 }
@@ -2182,6 +2200,9 @@ export interface SessionWork {
   unchecked: string[]
   // The branch tip is reachable from the default branch; set at turn end.
   landed?: true
+  // The flow the open items keep running under after the session's flow was turned off; read only
+  // while one is open, and left in place once they are all done, since a done item never reopens.
+  flow?: SessionSkillFlow
 }
 
 export interface WorkRemark {

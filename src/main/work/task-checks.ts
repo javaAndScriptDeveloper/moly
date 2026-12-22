@@ -1,10 +1,11 @@
-import type { SessionWork, WorkItem, WorkRecheck } from '../../shared/types'
+import type { SessionWork, WorkRecheck } from '../../shared/types'
+import { hasOpenItems } from '../../shared/work-flow'
 import type { StateStore } from '../store'
 import { chainOf } from './chain'
 import type { CheckSessions } from './check-sessions'
 import type { ChecksFiles } from './checks-files'
 import { flowSession } from './flow-session'
-import { changeItem, saveItem } from './save-item'
+import { changeItem, saveItem, withReportTime } from './save-item'
 import type { SkillStats } from './skill-stats'
 import {
   appliedRemarks,
@@ -12,6 +13,7 @@ import {
   emptyChecks,
   lastChecked,
   markBuilt,
+  reopened,
   recheckInput,
   startWork
 } from './work-items'
@@ -33,14 +35,14 @@ export class TaskChecks {
   async round(
     builderId: string
   ): Promise<{ commit?: string; remarks: WorkRecheck['remarks']; canRecheck: boolean }> {
-    const builder = this.d.store.read((state) => flowSession(state, builderId)?.session ?? null)
-    const last = lastChecked(builder?.work)
-    if (!builder?.skillFlow || !last) return { remarks: [], canRecheck: false }
-    const file = await this.d.checks.read(chainOf(builder))
+    const live = this.d.store.read((state) => flowSession(state, builderId))
+    const last = lastChecked(live?.session.work)
+    if (!live || !last) return { remarks: [], canRecheck: false }
+    const file = await this.d.checks.read(chainOf(live.session))
     return {
       commit: last.checkedAt,
       remarks: appliedRemarks(file.items[last.id] ?? emptyChecks()),
-      canRecheck: canRecheck(builder.skillFlow)
+      canRecheck: canRecheck(live.flow)
     }
   }
 
@@ -56,18 +58,20 @@ export class TaskChecks {
     }: { title: string; ticket?: string; changesOnlyTests?: () => Promise<boolean> },
     recheck?: WorkRecheck | 'full'
   ): Promise<void> {
-    const builder = this.d.store.read((state) => flowSession(state, builderId)?.session ?? null)
-    if (!builder?.skillFlow) return
+    const live = this.d.store.read((state) => flowSession(state, builderId))
+    if (!live) return
+    // A flow turned off leaves open items only, so a new item below opens under the session's own.
+    const { session: builder, flow } = live
     const chain = chainOf(builder)
     const work = (): SessionWork | undefined =>
       this.d.store.read((state) => state.sessions.find(({ id }) => id === builderId)?.work)
     let next = builder.work
-    if (!next?.items.some(({ state }) => state !== 'done')) {
+    if (!next || !hasOpenItems(next)) {
       if (!recheck) {
         const last = lastChecked(next)
         if (last?.checkedAt) {
           if ((await this.d.head(builderId)) === last.checkedAt) return
-          if (canRecheck(builder.skillFlow)) {
+          if (canRecheck(flow)) {
             const file = await this.d.checks.read(chain)
             recheck = {
               commit: last.checkedAt,
@@ -79,7 +83,7 @@ export class TaskChecks {
       next = startWork(
         next,
         chain,
-        builder.skillFlow,
+        flow,
         recheck && recheck !== 'full' ? recheckInput(task, recheck) : task
       ).work
     }
@@ -98,10 +102,10 @@ export class TaskChecks {
     for (const item of work()?.items ?? []) {
       if (item.state === 'building')
         await changeItem(this.d, builderId, chain, work, item.id, (current, checks) => ({
-          item: markBuilt(current, checks, testsOnly),
+          item: withReportTime(markBuilt(current, checks, testsOnly)),
           checks
         }))
-      if (item.state === 'stuck') saveItem(this.d.store, builderId, reopened(item))
+      if (item.state === 'stuck') saveItem(this.d.store, builderId, withReportTime(reopened(item)))
     }
     for (const item of work()?.items ?? [])
       if (item.state === 'checking') await this.d.checkers.start(builderId, item.id)
@@ -115,7 +119,7 @@ export class TaskChecks {
     from: WorkRecheck
   ): Promise<void> {
     this.testsFixed(builderId)
-    const flow = this.d.store.read((state) => flowSession(state, builderId)?.session.skillFlow)
+    const flow = this.d.store.read((state) => flowSession(state, builderId)?.flow)
     await this.built(builderId, task, flow && canRecheck(flow) ? from : 'full')
   }
 
@@ -128,12 +132,4 @@ export class TaskChecks {
     for (const item of items)
       if (item.state !== 'done') saveItem(this.d.store, builderId, { ...item, state: 'done' })
   }
-}
-
-function reopened(item: WorkItem): WorkItem {
-  const next: WorkItem = { ...item, state: 'checking', nudges: 0 }
-  delete next.dismissed
-  delete next.stuckReason
-  delete next.stuckKind
-  return next
 }

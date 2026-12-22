@@ -516,7 +516,7 @@ export const orchestrator: Pick<Translation<'es'>, KeysOf<'orchestrator'>> = {
       openSession: 'Abrir sesión',
       fullRunFix: 'Todas las pruebas fallaron en main, así que abrí una tarea para corregirlas',
       update: {
-        prepared: 'Actualización lista: Moly Lab compiló {commit} y comprobó que se abre',
+        prepared: 'Actualización lista: Moly compiló {commit} y comprobó que se abre',
         noGreenRun: 'Sin actualización: aún no ha pasado ninguna ejecución por lotes',
         notPrepared: {
           'red-run': 'Sin actualización: la última ejecución por lotes, en {commit}, falló',
@@ -954,11 +954,11 @@ export const orchestrator: Pick<Translation<'es'>, KeysOf<'orchestrator'>> = {
         'Da a este proyecto un comando de pruebas, el script test en package.json y una primera prueba que pase, para que cada tarea se verifique antes de terminarla.'
     },
     repoInitialized:
-      'La carpeta del proyecto no era un repositorio git, así que Moly Lab ejecutó git init en ella',
+      'La carpeta del proyecto no era un repositorio git, así que Moly ejecutó git init en ella',
     update: {
       worktreeFailed:
         'No se pudo hacer una copia temporal del proyecto para la actualización: {reason}',
-      noApp: 'El empaquetado terminó sin dejar la app en {path}',
+      noApp: 'El empaquetado terminó sin dejar exactamente una app en {path}',
       packageTimedOut:
         'El empaquetado no terminó y se detuvo. Si macOS preguntó si codesign puede usar la clave de Developer ID, elige «Permitir siempre», o en Acceso a Llaveros abre Obtener información de la clave > Control de acceso y añade /usr/bin/codesign',
       copyFailed: 'No se pudo copiar la app empaquetada a la carpeta de actualizaciones: {reason}',
@@ -980,43 +980,45 @@ export const orchestrator: Pick<Translation<'es'>, KeysOf<'orchestrator'>> = {
         quit: 'La nueva versión se cerró antes de abrir su ventana ({detail}).',
         couldNotStart: 'No se pudo iniciar la nueva versión: {reason}',
         rolledBack:
-          'Moly Lab no instaló la actualización a {commit} y restauró la versión anterior y su estado. {reason}',
+          'Moly no instaló la actualización a {commit} y restauró la versión anterior y su estado. {reason}',
         wentBack:
-          'Moly Lab volvió a la versión anterior a la actualización a {commit}, con el estado de antes de esa actualización.',
+          'Moly volvió a la versión anterior a la actualización a {commit}, con el estado de antes de esa actualización.',
         goBack: {
           menu: 'Volver a la versión anterior…',
           title: '¿Volver a la versión anterior a la actualización a {commit}?',
           detail:
-            'Moly Lab se reinicia con la versión anterior y la carpeta de estado copiada antes de esa actualización. Todo lo hecho desde la actualización se pierde: sesiones, tareas, chats y ajustes vuelven a como estaban.',
+            'Moly se reinicia con la versión anterior y la carpeta de estado copiada antes de esa actualización. Todo lo hecho desde la actualización se pierde: sesiones, tareas, chats y ajustes vuelven a como estaban.',
           confirm: 'Volver',
           cancel: 'Cancelar',
-          busy: 'Moly Lab ya se está cerrando o reiniciando, así que no volvió atrás. Elige de nuevo “Volver a la versión anterior” cuando esté abierto.',
+          busy: 'Moly ya se está cerrando o reiniciando, así que no volvió atrás. Elige de nuevo “Volver a la versión anterior” cuando esté abierta.',
           nothingKept:
-            'No se guarda ninguna versión anterior. Moly Lab solo guarda una después de instalar una actualización de sí mismo.'
+            'No se guarda ninguna versión anterior. Moly solo guarda una después de instalar una actualización de sí misma.'
         },
         stuck:
-          'Moly Lab no pudo terminar ni deshacer la actualización a {commit}: {reason}\n\nLa versión anterior, si sigue ahí, está en {previous} u oculta en {kept}; hay una copia de la carpeta de estado en {work}.',
+          'Moly no pudo terminar ni deshacer la actualización a {commit}: {reason}\n\nLa versión anterior, si sigue ahí, está en {previous} u oculta en {kept}; hay una copia de la carpeta de estado en {work}.',
         installing:
-          'Moly Lab está instalando una actualización y se volverá a abrir solo cuando termine.',
-        unreadable: 'Moly Lab no pudo leer el registro de la actualización en {path}.',
-        notStarted: 'Moly Lab no pudo iniciar el instalador de la actualización: {reason}',
+          'Moly está instalando una actualización y se volverá a abrir sola cuando termine.',
+        unreadable: 'Moly no pudo leer el registro de la actualización en {path}.',
+        notStarted: 'Moly no pudo iniciar el instalador de la actualización: {reason}',
         noProcess: 'el sistema no le dio un ID de proceso',
         noArguments:
           'El instalador de la actualización necesita la carpeta de trabajo y el ID de proceso de la app.',
         notSignedAlike:
-          'Moly Lab no instaló la actualización a {commit}: no está firmada como esta copia de Moly Lab, así que esta versión sigue en marcha.',
-        signatureUnread: 'Moly Lab no pudo leer la firma de {path}: {reason}',
-        noSigner: 'codesign no indica ningún firmante completo'
+          'Moly no instaló la actualización a {commit}: no está firmada como esta copia de Moly, así que esta versión sigue en marcha.',
+        signatureUnread: 'Moly no pudo leer la firma de {path}: {reason}',
+        noSigner: 'codesign no indica ningún firmante completo',
+        noUpdateApp: 'Moly no instaló la actualización: {folder} no contiene exactamente una app.',
+        nameTaken:
+          'Ya hay algo en {path}, donde va la nueva versión, así que Moly no instaló la actualización. Muévelo y la próxima actualización se instalará.'
       }
     },
     linear: {
       notMoved: 'Linear no movió {id} a su siguiente estado.',
       offline:
-        'No se puede conectar con Linear ahora, así que Moly Lab sigue con el trabajo que ya tiene.',
+        'No se puede conectar con Linear ahora, así que Moly sigue con el trabajo que ya tiene.',
       signedOut:
-        'Linear ya no acepta la clave de este espacio, así que Moly Lab sigue con el trabajo que ya tiene.',
-      failed:
-        'No se pudo leer Linear ({message}), así que Moly Lab sigue con el trabajo que ya tiene.'
+        'Linear ya no acepta la clave de este espacio, así que Moly sigue con el trabajo que ya tiene.',
+      failed: 'No se pudo leer Linear ({message}), así que Moly sigue con el trabajo que ya tiene.'
     },
     finished: {
       unread:
@@ -1122,7 +1124,7 @@ export const orchestrator: Pick<Translation<'es'>, KeysOf<'orchestrator'>> = {
     planChecksFlowWrongKind:
       '“{name}” no es un preajuste de verificación de plan, así que no puede verificar planes',
     changesNotRead:
-      'Moly Lab no pudo leer los cambios de la tarea, así que la tarea está atascada: {message}',
+      'Moly no pudo leer los cambios de la tarea, así que la tarea está atascada: {message}',
     noHome: 'El worktree base del orquestador ya no existe',
     noBuilder: 'La tarea no tiene sesión de constructor',
     continueFailed: 'No se pudo continuar con “{title}”: {message}',
@@ -1311,7 +1313,7 @@ export const orchestrator: Pick<Translation<'es'>, KeysOf<'orchestrator'>> = {
       done: 'Se fusionó {title}. Los archivos fuera de git que reemplazó están en {path}.'
     },
     readyCheckedOut:
-      'Una carpeta tiene la rama {branch} activa, así que Moly Lab no puede añadirle cambios. Cambia esa carpeta a otra rama e inténtalo de nuevo. No se cambió nada.',
+      'Una carpeta tiene la rama {branch} activa, así que Moly no puede añadirle cambios. Cambia esa carpeta a otra rama e inténtalo de nuevo. No se cambió nada.',
     cleanupFailed: 'La tarea está en {target}, pero no se pudo eliminar su worktree: {message}',
     noChangeNotRemoved:
       '{title} no necesitó cambios de código, pero no se pudo eliminar su worktree, así que sigue en Lista: {reason}',
@@ -1326,13 +1328,12 @@ export const orchestrator: Pick<Translation<'es'>, KeysOf<'orchestrator'>> = {
       sendBack: 'Devolver'
     },
     discardLocked: 'La tarea se está eliminando.',
-    leftoverUnread:
-      'Se conservó {title}: Moly Lab no pudo saber si tiene trabajo propio ({message}).',
+    leftoverUnread: 'Se conservó {title}: Moly no pudo saber si tiene trabajo propio ({message}).',
     discardFailed:
       'No se eliminó {title} y sigue como estaba: no se pudo eliminar su worktree o su rama ({message}). Inténtalo de nuevo.',
     pull: {
       ghFailed: 'gh falló: {reason}',
-      unreadable: 'gh respondió algo que Moly Lab no pudo leer: {output}',
+      unreadable: 'gh respondió algo que Moly no pudo leer: {output}',
       pushFailed: 'No se pudo subir {branch} a GitHub: {reason}',
       noGithub: 'GitHub ya no está conectado en este proyecto',
       behind:
@@ -1466,13 +1467,13 @@ export const orchestrator: Pick<Translation<'es'>, KeysOf<'orchestrator'>> = {
         one: 'Actualización lista · {count} tarea',
         many: 'Actualización lista · {count} tareas'
       },
-      update: 'Actualizar Moly Lab desde su propio proyecto',
+      update: 'Actualizar Moly desde su propio proyecto',
       updateLine: {
-        on: 'Moly Lab se instala y se reinicia con el trabajo que fusiona aquí.',
-        off: 'Moly Lab se queda como está instalado; lo actualizas tú.'
+        on: 'Moly se instala y se reinicia con el trabajo que fusiona aquí.',
+        off: 'Moly se queda como está instalada; la actualizas tú.'
       },
       manualOnWindows:
-        'En Windows, Moly Lab no se actualiza solo. Para actualizarlo, ejecuta el nuevo instalador sobre esta versión; tus datos se conservan.'
+        'En Windows, Moly no se actualiza sola. Para actualizarla, ejecuta el nuevo instalador sobre esta versión; tus datos se conservan.'
     },
     pace: {
       title: 'Ritmo y seguridad',

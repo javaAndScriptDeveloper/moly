@@ -177,7 +177,7 @@ describe('pins', () => {
     poll([pick('old')], 0, 'g0')
     expect(board.state('t').pins).toHaveLength(2)
     poll([], 2)
-    expect(board.state('t').notice).toBe('The page sent a selection Moly Lab could not read')
+    expect(board.state('t').notice).toBe('The page sent a selection Moly could not read')
     poll([{ kind: 'markers', missing: ['b'] }])
     expect(board.state('t').pins.map(({ onPage }) => onPage)).toEqual([true, false])
     setGeneration('g2')

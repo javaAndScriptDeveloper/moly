@@ -4,7 +4,7 @@ import type { KeysOf } from '../groups'
 export const work: Pick<Translation<'es'>, KeysOf<'work'>> = {
   checkpoint: {
     linkNotAllowed:
-      'Windows no permitió a Moly Lab restaurar el enlace {path}. Activa el modo de desarrollador en la configuración de Windows y deshaz de nuevo.',
+      'Windows no permitió a Moly restaurar el enlace {path}. Activa el modo de desarrollador en la configuración de Windows y deshaz de nuevo.',
     sparse: 'Los puntos de control no admiten sparse checkouts',
     unmerged: 'Resuelve la fusión antes de enviar un lote',
     untracked:
@@ -51,16 +51,16 @@ export const work: Pick<Translation<'es'>, KeysOf<'work'>> = {
   remove: {
     title: '¿Quitar esta sesión?',
     what: '{agent} · {task}',
-    body: 'Moly Lab detiene el agente y elimina el chat de esta sesión, los mensajes en cola con sus imágenes, los archivos de traspaso y el registro de sesión propio del agente. Los archivos y el git del worktree se quedan.',
+    body: 'Moly detiene el agente y elimina el chat de esta sesión, los mensajes en cola con sus imágenes, los archivos de traspaso y el registro de sesión propio del agente. Los archivos y el git del worktree se quedan.',
     bodyNoLog:
-      'Moly Lab detiene el agente y elimina el chat de esta sesión, los mensajes en cola con sus imágenes y los archivos de traspaso. Los archivos y el git del worktree se quedan.',
+      'Moly detiene el agente y elimina el chat de esta sesión, los mensajes en cola con sus imágenes y los archivos de traspaso. Los archivos y el git del worktree se quedan.',
     previous: 'Sus sesiones archivadas también se eliminan ({count}).',
     background: 'Su trabajo en segundo plano se detiene ({count} en curso).',
     helpers: 'Las sesiones que inició se quedan.',
     logUnnamed:
-      'El registro de sesión propio de {agent} se queda: Moly Lab no puede deducir el nombre del archivo a partir del ID de esta sesión.',
+      'El registro de sesión propio de {agent} se queda: Moly no puede deducir el nombre del archivo a partir del ID de esta sesión.',
     unverified:
-      '{agent} cambió desde la última vez que Moly Lab lo comprobó. Ejecuta primero la autocomprobación, o partes de su registro de sesión podrían quedarse.',
+      '{agent} cambió desde la última vez que Moly lo comprobó. Ejecuta primero la autocomprobación, o partes de su registro de sesión podrían quedarse.',
     openElsewhere: 'Si esta sesión está abierta en una terminal, ciérrala allí primero.',
     undo: 'No se puede deshacer.',
     confirm: 'Quitar',
@@ -95,9 +95,9 @@ export const work: Pick<Translation<'es'>, KeysOf<'work'>> = {
     previewFailed:
       'No se pudo comprobar qué se perdería, así que no se puede eliminar nada: {message}',
     repoMissing:
-      'Falta la carpeta del repositorio {path}, así que a sus worktrees no les quedan ramas que conservar. Se eliminan sus sesiones y las carpetas de worktree que creó Moly Lab.',
+      'Falta la carpeta del repositorio {path}, así que a sus worktrees no les quedan ramas que conservar. Se eliminan sus sesiones y las carpetas de worktree que creó Moly.',
     taskRepoMissing:
-      'Falta la carpeta del repositorio {path} y su rama local desapareció con ella. Se eliminan sus sesiones, y también su carpeta de worktree si la creó Moly Lab.',
+      'Falta la carpeta del repositorio {path} y su rama local desapareció con ella. Se eliminan sus sesiones, y también su carpeta de worktree si la creó Moly.',
     noMessage: 'Falló sin decir por qué. Cierra esto e inténtalo de nuevo.',
     failedNotice: 'No se pudo eliminar {name}: {message}',
     busy: '{task}: hay un agente trabajando ahí. Detén primero su turno.',
@@ -224,6 +224,7 @@ export const work: Pick<Translation<'es'>, KeysOf<'work'>> = {
     status: {
       building: 'En construcción',
       checking: 'En verificación',
+      closed: 'Cerrado por el autor',
       checkingStep: 'En verificación · paso {n} de {of}',
       stuck: {
         one: 'Atascado · avisado {count} vez',
@@ -234,8 +235,11 @@ export const work: Pick<Translation<'es'>, KeysOf<'work'>> = {
     pip: {
       passed: 'superado',
       'self-check': 'autoverificación',
+      skipped: 'omitido',
       running: 'en curso',
-      waiting: 'en espera'
+      waiting: 'en espera',
+      'no-report': 'sin informe',
+      'lost-contact': 'sin contacto'
     },
     line: {
       open: 'Abrir preajuste de verificación',
@@ -269,10 +273,14 @@ export const work: Pick<Translation<'es'>, KeysOf<'work'>> = {
       work: 'Trabajo',
       counts: 'Abiertos: {open} · Listos: {done}',
       selfCheck: 'autoverificación',
+      skipped: 'omitido por el autor',
       running: 'en curso…',
       waiting: 'en espera',
       afterChecks: 'tras las verificaciones',
       fixesWaiting: 'esperando decisiones',
+      noReport: 'sin informe desde hace {minutes} min',
+      lostContact: 'la sesión perdió el contacto',
+      closedUnreported: 'cerrado sin informe',
       fixesDone: 'listas',
       noRemarks: 'sin observaciones',
       remarks: {
@@ -292,6 +300,22 @@ export const work: Pick<Translation<'es'>, KeysOf<'work'>> = {
       lookReason: 'Agente: {reason}',
       fixAnyway: 'Corregir de todos modos',
       dismiss: 'Descartar',
+      runAgain: 'Ejecutar de nuevo',
+      skipStep: 'Omitir este paso',
+      closeItem: 'Cerrar el elemento',
+      undoSkip: 'Deshacer omisión',
+      reopen: 'Reabrir',
+      runAsk: '¿Ejecutar {step} de nuevo?',
+      runBody: 'Moly vuelve a iniciar esta verificación de «{title}».',
+      runBusy: 'Iniciando…',
+      skipAsk: '¿Omitir {step}?',
+      skipBody:
+        'El paso queda omitido por el autor y «{title}» sigue sin su informe. Puedes deshacerlo.',
+      skipBusy: 'Omitiendo…',
+      closeAsk: '¿Cerrar «{title}»?',
+      closeBody:
+        'El elemento termina con las observaciones que tiene; los informes que aún lleguen se guardan. Puedes reabrirlo.',
+      closeBusy: 'Cerrando…',
       unchecked: 'Editado sin ningún elemento de trabajo abierto',
       checkChanges: 'Verificar estos cambios',
       edit: 'Editar',
@@ -311,6 +335,8 @@ export const work: Pick<Translation<'es'>, KeysOf<'work'>> = {
       turnOff: 'Desactivar el preajuste de verificación en esta sesión',
       turnOffChecks: 'Desactivar verificaciones',
       offHint: 'No se ejecutará ninguna verificación para el trabajo nuevo en esta sesión.',
+      checksOff:
+        'Las verificaciones están desactivadas para el trabajo nuevo. Siguen abiertos: {items}.',
       done: 'Listos: {count}',
       empty: 'Aún no hay elementos de trabajo. El agente abre uno por cada parte del trabajo.'
     },
@@ -320,8 +346,34 @@ export const work: Pick<Translation<'es'>, KeysOf<'work'>> = {
       landed: 'La rama se fusionó con pasos pendientes'
     },
     noUnchecked: 'No hay cambios sin verificar.',
+    skip: {
+      skipped: '{step} ya está omitido.',
+      building:
+        '{item} aún se está construyendo, así que todavía no hay comprobaciones que omitir ni cerrar.',
+      reported: '{step} ya envió su informe, así que no hay nada que omitir.',
+      notSkipped: '{step} no se omitió, así que no hay nada que deshacer.'
+    },
+    close: {
+      done: '{item} ya está hecho, así que no hay nada que cerrar.',
+      notClosed: '{item} no se cerró, así que no hay nada que reabrir.'
+    },
+    runAgain: {
+      done: '{item} ya está hecho, así que no hay nada que volver a ejecutar.',
+      notWaiting: '{step} no espera ningún informe, así que no hay nada que volver a ejecutar.',
+      running: '{step} sigue ejecutándose en su propia sesión.',
+      fixingTests:
+        'Aquí se están arreglando pruebas fallidas, y solo las pruebas comprueban ese arreglo. Las comprobaciones se ejecutan cuando pasen.',
+      toolsOff:
+        'Esta sesión ya no puede informar de comprobaciones, así que el paso no puede volver a ejecutarse aquí. Omítelo o cierra el elemento.'
+    },
     notDeclined: '{finding} no se rechazó, así que no hay nada que devolver.',
     notActive: 'Esta sesión ya no está activa.',
+    checksOff: 'Las comprobaciones ya están desactivadas para esta sesión.',
+    lostTools:
+      'Las herramientas del flujo de trabajo están desactivadas en esta sesión; no pueden informar: {items}',
+    restoreTools: 'Restaurar',
+    notLost:
+      'Las herramientas del flujo de trabajo de esta sesión no están desactivadas, no hay nada que restaurar.',
     findings: {
       one: '{count} observación',
       many: '{count} observaciones'

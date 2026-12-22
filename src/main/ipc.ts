@@ -3,6 +3,7 @@ import { connect, disconnect } from './outside-apps/connections'
 import { connectionSnippet } from './outside-apps/snippet'
 import { paths } from './paths'
 import { app, BrowserWindow, clipboard, dialog, ipcMain, shell } from 'electron'
+import { openFolderLogged } from './open-log'
 import { systemLocale } from './system-locale'
 import { realpath, stat } from 'node:fs/promises'
 import { statSync, type Stats } from 'node:fs'
@@ -447,7 +448,7 @@ function molyHandlers({
               taskId,
               'task'
             ).worktreePath
-      await openInEditor(await projectSkillFile(root, name))
+      await openInEditor(await projectSkillFile(root, name), 'file')
     },
     setPreviewDevice: (sessionId, device) => previews.setDevice(sessionId, device),
     setPreviewColorScheme: (sessionId, scheme) => colorScheme.set(sessionId, scheme),
@@ -462,8 +463,14 @@ function molyHandlers({
     fixRemarkAnyway: (sessionId, itemId, findingId) =>
       workPanel.fixAnyway(sessionId, itemId, findingId),
     dismissWorkLook: (sessionId, itemId) => workPanel.dismiss(sessionId, itemId),
+    runWorkStepAgain: (sessionId, itemId, step) => workPanel.runStepAgain(sessionId, itemId, step),
+    skipWorkStep: (sessionId, itemId, step) => workPanel.skipStep(sessionId, itemId, step),
+    unskipWorkStep: (sessionId, itemId, step) => workPanel.unskipStep(sessionId, itemId, step),
+    closeWorkItem: (sessionId, itemId) => workPanel.closeItem(sessionId, itemId),
+    reopenWorkItem: (sessionId, itemId) => workPanel.reopenItem(sessionId, itemId),
     editSkillFlow: (sessionId, skills) => workPanel.editFlow(sessionId, skills),
     turnOffSkillFlow: (sessionId) => workPanel.turnOff(sessionId),
+    restoreWorkTools: (sessionId) => workPanel.restore(sessionId),
     checkUncheckedChanges: (sessionId) => workPanel.checkUnchecked(sessionId),
     navigatePreview: (sessionId, input) => previews.navigate(sessionId, input),
     previewHistory: (sessionId, action) => previews.history(sessionId, action),
@@ -765,7 +772,12 @@ function molyHandlers({
         input,
         startOptions(store.get(), limits, input)
       ),
-    openExternal: openBrowserLink,
+    openExternal: (url) =>
+      openBrowserLink(
+        url,
+        'chat-link',
+        store.get().projects.map((project) => project.repoPath)
+      ),
     openStorage: async () => {
       storage.open()
       void cleaner.refresh()
@@ -877,7 +889,10 @@ function molyHandlers({
         return picked.canceled || !picked.filePath ? null : picked.filePath
       }),
     openProjectFolder: (projectId) =>
-      openProjectFolder({ store, openPath: (path) => shell.openPath(path) }, projectId),
+      openProjectFolder(
+        { store, openPath: (path) => openFolderLogged('project-folder', path) },
+        projectId
+      ),
     deletionPreview: (target) =>
       deletionPreview({ store, sessions: manager, gitEnv, platform }, target),
     deleteTarget: (target) =>

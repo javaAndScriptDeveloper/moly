@@ -15,7 +15,6 @@ import {
   quitCopy,
   watchReplies
 } from './launch'
-import { fakeAgentCommand } from '../tests/fixtures/fake-agent-command'
 
 // The fake planner makes the goal one task; the fake builder runs what follows SH in its worktree,
 // here committing one file.
@@ -168,8 +167,7 @@ test('quitting Moly while a task builds, then starting it again, carries the tas
 
     relaunched = await launchApp({
       MOLY_USER_DATA: join(dir, 'user-data'),
-      MOLY_WORKTREE_ROOT: join(dir, 'worktrees'),
-      MOLY_AGENT_COMMAND: fakeAgentCommand()
+      MOLY_WORKTREE_ROOT: join(dir, 'worktrees')
     })
     const reopened = await relaunched.firstWindow()
     await openOrchestrator(reopened)

@@ -111,7 +111,7 @@ it.each(['error', 'exit'] as const)(
     if (event === 'error') child.emit('error', new Error('spawn failed'))
     else child.emit('exit', 1, null)
     expect(onError).toHaveBeenCalledExactlyOnceWith(
-      'Could not keep the computer awake. Moly Lab will try again.'
+      'Could not keep the computer awake. Moly will try again.'
     )
     expect(child.listenerCount('error')).toBe(0)
     expect(child.listenerCount('exit')).toBe(0)
@@ -182,7 +182,7 @@ it('a power blocker that cannot start is reported and tried again on the next ch
   })
   awake.setMode('on')
   expect(onError).toHaveBeenCalledExactlyOnceWith(
-    'Could not keep the computer awake. Moly Lab will try again.'
+    'Could not keep the computer awake. Moly will try again.'
   )
   awake.onSessionsChanged(true)
   expect(blocker.start).toHaveBeenCalledTimes(2)

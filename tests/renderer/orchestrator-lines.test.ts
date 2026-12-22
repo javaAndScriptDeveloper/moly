@@ -225,7 +225,7 @@ it('tells stops, waits, put aside and what a restart corrected', () => {
     'Dark mode for charts: the builder had stopped, so it carries on',
     'Dark mode for charts: the tests had stopped, so they run again',
     'Dark mode for charts: its checks had stopped, so they start again',
-    'The project folder was not a git repository, so Moly Lab ran git init in it'
+    'The project folder was not a git repository, so Moly ran git init in it'
   ])
 })
 
@@ -690,7 +690,7 @@ it('tells an update prepared, and why none was, with the failed step’s last li
       }
     ])
   ).toEqual([
-    'Update ready: Moly Lab built abcdef0 and checked that it opens',
+    'Update ready: Moly built abcdef0 and checked that it opens',
     'No update prepared: no batch run has passed yet',
     'No update prepared: the last batch run, on abcdef0, had nothing to run',
     'No update prepared: the last batch run, on abcdef0, failed',

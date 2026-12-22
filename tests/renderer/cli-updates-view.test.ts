@@ -29,7 +29,7 @@ it('says each agent, its installed and latest version and that it was never upda
     agent: 'claude',
     name: 'Claude Code',
     versions: 'Installed: 2.1.321 · Latest: 2.1.352',
-    outcome: { glyph: null, text: 'Not updated by Moly Lab yet' }
+    outcome: { glyph: null, text: 'Not updated by Moly yet' }
   })
   expect(lines[1]?.versions).toBe('Installed: 0.165.0 · Latest: not checked yet')
 })

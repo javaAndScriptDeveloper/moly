@@ -5,15 +5,16 @@ import { shorten } from '../../shared/latest-sentence'
 import { MAX_GOAL_CHARS } from '../../shared/orchestrator/goal-text'
 import type { CheckerBrief } from './fresh-checks'
 
-export function skillFlowRules(flow: SessionSkillFlow): string[] {
+// opens: the session opens new work items; a flow turned off leaves only its open items' checks.
+export function skillFlowRules(flow: SessionSkillFlow, opens: boolean): string[] {
   return [
-    tEnglish('work.preamble.items'),
+    ...(opens ? [tEnglish('work.preamble.items')] : []),
     tEnglish('work.preamble.steps', {
       steps: [...flow.skills, tEnglish('skillFlows.fixesStep')].join(', ')
     }),
     tEnglish(flow.fresh ? 'work.preamble.apart' : 'work.preamble.checks'),
     tEnglish('work.preamble.fixes'),
-    ...(flow.fresh ? [tEnglish('work.preamble.recheck')] : [])
+    ...(opens && flow.fresh ? [tEnglish('work.preamble.recheck')] : [])
   ]
 }
 

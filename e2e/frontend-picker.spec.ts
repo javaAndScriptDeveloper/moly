@@ -1,6 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
+import { PICKER_IDLE_MS } from '../src/main/preview/picker/picker'
 import { openFixture, type FixtureRun } from './frontend-fixture'
 
 type Rect = { x: number; y: number; width: number; height: number }
@@ -55,17 +56,37 @@ function rectOf(fixture: FixtureRun, selector: string): Promise<Rect> {
   })()`)
 }
 
+// The target's box is read on every attempt: the page can still be laying out or reloading.
+async function outlineMatches(fixture: FixtureRun, selector: string): Promise<boolean> {
+  try {
+    const rect = await rectOf(fixture, selector)
+    const outline = await overlay.outline(fixture)
+    return (
+      outline !== null &&
+      (['x', 'y', 'width', 'height'] as const).every(
+        (side) => Math.abs(outline[side] - rect[side]) <= 1
+      )
+    )
+  } catch {
+    return false
+  }
+}
+
 async function outlineOn(fixture: FixtureRun, selector: string): Promise<void> {
-  const rect = await rectOf(fixture, selector)
+  await expect.poll(() => outlineMatches(fixture, selector)).toBe(true)
+}
+
+// A move sent before the overlay listens is lost, so every attempt moves again.
+async function hoverOutline(fixture: FixtureRun, selector: string): Promise<void> {
   await expect
     .poll(async () => {
-      const outline = await overlay.outline(fixture)
-      return (
-        outline !== null &&
-        (['x', 'y', 'width', 'height'] as const).every(
-          (side) => Math.abs(outline[side] - rect[side]) <= 1
-        )
-      )
+      try {
+        const point = await fixture.preview.centerOf(selector)
+        await fixture.preview.move(point.x, point.y)
+      } catch {
+        return false
+      }
+      return outlineMatches(fixture, selector)
     })
     .toBe(true)
 }
@@ -90,9 +111,7 @@ test('picker: select, multi-select, parent, exit, survive HMR and reload, clean 
     await select.click()
     await expect(select).toHaveAttribute('aria-pressed', 'true')
 
-    const title = await fixture.preview.centerOf('[data-testid=title]')
-    await fixture.preview.move(title.x, title.y)
-    await outlineOn(fixture, '[data-testid=title]')
+    await hoverOutline(fixture, '[data-testid=title]')
 
     await fixture.preview.click('[data-testid=title]')
     await expect(pin(1)).toContainText('h1.text-2xl')
@@ -132,7 +151,7 @@ test('picker: select, multi-select, parent, exit, survive HMR and reload, clean 
         fixture.preview.eval(`document.querySelector('[data-testid=lead]').textContent.trim()`)
       )
       .toBe('Pick one plan')
-    expect(await overlay.markers(fixture)).toEqual(['1', '2', '3', '4'])
+    await expect.poll(() => overlay.markers(fixture)).toEqual(['1', '2', '3', '4'])
 
     const [before] = await overlay.keys(fixture)
     await page.evaluate((taskId) => window.moly.previewHistory(taskId, 'reload'), fixture.sessionId)
@@ -159,14 +178,13 @@ test('picker: select, multi-select, parent, exit, survive HMR and reload, clean 
       `document.querySelectorAll('[data-testid=title], [data-testid=lead]').forEach((element) => element.remove())`
     )
     await expect(pin(1)).toContainText('Not on this page')
-    const closing = Date.now()
+    // Closing must not wait on the hung poll, which gives up after PICKER_IDLE_MS + 5 s.
     await toggle.click()
-    await expect(dock).toBeHidden({ timeout: 2000 })
-    expect(Date.now() - closing).toBeLessThan(2000)
+    await expect(dock).toBeHidden({ timeout: PICKER_IDLE_MS / 2 })
     await expect
       .poll(() => fixture.preview.eval(`document.querySelector('moly-picker-overlay') === null`))
       .toBe(true)
-    expect(await overlay.keys(fixture)).toEqual([])
+    await expect.poll(() => overlay.keys(fixture)).toEqual([])
     await fixture.preview.click('[data-testid=counter]')
     await expect.poll(counter).toBe('1')
     expect(

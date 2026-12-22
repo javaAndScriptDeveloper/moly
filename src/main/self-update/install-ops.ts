@@ -1,12 +1,11 @@
 import { runFile, spawnProcess } from '../process/spawn'
 import { readFile, rename, rm } from 'node:fs/promises'
-import { join } from 'node:path'
 import { t } from '../../renderer/src/strings/t'
 import { messageOf } from '../../shared/errors'
 import { writeAtomically } from '../atomic-write'
 import { killProcessGroup } from '../agents/process-group'
 import { exists, hasCode } from '../errno'
-import { APP_EXECUTABLE } from './app-bundle'
+import { appExecutable } from './app-bundle'
 import { journalFile, journalSchema, type Journal } from './install-plan'
 import type { InstallOps } from './install-runner'
 
@@ -19,7 +18,7 @@ export function installOps(env: NodeJS.ProcessEnv): InstallOps {
   // In its own process group, so a build that misses its start is killed with the helpers it runs in
   // that group. Agents lead groups of their own and are not reached; they write to their own folders.
   const startApp = (app: string): ReturnType<typeof spawnProcess> =>
-    spawnProcess(join(app, APP_EXECUTABLE), [], { detached: true, stdio: 'ignore', env })
+    spawnProcess(appExecutable(app), [], { detached: true, stdio: 'ignore', env })
   return {
     exists,
     // Clones on APFS: the state copy and the staged app take no extra space or time.
@@ -30,6 +29,9 @@ export function installOps(env: NodeJS.ProcessEnv): InstallOps {
     remove: (path) => rm(path, { recursive: true, force: true }),
     register: async (app) => {
       await runFile(LSREGISTER, ['-f', app])
+    },
+    unregister: async (app) => {
+      await runFile(LSREGISTER, ['-u', app])
     },
     start: (app, marker) => {
       const child = startApp(app)

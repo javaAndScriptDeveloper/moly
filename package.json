@@ -1,6 +1,6 @@
 {
   "name": "molylab",
-  "productName": "Moly Lab",
+  "productName": "Moly",
   "version": "0.1.1",
   "private": true,
   "license": "Apache-2.0",
@@ -21,15 +21,15 @@
     "suite:unit": "node scripts/suite.mjs unit",
     "suite:e2e": "node scripts/suite.mjs e2e",
     "suite:packaged": "node scripts/suite.mjs packaged",
-    "e2e:packaged": "npm run package && { trap : INT TERM; playwright test --project=packaged; status=$?; /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -u \"dist/mac-arm64/Moly Lab.app\"; exit $status; }",
+    "e2e:packaged": "npm run package && { trap : INT TERM; playwright test --project=packaged; status=$?; /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -u \"dist/mac-arm64/Moly.app\"; exit $status; }",
     "prepare": "node scripts/prepare.mjs",
     "postinstall": "install-electron",
-    "package": "npm run build && electron-builder --mac && codesign --force --deep --sign - \"dist/mac-arm64/Moly Lab.app\"",
+    "package": "npm run build && electron-builder --mac && node scripts/check-bundle.mjs && codesign --force --deep --sign - \"dist/mac-arm64/Moly.app\"",
     "package:like": "node scripts/package-mac-like.mjs",
     "package:release": "node scripts/package-mac-release.mjs",
     "package:win": "npm run build && node scripts/package-win.mjs",
     "package:win:release": "npm run build && node scripts/package-win.mjs --sign",
-    "app:install": "npm run package:like -- \"/Applications/Moly Lab.app\" && rm -rf \"/Applications/Moly Lab.app\" && ditto \"dist/mac-arm64/Moly Lab.app\" \"/Applications/Moly Lab.app\" && (/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -u \"dist/mac-arm64/Moly Lab.app\" || true) && /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f \"/Applications/Moly Lab.app\""
+    "app:install": "node scripts/app-install.mjs"
   },
   "devDependencies": {
     "@assistant-ui/react": "0.15.31",
@@ -86,7 +86,7 @@
   },
   "build": {
     "appId": "dev.molylab.app",
-    "productName": "Moly Lab",
+    "productName": "Moly",
     "asar": false,
     "files": [
       "out/**",
@@ -101,23 +101,23 @@
       "identity": null,
       "icon": "build/icon.icns",
       "extendInfo": {
-        "NSDesktopFolderUsageDescription": "Agents and tools started in Moly Lab use this only when a task needs it.",
-        "NSDocumentsFolderUsageDescription": "Agents and tools started in Moly Lab use this only when a task needs it.",
-        "NSDownloadsFolderUsageDescription": "Agents and tools started in Moly Lab use this only when a task needs it.",
-        "NSRemovableVolumesUsageDescription": "Agents and tools started in Moly Lab use this only when a task needs it.",
-        "NSNetworkVolumesUsageDescription": "Agents and tools started in Moly Lab use this only when a task needs it.",
-        "NSAppleMusicUsageDescription": "Agents and tools started in Moly Lab use this only when a task needs it.",
-        "NSContactsUsageDescription": "Agents and tools started in Moly Lab use this only when a task needs it.",
-        "NSCalendarsUsageDescription": "Agents and tools started in Moly Lab use this only when a task needs it.",
-        "NSCalendarsFullAccessUsageDescription": "Agents and tools started in Moly Lab use this only when a task needs it.",
-        "NSRemindersUsageDescription": "Agents and tools started in Moly Lab use this only when a task needs it.",
-        "NSRemindersFullAccessUsageDescription": "Agents and tools started in Moly Lab use this only when a task needs it.",
-        "NSCameraUsageDescription": "Agents and tools started in Moly Lab use this only when a task needs it.",
-        "NSMicrophoneUsageDescription": "Agents and tools started in Moly Lab use this only when a task needs it.",
-        "NSAudioCaptureUsageDescription": "Agents and tools started in Moly Lab use this only when a task needs it.",
-        "NSLocalNetworkUsageDescription": "Agents and tools started in Moly Lab use this only when a task needs it.",
-        "NSBluetoothAlwaysUsageDescription": "Agents and tools started in Moly Lab use this only when a task needs it.",
-        "NSAppleEventsUsageDescription": "Agents and tools started in Moly Lab use this only when a task needs it."
+        "NSDesktopFolderUsageDescription": "Agents and tools started in Moly use this only when a task needs it.",
+        "NSDocumentsFolderUsageDescription": "Agents and tools started in Moly use this only when a task needs it.",
+        "NSDownloadsFolderUsageDescription": "Agents and tools started in Moly use this only when a task needs it.",
+        "NSRemovableVolumesUsageDescription": "Agents and tools started in Moly use this only when a task needs it.",
+        "NSNetworkVolumesUsageDescription": "Agents and tools started in Moly use this only when a task needs it.",
+        "NSAppleMusicUsageDescription": "Agents and tools started in Moly use this only when a task needs it.",
+        "NSContactsUsageDescription": "Agents and tools started in Moly use this only when a task needs it.",
+        "NSCalendarsUsageDescription": "Agents and tools started in Moly use this only when a task needs it.",
+        "NSCalendarsFullAccessUsageDescription": "Agents and tools started in Moly use this only when a task needs it.",
+        "NSRemindersUsageDescription": "Agents and tools started in Moly use this only when a task needs it.",
+        "NSRemindersFullAccessUsageDescription": "Agents and tools started in Moly use this only when a task needs it.",
+        "NSCameraUsageDescription": "Agents and tools started in Moly use this only when a task needs it.",
+        "NSMicrophoneUsageDescription": "Agents and tools started in Moly use this only when a task needs it.",
+        "NSAudioCaptureUsageDescription": "Agents and tools started in Moly use this only when a task needs it.",
+        "NSLocalNetworkUsageDescription": "Agents and tools started in Moly use this only when a task needs it.",
+        "NSBluetoothAlwaysUsageDescription": "Agents and tools started in Moly use this only when a task needs it.",
+        "NSAppleEventsUsageDescription": "Agents and tools started in Moly use this only when a task needs it."
       }
     },
     "win": {
@@ -136,7 +136,7 @@
       "perMachine": false,
       "deleteAppDataOnUninstall": false,
       "include": "build/installer.nsh",
-      "artifactName": "Moly-Lab-Setup-${version}-x64.${ext}"
+      "artifactName": "Moly-Setup-${version}-x64.${ext}"
     }
   }
 }

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { groupOwnedBy } from '../../src/main/agents/agent-processes'
+import { parseSnapshot } from '../../src/main/agents/process-snapshot'
 import { ghFailureLine } from '../../src/main/pull-requests/parse'
 import { updateEvent } from '../../src/main/self-update/candidate'
 import { claudeStarts } from '../../src/main/skills/claude-processes'
@@ -94,10 +94,14 @@ describe('bare line splits', () => {
 const crlf = (text: string): string => text.replaceAll('\n', '\r\n')
 
 describe('parsers of outside text read CRLF as they read LF', () => {
-  it('ps output: the owned process group', () => {
-    const record = { pid: 12345, token: 'unique-process-token' }
-    const ps = '54321 node other\n12345 node MOLY_AGENT_GROUP_ID=unique-process-token\n'
-    expect(groupOwnedBy(crlf(ps), record)).toBe(true)
+  it('ps output: the process rows', () => {
+    const ps =
+      '1 0 1 00:09 launchd\n12345 1 12345 00:05 node MOLY_AGENT_GROUP_ID=unique-process-token\n'
+    expect(parseSnapshot(crlf(ps), 0, 1)).toEqual(parseSnapshot(ps, 0, 1))
+    expect(parseSnapshot(crlf(ps), 0, 1)[1]).toMatchObject({
+      pid: 12345,
+      token: 'unique-process-token'
+    })
   })
 
   it('ps output: when each Claude process started', () => {

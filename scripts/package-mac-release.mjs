@@ -12,9 +12,10 @@ import {
   staple,
   verifySigned
 } from './mac-notary.mjs'
+import { checkBundledDependencies } from './bundle-dependencies.mjs'
 import { checkNodeModules, packageWith, run, stepsOf } from './mac-steps.mjs'
 
-const APP = join(RELEASE_DIR, process.arch === 'arm64' ? 'mac-arm64' : 'mac', 'Moly Lab.app')
+const APP = join(RELEASE_DIR, process.arch === 'arm64' ? 'mac-arm64' : 'mac', 'Moly.app')
 
 if (process.platform !== 'darwin') {
   console.error('package:release failed: a macOS release can only be signed on a Mac.')
@@ -44,6 +45,10 @@ const dmg = await step('sign the app and package the .dmg', secrets, async () =>
     throw new Error(`expected one .dmg in ${RELEASE_DIR}, found ${images.length}.`)
   return join(RELEASE_DIR, only)
 })
+
+await step('check the packed dependencies', secrets, () =>
+  checkBundledDependencies(join(APP, 'Contents', 'Resources', 'app'))
+)
 
 await step('notarize the .dmg', secrets, () => notarize(dmg, notary))
 

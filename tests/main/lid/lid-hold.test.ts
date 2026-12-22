@@ -184,7 +184,9 @@ it('keeps the lid held and says why when Put back now meets another Moly that ho
   lid.putBack()
   expect(windows.schemes.get(BALANCED)?.ac).toBe(0)
   expect(statuses.at(-1)?.state).toBe('holding')
-  expect(errors).toEqual([expect.stringContaining('Another Moly Lab still keeps the lid working')])
+  expect(errors).toEqual([
+    expect.stringContaining('Another copy of Moly still keeps the lid working')
+  ])
 })
 
 it('puts the lid back when another holder cannot be told apart, and says why', () => {

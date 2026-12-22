@@ -41,6 +41,16 @@ it('gives Windows a File menu with Ctrl shortcuts and no macOS-only roles', () =
   )
 })
 
+it('names Moly on the macOS About, Hide and Quit items', () => {
+  const items = flat(appMenuTemplate(actions(null), 'mac'))
+  const label = (role: string): unknown => items.find((item) => item.role === role)?.label
+  expect([label('about'), label('hide'), label('quit')]).toEqual([
+    'About Moly',
+    'Hide Moly',
+    'Quit Moly'
+  ])
+})
+
 it('puts Export Diagnostics in the macOS Help menu', () => {
   const exportDiagnostics = vi.fn()
   const help = appMenuTemplate({ ...actions(null), exportDiagnostics }, 'mac').find(

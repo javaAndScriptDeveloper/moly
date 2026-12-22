@@ -1886,6 +1886,19 @@ it('loads legacy state without agent processes and defaults to an empty list', (
   expect(parseState(JSON.stringify(legacy))?.agentProcesses).toEqual([])
 })
 
+it('accepts recorded outside processes and rejects a malformed or system one', () => {
+  const withOutside = (outside: unknown): string => {
+    const state = defaultState()
+    state.agentProcesses = [{ pid: 10, token: 'abc', outside: outside as never }]
+    return JSON.stringify(state)
+  }
+  const valid = [{ pid: 20, startedAt: 1_700_000_000_000 }]
+  expect(parseState(withOutside(valid))?.agentProcesses[0].outside).toEqual(valid)
+  for (const bad of [[{ pid: 1, startedAt: 5 }], [{ pid: 20 }], [{ pid: 20, startedAt: 0 }], 'x']) {
+    expect(parseState(withOutside(bad))).toBeNull()
+  }
+})
+
 it('keeps an account freeze across restart and rejects a malformed one', () => {
   const state = defaultState()
   state.aiAccounts.push({
@@ -1968,11 +1981,13 @@ it('loads sessions saved without work items, keeps saved work items and refuses 
   const flagged: SessionWork = {
     ...work,
     landed: true,
+    flow: { name: 'Build flow', skills: ['review'], fresh: {} },
     items: [{ ...work.items[0], importantDeclined: 1, dismissed: true, forTicket: true }]
   }
   expect(parse(sessionOf('s', { work: flagged }))?.sessions[0].work).toEqual(flagged)
   for (const broken of [
     { ...work, landed: false },
+    { ...work, flow: { name: 'Build flow' } },
     { ...work, items: [{ ...work.items[0], importantDeclined: -1 }] },
     { ...work, items: [{ ...work.items[0], dismissed: false }] },
     { ...work, items: [{ ...work.items[0], forTicket: false }] },

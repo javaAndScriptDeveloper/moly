@@ -13,11 +13,11 @@ it('the tray menu opens the window, opens Settings, reloads safely and quits', (
   const act = actions()
   const items = trayMenu(act)
   expect(items.map((item) => item.label ?? item.type)).toEqual([
-    'Open Moly Lab',
+    'Open Moly',
     'Settings',
     'Safe Reload',
     'separator',
-    'Quit Moly Lab'
+    'Quit Moly'
   ])
   for (const item of items) if (item.click) Reflect.apply(item.click, undefined, [])
   expect(act.open).toHaveBeenCalledOnce()
@@ -27,9 +27,9 @@ it('the tray menu opens the window, opens Settings, reloads safely and quits', (
 })
 
 it('the tooltip counts the sessions that need you', () => {
-  expect(trayTooltip(0)).toBe('Moly Lab')
-  expect(trayTooltip(1)).toBe('Moly Lab · 1 session needs you')
-  expect(trayTooltip(3)).toBe('Moly Lab · 3 sessions need you')
+  expect(trayTooltip(0)).toBe('Moly')
+  expect(trayTooltip(1)).toBe('Moly · 1 session needs you')
+  expect(trayTooltip(3)).toBe('Moly · 3 sessions need you')
 })
 
 it('starts with the menu and tooltip, opens on click, counts waiting sessions and is destroyed once', () => {
@@ -51,14 +51,14 @@ it('starts with the menu and tooltip, opens on click, counts waiting sessions an
   const act = actions()
   const appTray = startTray({ create: () => tray, buildMenu, actions: act })
   expect(tray.setContextMenu).toHaveBeenCalledExactlyOnceWith(menu)
-  expect(tray.setToolTip).toHaveBeenLastCalledWith('Moly Lab')
+  expect(tray.setToolTip).toHaveBeenLastCalledWith('Moly')
   click()
   expect(act.open).toHaveBeenCalledOnce()
   appTray.setWaiting(2)
-  expect(tray.setToolTip).toHaveBeenLastCalledWith('Moly Lab · 2 sessions need you')
+  expect(tray.setToolTip).toHaveBeenLastCalledWith('Moly · 2 sessions need you')
   appTray.relabel()
   expect(buildMenu).toHaveBeenCalledTimes(2)
-  expect(tray.setToolTip).toHaveBeenLastCalledWith('Moly Lab · 2 sessions need you')
+  expect(tray.setToolTip).toHaveBeenLastCalledWith('Moly · 2 sessions need you')
   appTray.dispose()
   appTray.dispose()
   appTray.setWaiting(1)
@@ -80,11 +80,11 @@ it('relabels the menu and tooltip in a new language', () => {
   setLanguage('ru')
   appTray.relabel()
   expect(buildMenu.mock.lastCall?.[0].map((item) => item.label ?? item.type)).toEqual([
-    'Открыть Moly Lab',
+    'Открыть Moly',
     'Настройки',
     'Безопасная перезагрузка',
     'separator',
-    'Выйти из Moly Lab'
+    'Выйти из Moly'
   ])
-  expect(tray.setToolTip).toHaveBeenLastCalledWith('Moly Lab · 2 сессии ждут вас')
+  expect(tray.setToolTip).toHaveBeenLastCalledWith('Moly · 2 сессии ждут вас')
 })

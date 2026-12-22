@@ -25,6 +25,41 @@ export function browserFileCommand(
     : { file: browserPath, args: [url], wait: false }
 }
 
+const SAFARI_BUNDLE_ID = 'com.apple.Safari'
+
+/** The browser that ships with the system, by name, for a link the default https app must not get. */
+export const BUILT_IN_BROWSER: Record<Platform, string> = {
+  mac: 'Safari',
+  windows: 'Microsoft Edge'
+}
+
+/** Opens `url` in the system's own browser; on Windows null when msedge.exe was not found. */
+export function builtInBrowserCommand(
+  platform: Platform,
+  url: string,
+  edgeExe: string | null
+): OpenCommand | null {
+  if (platform === 'mac') return { file: OPEN, args: ['-b', SAFARI_BUNDLE_ID, url], wait: true }
+  return edgeExe === null ? null : { file: edgeExe, args: [url], wait: false }
+}
+
+/** msedge.exe in its machine-wide install folders, then the per-user one. */
+export async function findEdgeExe(env: NodeJS.ProcessEnv): Promise<string | null> {
+  const folders = [env['PROGRAMFILES(X86)'], env['PROGRAMFILES'], env['LOCALAPPDATA']].filter(
+    (folder): folder is string => !!folder && win32.isAbsolute(folder)
+  )
+  for (const folder of folders) {
+    const exe = win32.join(folder, 'Microsoft', 'Edge', 'Application', 'msedge.exe')
+    if (await isFile(exe)) return exe
+  }
+  return null
+}
+
+/** The editor editorCommand starts, as the open log names it. */
+export function editorAppId(platform: Platform): string {
+  return platform === 'mac' ? 'com.microsoft.VSCode' : 'Code.exe'
+}
+
 /** null when Windows has no Code.exe; `codeExe` is not used on macOS. */
 export function editorCommand(
   platform: Platform,

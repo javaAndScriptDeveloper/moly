@@ -58,6 +58,7 @@ function CodeBlock({ code, language }: SyntaxHighlighterProps): React.JSX.Elemen
 
 export function Link({ href, children }: React.ComponentProps<'a'>): React.JSX.Element {
   const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
   if (href?.startsWith(TASK_URL))
     return <TaskLink taskId={href.slice(TASK_URL.length)}>{children}</TaskLink>
   if (!href || !isBrowserUrl(href)) return <span>{children}</span>
@@ -69,9 +70,10 @@ export function Link({ href, children }: React.ComponentProps<'a'>): React.JSX.E
         onClick={async (event) => {
           event.preventDefault()
           try {
-            await window.moly.openExternal(href)
+            setNotice(await window.moly.openExternal(href))
             setError(null)
           } catch (failure) {
+            setNotice(null)
             setError(
               errorMessage(failure) === t('chat.fileLinkMissing')
                 ? t('chat.fileLinkMissing')
@@ -83,6 +85,7 @@ export function Link({ href, children }: React.ComponentProps<'a'>): React.JSX.E
         {children}
       </a>
       {error && <span role="alert">{error}</span>}
+      {notice && <span role="status">{notice}</span>}
     </>
   )
 }

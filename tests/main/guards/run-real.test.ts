@@ -54,7 +54,7 @@ it('a refusal never starts the program', async () => {
   const { code, reports, spawn } = await run('gh', ['pr', 'merge', '1'], session)
   expect(code).toBe(1)
   expect(reports).toEqual([
-    "Moly Lab: gh pr merge is blocked by this project's merge policy (pr). A human merges."
+    "Moly: gh pr merge is blocked by this project's merge policy (pr). A human merges."
   ])
   expect(spawn).not.toHaveBeenCalled()
 })
@@ -136,7 +136,7 @@ it('a program that cannot start exits 1 and says why', async () => {
   const end = { error: new Error('spawn C:\\tools\\gh.exe EACCES') }
   const { code, reports } = await run('gh', [], {}, { spawn: fakeSpawn(end) })
   expect(code).toBe(1)
-  expect(reports).toEqual(['Moly Lab did not run this command: spawn C:\\tools\\gh.exe EACCES'])
+  expect(reports).toEqual(['Moly did not run this command: spawn C:\\tools\\gh.exe EACCES'])
 })
 
 it('a program a signal ended exits 128 + the signal number, as a shell reports it', async () => {
@@ -148,7 +148,7 @@ it('a program a signal ended exits 128 + the signal number, as a shell reports i
 it('refuses with 127 a real program that is a .cmd it will not run, or none at all', async () => {
   const cmd = await run('gh', [], {}, { files: { 'C:\\tools\\gh.cmd': '@echo off\r\ngh-real %*' } })
   expect(cmd.code).toBe(127)
-  expect(cmd.reports[0]).toContain('C:\\tools\\gh.cmd is a script launcher Moly Lab cannot run')
+  expect(cmd.reports[0]).toContain('C:\\tools\\gh.cmd is a script launcher Moly cannot run')
   const none = await run('gh', [], {}, { files: {} })
   expect(none).toMatchObject({ code: 127, reports: ['gh not found on PATH'] })
 })

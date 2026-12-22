@@ -5,7 +5,7 @@ import type { ChecksFiles } from './checks-files'
 import type { SkillStats } from './skill-stats'
 import { logTotalsFailure } from './skill-stats'
 import { countDone } from './stats'
-import { emptyChecks, findItem, stuck, type ItemChecks } from './work-items'
+import { countable, emptyChecks, findItem, stuck, type ItemChecks } from './work-items'
 
 function updateItem(
   store: Pick<StateStore, 'update'>,
@@ -27,6 +27,11 @@ export function saveItem(
   updateItem(store, sessionId, item.id, () => item)
 }
 
+// A report the item waits on was accepted; the step state measures silence from here.
+export function withReportTime(item: WorkItem): WorkItem {
+  return { ...item, lastReportAt: new Date().toISOString() }
+}
+
 export function stickItem(
   store: Pick<StateStore, 'update'>,
   sessionId: string,
@@ -38,8 +43,7 @@ export function stickItem(
 }
 
 // The item is read from the live session inside the checks lock, so two changes never overwrite each other.
-// The first time it reaches done it is counted in the skill totals; a totals failure is logged and
-// does not fail the change, which is already saved.
+// The first time it is countable it is counted in the skill totals; a totals failure is logged and does not fail the change, which is already saved.
 export async function changeItem<T extends { item: WorkItem; checks: ItemChecks }>(
   d: {
     store: Pick<StateStore, 'update'>
@@ -61,9 +65,7 @@ export async function changeItem<T extends { item: WorkItem; checks: ItemChecks 
       )
       const applied = apply(before, file.items[itemId] ?? emptyChecks(), others)
       const first =
-        before.state !== 'done' &&
-        applied.item.state === 'done' &&
-        applied.checks.counted === undefined
+        !countable(before) && countable(applied.item) && applied.checks.counted === undefined
       const day = first ? d.stats.today() : null
       const checks = day ? { ...applied.checks, counted: day } : applied.checks
       return {

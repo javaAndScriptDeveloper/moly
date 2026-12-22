@@ -26,6 +26,7 @@ import { formatDay } from '../src/renderer/src/format'
 import { t } from '../src/renderer/src/strings/t'
 import { expectCleanExitLog, stubPicker } from './launch'
 import { fixtureGitEnv, runGit } from '../tests/fixtures/git'
+import { fakeAgentCommand } from '../tests/fixtures/fake-agent-command'
 import { fakeLaunchers } from '../tests/fixtures/fake-launchers'
 import { hostPlatform, makeTestHome } from '../tests/test-home'
 import { bundleProblems, fuseState } from '../scripts/windows-bundle.mjs'
@@ -45,7 +46,10 @@ const runner = nodeRunner(hostPlatform === 'mac', true, packaged.executable)
 
 function launchEnv(dir: string): Record<string, string> {
   makeTestHome(join(dir, 'home'), hostPlatform)
-  return minimalLaunchEnv(hostPlatform, dir, process.env, gitDirOnPath(hostPlatform, process.env))
+  return {
+    ...minimalLaunchEnv(hostPlatform, dir, process.env, gitDirOnPath(hostPlatform, process.env)),
+    MOLY_AGENT_COMMAND: fakeAgentCommand()
+  }
 }
 
 test.beforeAll(() => {
@@ -73,10 +77,13 @@ async function withBundle(
   }
 }
 
-test('the bundle starts as Moly Lab, hides on close, reopens on activate and quits', async () => {
+test('the bundle starts under its product name, hides on close, reopens on activate and quits', async () => {
   await withBundle(async (app) => {
     const page = await app.firstWindow()
-    expect(await app.evaluate(({ app }) => app.getName())).toBe(t('app.name'))
+    const { productName } = JSON.parse(readFileSync('package.json', 'utf8')) as {
+      productName: string
+    }
+    expect(await app.evaluate(({ app }) => app.getName())).toBe(productName)
     await expect(page.getByRole('navigation', { name: t('sidebar.label') })).toBeVisible()
     expect(
       await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].getTitle())

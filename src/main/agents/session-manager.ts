@@ -41,7 +41,7 @@ import { resolveIdentity } from '../../shared/overrides'
 import { copySkillFlow } from '../../shared/skill-flows'
 import { ChecksFiles } from '../work/checks-files'
 import { carriedWork, freedChains } from '../work/chain'
-import { withBuildingSteps } from '../work/flow-edit'
+import { turnFlowOff, withBuildingSteps } from '../work/flow-edit'
 import { ticketWork } from '../work/work-items'
 import {
   defaultLimitId,
@@ -2302,7 +2302,7 @@ export class SessionManager {
 
   // A session handed to the orchestrator is checked as its own builders are: the flow given takes the
   // place of any flow of the session's own, and its items still being built take the flow's steps.
-  // None given turns the session's flow off; its items stay as they are.
+  // None given turns the session's flow off for new work; its open items keep running under it.
   async takeSkillFlow(sessionId: string, skillFlow: SessionSkillFlow | null): Promise<void> {
     if (skillFlow) {
       const { projectId } = this.task(this.session(sessionId).taskId)
@@ -2311,7 +2311,7 @@ export class SessionManager {
     this.deps.store.update((draft) => {
       const session = sessionIn(draft, sessionId)
       if (!skillFlow) {
-        delete session.skillFlow
+        turnFlowOff(session)
         return
       }
       session.skillFlow = skillFlow
@@ -4829,7 +4829,7 @@ export class SessionManager {
     const current = (): boolean => runtime.acp === acp || runtime.starting?.acp === acp
     const acp = await trace.time('spawn', () =>
       AcpSession.spawn({
-        onSpawn: (record) => rememberAgentProcess(this.deps.store, record),
+        onRecord: (record) => rememberAgentProcess(this.deps.store, record),
         onStopped: (record) => forgetAgentProcess(this.deps.store, record),
         kind: session.agent,
         cwd: byId(state.tasks, session.taskId, 'task').worktreePath,

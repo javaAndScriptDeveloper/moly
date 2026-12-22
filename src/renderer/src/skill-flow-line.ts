@@ -1,5 +1,13 @@
 import type { SessionWork, WorkItem } from '../../shared/types'
-import { itemPips, needsLook, stepPosition, type Pip } from './skill-flow-item'
+import {
+  itemSteps,
+  needsLook,
+  silentText,
+  stepPosition,
+  type FlowEvidence,
+  type ItemStep,
+  type Pip
+} from './skill-flow-item'
 import { plural, t } from './strings/t'
 
 export interface LineNote {
@@ -24,8 +32,19 @@ function currentItem(items: WorkItem[]): WorkItem | undefined {
   )
 }
 
-function itemNotes(item: WorkItem): LineNote[] {
+// The first open step that has gone silent.
+function silentNote(steps: ItemStep[]): LineNote | null {
+  for (const step of steps) {
+    const text = silentText(step)
+    if (text) return { text, tone: step.kind === 'lost-contact' ? 'err' : 'warn' }
+  }
+  return null
+}
+
+function itemNotes(item: WorkItem, steps: ItemStep[]): LineNote[] {
   const notes: LineNote[] = []
+  const silent = silentNote(steps)
+  if (silent) notes.push(silent)
   if (item.state === 'stuck' && !item.dismissed)
     notes.push({ text: plural('work.line.stuck', item.nudges), tone: 'warn' })
   const declined = item.importantDeclined ?? 0
@@ -44,13 +63,14 @@ function itemNotes(item: WorkItem): LineNote[] {
 }
 
 // Null when every work item is done and nothing needs a look.
-export function flowLine(work: SessionWork | undefined): FlowLine | null {
+export function flowLine(work: SessionWork | undefined, evidence: FlowEvidence): FlowLine | null {
   if (!work) return null
   const current = currentItem(work.items)
+  const steps = current ? itemSteps(current, evidence) : []
   const unchecked = work.unchecked.length
   if (!current && unchecked === 0) return null
   const others = work.items.filter((item) => item !== current)
-  const notes: LineNote[] = current ? itemNotes(current) : []
+  const notes: LineNote[] = current ? itemNotes(current, steps) : []
   for (const [state, key] of [
     ['checking', 'work.line.moreChecking'],
     ['building', 'work.line.moreBuilding']
@@ -62,7 +82,7 @@ export function flowLine(work: SessionWork | undefined): FlowLine | null {
   const position = current && stepPosition(current)
   return {
     title: current?.title ?? null,
-    pips: current ? itemPips(current) : [],
+    pips: steps.map(({ kind }): Pip => kind),
     step: position ? t('work.line.step', position) : null,
     notes
   }

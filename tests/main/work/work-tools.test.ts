@@ -117,6 +117,52 @@ describe('work item tools', () => {
     expect(await offered('flow')).toEqual([])
   })
 
+  it('stay listed when open items lost their flow, and each refuses with why', async () => {
+    await call('start_work', { title: 'Add a dark theme' })
+    await call('work_built', { item: 'W1' })
+    store.update((state) => {
+      delete state.sessions[0].skillFlow
+    })
+    const tools = (await (await connect()).listTools()).tools.map(({ name }) => name)
+    expect(WORK_TOOLS.every((name) => tools.includes(name))).toBe(true)
+    const lost = { error: t('work.lostTools', { items: 'W1' }) }
+    expect(
+      await call('report_check', { item: 'W1', step: 'review', fresh: true, findings: [] })
+    ).toEqual(lost)
+    expect(await call('work_status')).toEqual(lost)
+    expect(await call('start_work', { title: 'Next' })).toEqual(lost)
+  })
+
+  it('note when each accepted report came in, and not on opening, repeating or refusals', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    const lastReportAt = (): string | undefined => item()?.items[0].lastReportAt
+    try {
+      vi.setSystemTime(new Date('2026-12-21T10:00:00.000Z'))
+      await call('start_work', { title: 'Add a dark theme' })
+      expect(lastReportAt()).toBeUndefined()
+      await call('work_built', { item: 'W1' })
+      expect(lastReportAt()).toBe('2026-12-21T10:00:00.000Z')
+      vi.setSystemTime(new Date('2026-12-21T10:05:00.000Z'))
+      await call('work_built', { item: 'W1' })
+      expect(
+        await call('report_check', { item: 'W1', step: 'nope', fresh: true, findings: [] })
+      ).toHaveProperty('error')
+      expect(lastReportAt()).toBe('2026-12-21T10:00:00.000Z')
+      vi.setSystemTime(new Date('2026-12-21T10:07:00.000Z'))
+      await call('report_check', { item: 'W1', step: 'review', fresh: true, findings: [finding()] })
+      expect(lastReportAt()).toBe('2026-12-21T10:07:00.000Z')
+      await call('report_check', { item: 'W1', step: 'audit', fresh: true, findings: [] })
+      vi.setSystemTime(new Date('2026-12-21T10:09:00.000Z'))
+      await call('report_fixes', {
+        item: 'W1',
+        decisions: [{ finding: 'F1', outcome: 'rejected', reason: 'Not now' }]
+      })
+      expect(lastReportAt()).toBe('2026-12-21T10:09:00.000Z')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('take a work item through its checks and fixes to done, keeping texts out of state.json', async () => {
     expect(await call('start_work', { title: 'Add a dark theme', ticket: 'ENG-20' })).toEqual({
       item: 'W1',
@@ -323,6 +369,7 @@ describe('checks in fresh sessions', () => {
 
   it('a checker sees only report_check and reports its step on the builder item, marked fresh', async () => {
     await call('work_built', { item: 'W1' })
+    const before = Date.now()
     const tools = (await (await connect('checker')).listTools()).tools.map(({ name }) => name)
     expect(tools).toEqual(['report_check'])
     expect(await call('list_sessions', {}, 'checker')).toEqual({
@@ -336,6 +383,7 @@ describe('checks in fresh sessions', () => {
       )
     ).toEqual({ findings: [{ id: 'F1', where: 'src/space.ts:12' }] })
     expect(item()?.items[0].steps[0]).toEqual({ skill: 'review', status: 'passed', findings: 1 })
+    expect(Date.parse(item()?.items[0].lastReportAt ?? '')).toBeGreaterThanOrEqual(before)
     expect(checkers.reported).toHaveBeenCalledWith(
       'checker',
       'flow',

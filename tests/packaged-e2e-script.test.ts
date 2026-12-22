@@ -5,7 +5,7 @@ import { onMac } from './fixtures/platform'
 
 const lsregister =
   '/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister'
-const unregisterCopy = '-u dist/mac-arm64/Moly Lab.app'
+const unregisterCopy = '-u dist/mac-arm64/Moly.app'
 
 it.runIf(onMac).each([
   { testStatus: 1, unregisterStatus: 0, status: 1 },

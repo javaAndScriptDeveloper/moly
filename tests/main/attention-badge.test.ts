@@ -39,7 +39,7 @@ it('Windows marks the taskbar button and counts in the tray tooltip', () => {
   const d = deps()
   const badge = attentionBadge('windows', { ...d, dot: () => dot, tray: () => d.tray })
   badge(2)
-  expect(d.window.setOverlayIcon).toHaveBeenLastCalledWith(dot, 'Moly Lab · 2 sessions need you')
+  expect(d.window.setOverlayIcon).toHaveBeenLastCalledWith(dot, 'Moly · 2 sessions need you')
   expect(d.tray.setWaiting).toHaveBeenLastCalledWith(2)
   badge(0)
   expect(d.window.setOverlayIcon).toHaveBeenLastCalledWith(null, '')

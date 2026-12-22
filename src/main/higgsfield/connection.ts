@@ -57,7 +57,7 @@ export class HiggsfieldConnections {
   constructor(
     private readonly deps: {
       store: Pick<StateStore, 'get' | 'update'>
-      openBrowser: (url: string) => Promise<void>
+      openBrowser: (url: string) => Promise<unknown>
       secrets?: SecretStore
       fetchImpl?: typeof fetch
       remote?: HiggsfieldRemote

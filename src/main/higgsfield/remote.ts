@@ -20,7 +20,7 @@ export function remoteClient(fetchImpl: typeof fetch): HiggsfieldRemote {
     signal: AbortSignal,
     run: (client: Client) => Promise<T>
   ): Promise<T> => {
-    const client = new Client({ name: 'Moly Lab', version: '1.0.0' })
+    const client = new Client({ name: 'Moly', version: '1.0.0' })
     const transport = new StreamableHTTPClientTransport(new URL(HIGGSFIELD_URL), {
       requestInit: { headers: { Authorization: `Bearer ${token}` } },
       fetch: (url, init) =>

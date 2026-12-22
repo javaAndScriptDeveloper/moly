@@ -112,7 +112,7 @@ export function tokens(
 
 export async function signIn(
   fetchImpl: typeof fetch,
-  openBrowser: (url: string) => Promise<void>,
+  openBrowser: (url: string) => Promise<unknown>,
   signal: AbortSignal,
   now: () => number
 ): Promise<{ credentials: Credentials; email: string | null }> {
@@ -169,7 +169,7 @@ export async function signIn(
     const metadata = await discover(fetchImpl, signal)
     const client = z.object({ client_id: z.string().min(1) }).parse(
       await jsonRequest(fetchImpl, metadata.registration_endpoint, signal, {
-        client_name: 'Moly Lab',
+        client_name: 'Moly',
         redirect_uris: [redirect],
         token_endpoint_auth_method: 'none',
         grant_types: ['authorization_code', 'refresh_token'],

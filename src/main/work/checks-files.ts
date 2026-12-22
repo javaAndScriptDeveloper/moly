@@ -21,6 +21,7 @@ const fileSchema = z.object({
         z.object({
           fresh: z.boolean(),
           confirmed: z.number().int().min(0).optional(),
+          skipped: z.literal(true).optional(),
           findings: z.array(findingSchema.extend({ id: z.string() }))
         })
       ),

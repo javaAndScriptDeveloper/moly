@@ -66,7 +66,8 @@ test('a work item goes through every step to done, and a missed step brings one 
           ],
           fixes: 'passed',
           counts: { found: 1, outside: 0, applied: 1, rejected: 0 },
-          nudges: 0
+          nudges: 0,
+          lastReportAt: expect.any(String)
         }
       ])
     await expect.poll(async () => (await state()).sessions[0]?.status).toBe('idle')

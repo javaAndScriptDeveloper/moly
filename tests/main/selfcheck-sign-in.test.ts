@@ -68,7 +68,7 @@ it('fails naming gh when its output has no prompt and cleans up', async () => {
   vi.stubEnv('STUB_LOGIN_EXIT', '1')
   expect(await check()).toMatchObject({
     ok: false,
-    detail: expect.stringContaining('gh: Moly Lab could not read the sign-in from gh')
+    detail: expect.stringContaining('gh: Moly could not read the sign-in from gh')
   })
   expect(await readdir(root)).toEqual([])
 })
@@ -91,7 +91,7 @@ it.each(['timeout', 'cancel'] as const)(
         ? expect(result).rejects.toThrow()
         : expect(result).resolves.toMatchObject({
             ok: false,
-            detail: expect.stringContaining('gh: Moly Lab could not read')
+            detail: expect.stringContaining('gh: Moly could not read')
           })
     await started.ready.promise
     if (mode === 'cancel') controller.abort()

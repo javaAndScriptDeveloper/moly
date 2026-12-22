@@ -2030,7 +2030,7 @@ it.each(['manual switch', 'automatic switch', 'freeze Move', 'operator stop'] as
         text:
           cause === 'operator stop'
             ? 'You stopped 1 background task'
-            : 'Moly Lab stopped 1 background task to switch accounts',
+            : 'Moly stopped 1 background task to switch accounts',
         tasks: ['Monitor']
       }
     ])

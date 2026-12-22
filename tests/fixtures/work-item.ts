@@ -1,4 +1,22 @@
-import type { SessionWork, WorkItem } from '../../src/shared/types'
+import type { FlowEvidence } from '../../src/renderer/src/skill-flow-item'
+import type { Session, SessionWork, WorkItem } from '../../src/shared/types'
+import { sessionOf } from './session'
+
+export const LAST_ACTIVE_AT = Date.parse('2026-12-21T10:00:00.000Z')
+
+// The builder of chain s, in a turn and holding its skill flow; checks run in it, not apart.
+export function evidenceOf(
+  builder: Partial<Session> = {},
+  patch: Partial<Omit<FlowEvidence, 'builder'>> = {}
+): FlowEvidence {
+  const owner = sessionOf('s', {
+    status: 'running',
+    lastActiveAt: new Date(LAST_ACTIVE_AT).toISOString(),
+    skillFlow: { name: 'Build flow', skills: ['alpha', 'beta', 'gamma'] },
+    ...builder
+  })
+  return { sessions: [owner], pendingPrompts: [], now: LAST_ACTIVE_AT, ...patch, builder: owner }
+}
 
 export function workItem(patch: Partial<WorkItem> = {}): WorkItem {
   return {

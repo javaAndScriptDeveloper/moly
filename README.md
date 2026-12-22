@@ -13,7 +13,7 @@ is yours.
 
 `Build and install Moly from https://github.com/molylab/moly`
 
-Downloads for Mac and Windows are coming with the Moly Lab website. For now, you need a Mac to build
+Downloads for Mac and Windows are coming with the Moly website. For now, you need a Mac to build
 either version.
 
 ![Moly turns a request for a notes app into a plan of five tasks. After approval, Claude and Codex agents build four of them at once.](.github/readme/orchestrator.gif)
@@ -82,6 +82,6 @@ switch between them. I couldn’t find that, so I started building Moly right aw
 
 ---
 
-Moly Lab is licensed under [Apache-2.0](LICENSE).
+Moly is licensed under [Apache-2.0](LICENSE).
 
 Made by [Pavlo Kharmanskyi](https://github.com/kharmanskyi).

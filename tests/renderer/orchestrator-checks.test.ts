@@ -21,7 +21,7 @@ import type { LiveStage, LiveTestRun } from '../../src/shared/orchestrator/test-
 import type { SessionWork, WorkChecks, WorkItem } from '../../src/shared/types'
 import { TESTS_ONLY_STEP } from '../../src/shared/work-step'
 import { orchestratorTask } from '../fixtures/orchestrator'
-import { doneItem, workItem, workOf } from '../fixtures/work-item'
+import { doneItem, evidenceOf, LAST_ACTIVE_AT, workItem, workOf } from '../fixtures/work-item'
 
 const task = orchestratorTask
 const check = (patch: Partial<TaskCheck>): TaskCheck => ({
@@ -46,7 +46,7 @@ const latestRound = (
   work: SessionWork | undefined,
   reported: WorkChecks | undefined,
   live?: LiveTestRun
-): CheckRound['lines'] => taskRounds(shown, work, reported, live).at(-1)?.lines ?? []
+): CheckRound['lines'] => taskRounds(shown, work, evidenceOf(), reported, live).at(-1)?.lines ?? []
 
 describe('checkingLine', () => {
   it('says what a checking task does, with its round once one failed', () => {
@@ -127,16 +127,25 @@ describe('taskRounds', () => {
     { item: workItem({ state: 'building' }), summary: 'waiting' },
     { item: doneItem(), summary: 'no remarks' }
   ])('summarizes a round as $summary from its rows', ({ item, summary }) => {
-    expect(taskRounds(task(), workOf([item]), undefined, undefined)[0].summary).toBe(
+    expect(taskRounds(task(), workOf([item]), evidenceOf(), undefined, undefined)[0].summary).toBe(
       `Round 1 · ${summary}`
     )
   })
 
+  it('shows a check no report came for as silent, not running', () => {
+    const silent = evidenceOf({ status: 'idle' }, { now: LAST_ACTIVE_AT + 20 * 60_000 })
+    expect(taskRounds(task(), workOf([workItem()]), silent)[0].lines[2]).toMatchObject({
+      glyph: 'warning',
+      text: 'no report for 20 min'
+    })
+    expect(taskRounds(task(), workOf([workItem()]), null)[0].lines[2].glyph).toBe('idle')
+  })
+
   it('keeps the empty placeholder round summary', () => {
-    expect(taskRounds(task(), undefined, undefined, undefined)[0].summary).toBe(
+    expect(taskRounds(task(), undefined, evidenceOf(), undefined, undefined)[0].summary).toBe(
       'Round 1 · no remarks'
     )
-    expect(taskRounds(task(), workOf([]), undefined, undefined)[0].summary).toBe(
+    expect(taskRounds(task(), workOf([]), evidenceOf(), undefined, undefined)[0].summary).toBe(
       'Round 1 · no remarks'
     )
   })
@@ -221,6 +230,7 @@ describe('taskRounds', () => {
     const round = taskRounds(
       ready,
       workOf([testsOnly('passed', 2, { fixes: 'passed' })]),
+      evidenceOf(),
       { W1: [{ ...reported.W1[0], skill: TESTS_ONLY_STEP }] },
       undefined
     )[0]
@@ -446,7 +456,13 @@ describe('taskRounds', () => {
       doneItem({ id: 'W2', steps: [{ skill: 'alpha', status: 'passed', findings: 1 }] })
     ])
     expect(
-      taskRounds(task({ step: 'ready', status: 'idle', pull }), work, reported, undefined)
+      taskRounds(
+        task({ step: 'ready', status: 'idle', pull }),
+        work,
+        evidenceOf(),
+        reported,
+        undefined
+      )
     ).toEqual([
       {
         lines: [
@@ -494,7 +510,7 @@ describe('taskRounds', () => {
       ]
     }
     const fixing = task({ check: check({ phase: 'fixing', failedRounds: 1, fixingTests: true }) })
-    expect(taskRounds(fixing, work, checks, undefined)).toEqual([
+    expect(taskRounds(fixing, work, evidenceOf(), checks, undefined)).toEqual([
       {
         lines: [
           { name: 'alpha', glyph: 'done', text: '2 remarks · 1 fixed · 1 declined' },
@@ -551,11 +567,31 @@ describe('taskRounds', () => {
       steps: [{ skill: 'alpha', status: 'waiting', findings: 0 }]
     })
     const fixing = task({ check: check({ phase: 'fixing', failedRounds: 1, fixingTests: true }) })
-    expect(taskRounds(fixing, workOf([doneItem(), fixItem]), undefined, undefined)).toHaveLength(1)
+    expect(
+      taskRounds(fixing, workOf([doneItem(), fixItem]), evidenceOf(), undefined, undefined)
+    ).toHaveLength(1)
     const after = task({ check: check({ failedRounds: 1 }) })
     expect(
-      taskRounds(after, workOf([doneItem(), { ...fixItem, state: 'done' }]), undefined, undefined)
+      taskRounds(
+        after,
+        workOf([doneItem(), { ...fixItem, state: 'done' }]),
+        evidenceOf(),
+        undefined,
+        undefined
+      )
     ).toHaveLength(1)
+  })
+
+  it('keeps an item the author closed before any check reported as a round', () => {
+    const closed = workItem({
+      id: 'W2',
+      state: 'done',
+      closed: true,
+      steps: [{ skill: 'alpha', status: 'waiting', findings: 0 }]
+    })
+    expect(
+      taskRounds(task(), workOf([doneItem(), closed]), evidenceOf(), undefined, undefined)
+    ).toHaveLength(2)
   })
 })
 

@@ -166,10 +166,10 @@ export const chat: Pick<Translation<'fr'>, KeysOf<'chat'>> = {
       name: 'Accès complet',
       description: 'Ne demande jamais avant une modification ou une commande',
       claude:
-        'Exécute chaque modification et chaque commande sans demander. Moly Lab approuve aussi les quelques demandes que Claude soulève encore.',
+        'Exécute chaque modification et chaque commande sans demander. Moly approuve aussi les quelques demandes que Claude soulève encore.',
       codex:
         'Ne demande jamais. Modifications et commandes s’exécutent dans un bac à sable qui n’écrit que dans le worktree et les dossiers temporaires, avec accès au réseau.',
-      grok: 'Moly Lab approuve chaque demande de Grok : commandes, et modifications partout sur le disque.'
+      grok: 'Moly approuve chaque demande de Grok : commandes, et modifications partout sur le disque.'
     }
   },
   chatText: {
@@ -190,7 +190,8 @@ export const chat: Pick<Translation<'fr'>, KeysOf<'chat'>> = {
     queued: 'En file',
     idle: 'Inactif',
     info: 'Information',
-    warning: 'Avertissement'
+    warning: 'Avertissement',
+    disconnected: 'Contact perdu'
   },
   newSession: {
     title: 'Nouvelle session dans « {task} »',
@@ -307,7 +308,7 @@ export const chat: Pick<Translation<'fr'>, KeysOf<'chat'>> = {
     archivedBar: 'Cette session est archivée.',
     failed: {
       title: 'Impossible d’afficher ce chat',
-      body: 'Le reste de Moly continue de fonctionner. Moly ne rouvrira pas ce chat de lui-même après un redémarrage.',
+      body: 'Le reste de Moly continue de fonctionner. Moly ne rouvrira pas ce chat d’elle-même après un redémarrage.',
       close: 'Fermer ce chat'
     },
     waitingForConnection: 'En attente de connexion',
@@ -343,6 +344,10 @@ export const chat: Pick<Translation<'fr'>, KeysOf<'chat'>> = {
     highlightFailed: 'Impossible de colorer le code',
     fileLinkMissing: 'Le fichier lié n’existe pas',
     openLinkFailed: 'Impossible d’ouvrir le lien dans votre navigateur',
+    openedUncheckedInBuiltInBrowser:
+      'Moly n’a pas pu vérifier {app}, le lien s’est donc ouvert dans {browser}',
+    openedInBuiltInBrowser:
+      'Moly n’ouvre pas les liens dans {app}, celui-ci s’est donc ouvert dans {browser}',
     permissionsFallback:
       '{agent} ne peut pas utiliser « {wanted} » : {reason}. Cette session fonctionne en « {mode} ». {modeLine}',
     permissionsReasonModel: 'ce modèle ne le prend pas en charge',
@@ -356,28 +361,28 @@ export const chat: Pick<Translation<'fr'>, KeysOf<'chat'>> = {
     handoverWritten: 'Passation rédigée',
     openNewSession: 'Ouvrir la nouvelle session',
     continuedHereLine: 'Travail repris dans le worktree',
-    addedContextLine: 'Moly Lab a ajouté une note à votre message',
+    addedContextLine: 'Moly a ajouté une note à votre message',
     continuedLine: 'Suite de la session précédente',
-    restartedLine: 'Moly Lab a redémarré et demandé de continuer',
-    reopenedLine: 'Moly Lab a été rouvert et a demandé de continuer',
-    switchedLine: 'Moly Lab a changé de compte et demandé de continuer',
-    limitResetLine: 'La limite s’est réinitialisée et Moly Lab a demandé de continuer',
-    askedToContinueLine: 'Moly Lab a demandé de continuer',
-    waitMovedOnLine: 'Un élément vous attend, Moly Lab a donc demandé de passer à la suite',
-    handoffRequestedLine: 'Moly Lab a demandé une passation',
-    transferRequestedLine: 'Moly Lab a confié le travail à cet agent',
+    restartedLine: 'Moly a redémarré et demandé de continuer',
+    reopenedLine: 'Moly a été rouverte et a demandé de continuer',
+    switchedLine: 'Moly a changé de compte et demandé de continuer',
+    limitResetLine: 'La limite s’est réinitialisée et Moly a demandé de continuer',
+    askedToContinueLine: 'Moly a demandé de continuer',
+    waitMovedOnLine: 'Un élément vous attend, Moly a donc demandé de passer à la suite',
+    handoffRequestedLine: 'Moly a demandé une passation',
+    transferRequestedLine: 'Moly a confié le travail à cet agent',
     adapterNotice: '{title} : {description}',
     tasksStopped: {
       one: 'Vous avez arrêté {count} tâche en arrière-plan',
       many: 'Vous avez arrêté {count} tâches en arrière-plan'
     },
     tasksStoppedByAccountSwitch: {
-      one: 'Moly Lab a arrêté {count} tâche en arrière-plan pour changer de compte',
-      many: 'Moly Lab a arrêté {count} tâches en arrière-plan pour changer de compte'
+      one: 'Moly a arrêté {count} tâche en arrière-plan pour changer de compte',
+      many: 'Moly a arrêté {count} tâches en arrière-plan pour changer de compte'
     },
     tasksStoppedByRestart: {
-      one: 'Moly Lab a redémarré et arrêté {count} tâche en arrière-plan',
-      many: 'Moly Lab a redémarré et arrêté {count} tâches en arrière-plan'
+      one: 'Moly a redémarré et arrêté {count} tâche en arrière-plan',
+      many: 'Moly a redémarré et arrêté {count} tâches en arrière-plan'
     },
     backgroundStopped: 'Travail arrêté : {work}',
     stoppedFromSession: 'Arrêt demandé depuis la session « {name} »',
@@ -561,8 +566,8 @@ export const chat: Pick<Translation<'fr'>, KeysOf<'chat'>> = {
     removePin: 'Retirer le repère {n}',
     clear: 'Effacer les repères',
     notOnPage: 'Absent de cette page',
-    unreadable: 'La page a envoyé une sélection que Moly Lab n’a pas pu lire',
-    unreadableReply: 'La page a envoyé une réponse que Moly Lab n’a pas pu lire',
+    unreadable: 'La page a envoyé une sélection que Moly n’a pas pu lire',
+    unreadableReply: 'La page a envoyé une réponse que Moly n’a pas pu lire',
     pageChanged: 'La page a changé avant de répondre. Réessayez.',
     pageStalled:
       'La page ne répond plus. « Sélectionner » refonctionnera après le rechargement de la page.',
@@ -584,7 +589,7 @@ export const chat: Pick<Translation<'fr'>, KeysOf<'chat'>> = {
       one: '{count} élément produit par cette ligne',
       many: '{count} éléments produits par cette ligne'
     },
-    sourceOtherOrigin: 'Moly Lab ne lit les sources que depuis l’origine même de l’aperçu',
+    sourceOtherOrigin: 'Moly ne lit les sources que depuis l’origine même de l’aperçu',
     sourceTooLarge: '{url} dépasse {max} Mio',
     sourceStatus: '{url} a répondu {status}',
     sourceTimeout: '{url} n’a pas répondu en {seconds} s',
@@ -676,7 +681,7 @@ export const chat: Pick<Translation<'fr'>, KeysOf<'chat'>> = {
     deleted: 'Revient',
     more: { one: 'et {count} autre fichier', many: 'et {count} autres fichiers' },
     otherChats: 'Annule aussi le travail de {chats}',
-    safe: 'Votre historique git, vos modifications indexées et vos branches ne sont pas touchés. Moly Lab garde une copie de secours pour que vous puissiez annuler.',
+    safe: 'Votre historique git, vos modifications indexées et vos branches ne sont pas touchés. Moly garde une copie de secours pour que vous puissiez annuler.',
     restoreCount: { one: 'Restaurer {count} fichier', many: 'Restaurer {count} fichiers' },
     restoring: 'Restauration…',
     nothing: 'Les fichiers sont déjà comme avant cette réponse.',

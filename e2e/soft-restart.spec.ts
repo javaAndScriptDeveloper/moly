@@ -5,7 +5,6 @@ import type { BaseWindow, MessageBoxOptions } from 'electron'
 import { plural, t } from '../src/renderer/src/strings/t'
 import type { AppState } from '../src/shared/types'
 import { close, launch, launchApp, quitCopy, waitForAgentStart, watchReplies } from './launch'
-import { fakeAgentCommand } from '../tests/fixtures/fake-agent-command'
 
 test('soft restart closes an unfinished progress render without an error dialog', async () => {
   const launched = await launch()
@@ -158,8 +157,7 @@ test('soft quit stops the work without relaunching, and the next launch offers i
 
     relaunched = await launchApp({
       MOLY_USER_DATA: join(dir, 'user-data'),
-      MOLY_WORKTREE_ROOT: join(dir, 'worktrees'),
-      MOLY_AGENT_COMMAND: fakeAgentCommand()
+      MOLY_WORKTREE_ROOT: join(dir, 'worktrees')
     })
     const reopened = await relaunched.firstWindow()
     const offer = reopened.getByRole('status').filter({ hasText: plural('quitOffer.stopped', 1) })

@@ -5,7 +5,16 @@ import { plural, t } from './strings/t'
 type ToolStatus = ToolArgs['status']
 
 export type GlyphState =
-  'waiting' | 'error' | 'paused' | 'done' | 'running' | 'queued' | 'idle' | 'info' | 'warning'
+  | 'waiting'
+  | 'error'
+  | 'paused'
+  | 'done'
+  | 'running'
+  | 'queued'
+  | 'idle'
+  | 'info'
+  | 'warning'
+  | 'disconnected'
 
 // A stopped session shows the idle glyph.
 export function sessionGlyph(session: {

@@ -1,6 +1,6 @@
-import { shell } from 'electron'
 import { t } from '../../renderer/src/strings/t'
 import type { WatchedService } from '../../shared/types'
+import { openExternalLogged } from '../open-log'
 import { runFile } from '../process/spawn'
 import { folderOf, isWatched } from '../../shared/folder-access'
 
@@ -14,7 +14,7 @@ export function settingsUrl(service: WatchedService): string {
 
 export async function openAccessSettings(service: WatchedService): Promise<void> {
   try {
-    await shell.openExternal(settingsUrl(service))
+    await openExternalLogged('folder-access', 'settings', settingsUrl(service))
   } catch (error) {
     throw new Error(t('folderAccess.openSettingsFailed'), { cause: error })
   }

@@ -1,5 +1,6 @@
 import type { SessionWork, WorkItem, WorkStepChecks } from '../../shared/types'
-import { isOpenItem, needsLook } from './skill-flow-item'
+import { isOpenItem } from '../../shared/work-flow'
+import { needsLook } from './skill-flow-item'
 
 export type LookEntry =
   { kind: 'stuck' } | { kind: 'declined'; finding: string; remark: string; reason: string }

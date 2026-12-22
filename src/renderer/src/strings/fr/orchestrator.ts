@@ -523,7 +523,7 @@ export const orchestrator: Pick<Translation<'fr'>, KeysOf<'orchestrator'>> = {
       fullRunFix:
         'Tous les tests ont échoué sur main, j’ai donc ouvert une tâche pour les corriger',
       update: {
-        prepared: 'Mise à jour prête : Moly Lab a compilé {commit} et vérifié que l’app s’ouvre',
+        prepared: 'Mise à jour prête : Moly a compilé {commit} et vérifié que l’app s’ouvre',
         noGreenRun: 'Aucune mise à jour préparée : aucune exécution par lot n’a encore réussi',
         notPrepared: {
           'red-run':
@@ -967,11 +967,11 @@ export const orchestrator: Pick<Translation<'fr'>, KeysOf<'orchestrator'>> = {
         'Donnez à ce projet une commande de test, le script test dans package.json et un premier test qui passe, pour que chaque tâche soit vérifiée avant d’être terminée.'
     },
     repoInitialized:
-      'Le dossier du projet n’était pas un dépôt git, Moly Lab y a donc exécuté git init',
+      'Le dossier du projet n’était pas un dépôt git, Moly y a donc exécuté git init',
     update: {
       worktreeFailed:
         'Impossible de faire une copie temporaire du projet pour la mise à jour : {reason}',
-      noApp: 'L’empaquetage s’est terminé sans laisser l’app dans {path}',
+      noApp: 'L’empaquetage s’est terminé sans laisser exactement une app dans {path}',
       packageTimedOut:
         'L’empaquetage ne s’est pas terminé et a été arrêté. Si macOS a demandé si codesign peut utiliser la clé Developer ID, choisissez « Toujours autoriser », ou dans Trousseaux d’accès ouvrez Lire les informations de la clé > Contrôle d’accès et ajoutez /usr/bin/codesign',
       copyFailed:
@@ -994,42 +994,46 @@ export const orchestrator: Pick<Translation<'fr'>, KeysOf<'orchestrator'>> = {
         quit: 'La nouvelle version s’est fermée avant d’ouvrir sa fenêtre ({detail}).',
         couldNotStart: 'Impossible de démarrer la nouvelle version : {reason}',
         rolledBack:
-          'Moly Lab n’a pas installé la mise à jour vers {commit} et a restauré la version précédente et son état. {reason}',
+          'Moly n’a pas installé la mise à jour vers {commit} et a restauré la version précédente et son état. {reason}',
         wentBack:
-          'Moly Lab est revenu à la version d’avant la mise à jour vers {commit}, avec l’état d’avant cette mise à jour.',
+          'Moly est revenue à la version d’avant la mise à jour vers {commit}, avec l’état d’avant cette mise à jour.',
         goBack: {
           menu: 'Revenir à la version précédente…',
           title: 'Revenir à la version d’avant la mise à jour vers {commit} ?',
           detail:
-            'Moly Lab redémarre avec la version précédente et le dossier d’état copié avant cette mise à jour. Tout ce qui a été fait depuis la mise à jour est perdu : sessions, tâches, chats et réglages reviennent à leur état d’avant.',
+            'Moly redémarre avec la version précédente et le dossier d’état copié avant cette mise à jour. Tout ce qui a été fait depuis la mise à jour est perdu : sessions, tâches, chats et réglages reviennent à leur état d’avant.',
           confirm: 'Revenir',
           cancel: 'Annuler',
-          busy: 'Moly Lab est déjà en train de quitter ou de redémarrer, il n’est donc pas revenu en arrière. Choisissez de nouveau « Revenir à la version précédente » une fois qu’il est ouvert.',
+          busy: 'Moly est déjà en train de quitter ou de redémarrer, elle n’est donc pas revenue en arrière. Choisissez de nouveau « Revenir à la version précédente » une fois qu’elle est ouverte.',
           nothingKept:
-            'Aucune version précédente n’est conservée. Moly Lab n’en garde une qu’après avoir installé une mise à jour de lui-même.'
+            'Aucune version précédente n’est conservée. Moly n’en garde une qu’après avoir installé une mise à jour d’elle-même.'
         },
         stuck:
-          'Moly Lab n’a pas pu terminer ni annuler la mise à jour vers {commit} : {reason}\n\nLa version précédente, si elle existe encore, se trouve dans {previous}, ou cachée dans {kept} ; une copie du dossier d’état est dans {work}.',
-        installing: 'Moly Lab installe une mise à jour et se rouvrira tout seul à la fin.',
-        unreadable: 'Moly Lab n’a pas pu lire le journal de mise à jour dans {path}.',
-        notStarted: 'Moly Lab n’a pas pu démarrer l’installateur de la mise à jour : {reason}',
+          'Moly n’a pas pu terminer ni annuler la mise à jour vers {commit} : {reason}\n\nLa version précédente, si elle existe encore, se trouve dans {previous}, ou cachée dans {kept} ; une copie du dossier d’état est dans {work}.',
+        installing: 'Moly installe une mise à jour et se rouvrira toute seule à la fin.',
+        unreadable: 'Moly n’a pas pu lire le journal de mise à jour dans {path}.',
+        notStarted: 'Moly n’a pas pu démarrer l’installateur de la mise à jour : {reason}',
         noProcess: 'le système ne lui a donné aucun ID de processus',
         noArguments:
           'L’installateur de la mise à jour a besoin du dossier de travail et de l’ID de processus de l’app.',
         notSignedAlike:
-          'Moly Lab n’a pas installé la mise à jour vers {commit} : elle n’est pas signée comme cette copie de Moly Lab, donc cette version reste en service.',
-        signatureUnread: 'Moly Lab n’a pas pu lire la signature de {path} : {reason}',
-        noSigner: 'codesign n’indique aucun signataire complet'
+          'Moly n’a pas installé la mise à jour vers {commit} : elle n’est pas signée comme cette copie de Moly, donc cette version reste en service.',
+        signatureUnread: 'Moly n’a pas pu lire la signature de {path} : {reason}',
+        noSigner: 'codesign n’indique aucun signataire complet',
+        noUpdateApp:
+          'Moly n’a pas installé la mise à jour : {folder} ne contient pas exactement une app.',
+        nameTaken:
+          'Il y a déjà quelque chose à {path}, là où va la nouvelle version, donc Moly n’a pas installé la mise à jour. Déplacez-le et la prochaine mise à jour s’installera.'
       }
     },
     linear: {
       notMoved: 'Linear n’a pas passé {id} à son état suivant.',
       offline:
-        'Linear est injoignable pour l’instant, Moly Lab continue donc avec le travail qu’il a déjà.',
+        'Linear est injoignable pour l’instant, Moly continue donc avec le travail qu’elle a déjà.',
       signedOut:
-        'Linear n’accepte plus la clé de cet espace, Moly Lab continue donc avec le travail qu’il a déjà.',
+        'Linear n’accepte plus la clé de cet espace, Moly continue donc avec le travail qu’elle a déjà.',
       failed:
-        'Impossible de lire Linear ({message}), Moly Lab continue donc avec le travail qu’il a déjà.'
+        'Impossible de lire Linear ({message}), Moly continue donc avec le travail qu’elle a déjà.'
     },
     finished: {
       unread:
@@ -1135,7 +1139,7 @@ export const orchestrator: Pick<Translation<'fr'>, KeysOf<'orchestrator'>> = {
     planChecksFlowWrongKind:
       '« {name} » n’est pas un préréglage de vérification de plan, il ne peut donc pas vérifier les plans',
     changesNotRead:
-      'Moly Lab n’a pas pu lire les changements de la tâche, elle est donc bloquée : {message}',
+      'Moly n’a pas pu lire les changements de la tâche, elle est donc bloquée : {message}',
     noHome: 'Le worktree de base de l’orchestrateur a disparu',
     noBuilder: 'La tâche n’a pas de session de constructeur',
     continueFailed: 'Impossible de poursuivre « {title} » : {message}',
@@ -1328,7 +1332,7 @@ export const orchestrator: Pick<Translation<'fr'>, KeysOf<'orchestrator'>> = {
       done: 'La tâche {title} est fusionnée. Les fichiers hors de git qu’elle a remplacés sont dans {path}.'
     },
     readyCheckedOut:
-      'Un dossier a la branche {branch} extraite, Moly Lab ne peut donc rien y ajouter. Passez ce dossier sur une autre branche, puis réessayez. Rien n’a été modifié.',
+      'Un dossier a la branche {branch} extraite, Moly ne peut donc rien y ajouter. Passez ce dossier sur une autre branche, puis réessayez. Rien n’a été modifié.',
     cleanupFailed:
       'La tâche est dans {target}, mais son worktree n’a pas pu être retiré : {message}',
     noChangeNotRemoved:
@@ -1345,12 +1349,12 @@ export const orchestrator: Pick<Translation<'fr'>, KeysOf<'orchestrator'>> = {
     },
     discardLocked: 'La tâche est en cours de suppression.',
     leftoverUnread:
-      'La tâche {title} a été gardée : Moly Lab n’a pas pu savoir si elle contient du travail propre ({message}).',
+      'La tâche {title} a été gardée : Moly n’a pas pu savoir si elle contient du travail propre ({message}).',
     discardFailed:
       'La tâche {title} n’a pas été supprimée et reste telle quelle : son worktree ou sa branche n’a pas pu être supprimé ({message}). Réessayez.',
     pull: {
       ghFailed: 'gh a échoué : {reason}',
-      unreadable: 'gh a répondu quelque chose que Moly Lab n’a pas pu lire : {output}',
+      unreadable: 'gh a répondu quelque chose que Moly n’a pas pu lire : {output}',
       pushFailed: 'Impossible de pousser {branch} sur GitHub : {reason}',
       noGithub: 'GitHub n’est plus connecté pour ce projet',
       behind:
@@ -1484,13 +1488,13 @@ export const orchestrator: Pick<Translation<'fr'>, KeysOf<'orchestrator'>> = {
         one: 'Mise à jour prête · {count} tâche',
         many: 'Mise à jour prête · {count} tâches'
       },
-      update: 'Mettre à jour Moly Lab depuis son propre projet',
+      update: 'Mettre à jour Moly depuis son propre projet',
       updateLine: {
-        on: 'Moly Lab s’installe et redémarre avec le travail qu’il fusionne ici.',
-        off: 'Moly Lab reste tel qu’installé ; vous le mettez à jour vous-même.'
+        on: 'Moly s’installe et redémarre avec le travail qu’elle fusionne ici.',
+        off: 'Moly reste telle qu’installée ; vous la mettez à jour vous-même.'
       },
       manualOnWindows:
-        'Sous Windows, Moly Lab ne se met pas à jour tout seul. Pour le mettre à jour, lancez le nouvel installateur par-dessus cette version ; vos données sont conservées.'
+        'Sous Windows, Moly ne se met pas à jour toute seule. Pour la mettre à jour, lancez le nouvel installateur par-dessus cette version ; vos données sont conservées.'
     },
     pace: {
       title: 'Rythme et sécurité',

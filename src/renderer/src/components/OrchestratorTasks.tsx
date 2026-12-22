@@ -13,7 +13,7 @@ import type { AppState } from '../../../shared/types'
 import { isWebUrl } from '../../../shared/web-url'
 import { errorMessage, usdLabel } from '../format'
 import { agentSessionIds } from '../fast-mode-view'
-import { useAccept, useNow, useWorkChecks } from '../hooks'
+import { useAccept, useFlowEvidence, useNow, useWorkChecks } from '../hooks'
 import { useSkillFlows } from './skills/hooks'
 import {
   offersTestsGoal,
@@ -793,9 +793,10 @@ function TaskDetail({
     ({ id: sessionId }) => sessionId === molyTask?.builderSessionId
   )
   const { checks: reported, failure } = useWorkChecks(builder?.id, builder?.work)
+  const evidence = useFlowEvidence(builder)
   const shown = taskAgent(task, molyTask?.builderSessionId, builder)
   const rounds = REACHED_CHECKING.includes(task.step)
-    ? taskRounds(task, builder?.work, reported, liveTests)
+    ? taskRounds(task, builder?.work, evidence, reported, liveTests)
     : []
   const pull = molyTask ? worktreePull(pulls, orchestrator.projectId, molyTask.branch) : null
   const pullNumber = pull?.kind === 'open' ? pull.pull.number : task.pull?.number

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { t } from '../src/renderer/src/strings/t'
+import { listNames, t } from '../src/renderer/src/strings/t'
 import { close } from './launch'
 import { launchWithSkillFlow, startFlowSession, tool } from './skill-flow-fixture'
 
@@ -75,8 +75,17 @@ test('a session’s skill flow is edited, applied, saved and turned off', async 
       .poll(() => page.evaluate(() => window.moly.getState().then((s) => s.sessions[0].skillFlow)))
       .toBeUndefined()
     expect(await stepsOf()).toHaveLength(2)
-    await expect(panel).toContainText('Add a dark theme')
-    await expect(panel.getByText(t('work.panel.heading'))).toBeHidden()
+    expect(
+      await page.evaluate(() => window.moly.getState().then((s) => s.sessions[0].work?.flow))
+    ).toEqual({ name: 'Build flow', skills: ['beta', 'gamma'] })
+    await expect(
+      panel.getByText(
+        t('work.panel.checksOff', {
+          items: listNames(['Add a dark theme', 'Session names follow the ticket'])
+        }),
+        { exact: true }
+      )
+    ).toBeVisible()
 
     await page.getByRole('button', { name: 'Skills', exact: true }).click()
     await page

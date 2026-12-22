@@ -30,7 +30,7 @@ describe('e2e host values', () => {
 
   it('finds the unpacked Windows app in the checkout, or the installed one in MOLY_PACKAGED_DIR', () => {
     expect(packagedLayout('windows', 'C:\\m\\src', {})).toEqual({
-      executable: 'C:\\m\\src\\dist\\win-unpacked\\Moly Lab.exe',
+      executable: 'C:\\m\\src\\dist\\win-unpacked\\Moly.exe',
       appRoot: 'C:\\m\\src\\dist\\win-unpacked\\resources\\app',
       cwd: 'C:\\Windows'
     })
@@ -41,16 +41,16 @@ describe('e2e host values', () => {
         SYSTEMROOT: 'D:\\Win'
       })
     ).toEqual({
-      executable: `${installed}\\Moly Lab.exe`,
+      executable: `${installed}\\Moly.exe`,
       appRoot: `${installed}\\resources\\app`,
       cwd: 'D:\\Win'
     })
   })
 
   it('keeps the macOS bundle where the Mac build puts it', () => {
-    const bundle = '/r/dist/mac-arm64/Moly Lab.app'
+    const bundle = '/r/dist/mac-arm64/Moly.app'
     expect(packagedLayout('mac', '/r', {})).toEqual({
-      executable: `${bundle}/Contents/MacOS/Moly Lab`,
+      executable: `${bundle}/Contents/MacOS/Moly`,
       appRoot: `${bundle}/Contents/Resources/app`,
       cwd: '/'
     })

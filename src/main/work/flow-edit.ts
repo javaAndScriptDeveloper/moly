@@ -1,4 +1,4 @@
-import type { SessionSkillFlow, SessionWork } from '../../shared/types'
+import type { Session, SessionSkillFlow, SessionWork, WorkItem } from '../../shared/types'
 import { t, tEnglish } from '../../renderer/src/strings/t'
 
 export function describeFlowChange(before: string[], after: string[]): string {
@@ -40,6 +40,12 @@ export function withBuildingSteps(
   )
 }
 
+// The session opens no new items; those not done yet keep the flow they run under.
+export function turnFlowOff(session: Pick<Session, 'skillFlow' | 'work'>): void {
+  if (session.skillFlow && session.work) session.work.flow = session.skillFlow
+  delete session.skillFlow
+}
+
 export function editFlow(
   flow: SessionSkillFlow,
   work: SessionWork | undefined,
@@ -57,5 +63,14 @@ export function editFlow(
           steps: [...skills, tEnglish('skillFlows.fixesStep')].join(', ')
         })
       : null
+  }
+}
+
+// A flow for open items that lost theirs, from their own steps. Never fresh: whether the lost flow ran
+// its checks apart is unknown, so the builder runs and reports the steps left.
+export function restoredFlow(items: WorkItem[]): SessionSkillFlow {
+  return {
+    name: tEnglish('work.restoredFlow'),
+    skills: [...new Set(items.flatMap(({ steps }) => steps.map(({ skill }) => skill)))]
   }
 }

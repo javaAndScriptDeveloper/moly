@@ -1,9 +1,16 @@
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { APP_BUNDLE } from '../../src/main/self-update/app-bundle'
 import { prepareUpdate } from '../../src/main/self-update/prepare'
 import { t } from '../../src/renderer/src/strings/t'
 import { onMac } from '../fixtures/platform'
@@ -14,13 +21,14 @@ const git = (cwd: string, ...args: string[]): string =>
   execFileSync('git', args, { cwd, encoding: 'utf8' }).trim()
 
 // The package:like script records the app it was told to sign like and leaves a stand-in for the
-// app: it records what it was started with, then does what FAKE_APP says.
+// app named after productName: it records what it was started with, then does what FAKE_APP says.
 const MAKE_APP = `
 const { mkdirSync, writeFileSync } = require('node:fs')
+const { productName } = require('./package.json')
 writeFileSync(process.env.SIGNED_LIKE_LOG, process.argv[2])
-const dir = 'dist/mac-arm64/${APP_BUNDLE}/Contents/MacOS'
+const dir = 'dist/mac-arm64/' + productName + '.app/Contents/MacOS'
 mkdirSync(dir, { recursive: true })
-writeFileSync(dir + '/Moly Lab', [
+writeFileSync(dir + '/' + productName, [
   '#!/bin/sh',
   'echo "$HOME|$MOLY_USER_DATA|$MOLY_TEST_HIDDEN|$MOLY_ACCOUNTS_ROOT" > "$FAKE_APP_LOG"',
   '[ "$FAKE_APP" = crash ] && { echo "crashed on start"; exit 1; }',
@@ -32,11 +40,15 @@ let dir: string
 let repo: string
 let into: string
 
-function commit(packageScript: string): string {
+function commit(packageScript: string, productName = 'Moly Lab'): string {
   writeFileSync(join(repo, 'make-app.js'), MAKE_APP)
   writeFileSync(
     join(repo, 'package.json'),
-    JSON.stringify({ name: 'fake', scripts: { 'package:like': packageScript } })
+    JSON.stringify({
+      name: 'fake',
+      productName,
+      scripts: { 'package:like': packageScript }
+    })
   )
   git(repo, 'add', '-A')
   git(repo, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'c')
@@ -77,7 +89,7 @@ it.runIf(onMac)(
     const sha = commit('node make-app.js')
     expect(await prepare(sha)).toEqual({ kind: 'ready', commit: sha })
     expect(readFileSync(join(dir, 'signed-like'), 'utf8')).toBe(RUNNING_APP)
-    expect(existsSync(join(into, APP_BUNDLE, 'Contents', 'MacOS', 'Moly Lab'))).toBe(true)
+    expect(existsSync(join(into, 'Moly Lab.app', 'Contents', 'MacOS', 'Moly Lab'))).toBe(true)
     const [home, userData, hidden, accounts] = readFileSync(join(dir, 'started'), 'utf8')
       .trim()
       .split('|')
@@ -95,7 +107,7 @@ it.runIf(onMac)('names the step that failed with its output, and removes the cop
   const result = await prepare(sha)
   expect(result).toMatchObject({ kind: 'failed', commit: sha, step: 'package' })
   expect(result.kind === 'failed' ? result.output : '').toContain('signing broke')
-  expect(existsSync(join(into, APP_BUNDLE))).toBe(false)
+  expect(existsSync(join(into, 'Moly Lab.app'))).toBe(false)
   expect(copies()).toBe(1)
 })
 
@@ -123,6 +135,26 @@ it.runIf(onMac)(
     }
   }
 )
+
+it.runIf(onMac)(
+  'keeps a build under the name its commit gives it and starts its own executable',
+  async () => {
+    const sha = commit('node make-app.js', 'Moly')
+    expect(await prepare(sha)).toEqual({ kind: 'ready', commit: sha })
+    expect(readdirSync(into)).toEqual(['Moly.app'])
+    expect(existsSync(join(dir, 'started'))).toBe(true)
+  }
+)
+
+it.runIf(onMac)('fails packaging that leaves no app', async () => {
+  const sha = commit('echo packaged nothing')
+  expect(await prepare(sha)).toEqual({
+    kind: 'failed',
+    commit: sha,
+    step: 'package',
+    output: t('orchestrator.update.noApp', { path: 'dist/mac-arm64' })
+  })
+})
 
 it.runIf(onMac)('fails the start check of an app that exits before its window shows', async () => {
   const sha = commit('node make-app.js')

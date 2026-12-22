@@ -63,7 +63,7 @@ export interface AccountServiceDeps {
   pathValue: () => Promise<string>
   isInUse: (accountId: string) => boolean
   shellEnv: () => Promise<NodeJS.ProcessEnv>
-  openUrl: (url: string) => Promise<void>
+  openUrl: (url: string) => Promise<unknown>
   copyText: (text: string) => void
   // 'check' comes from a health check, which can read a login the service refuses as fine;
   // 'signIn' from a sign-in finished in Moly.

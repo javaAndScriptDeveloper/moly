@@ -5,6 +5,7 @@ import { readSkillDetail, readSkillFiles, openSkillInEditor } from '../../../src
 import { writeLibraryIndex } from '../../../src/main/skills/library-index'
 import { tempRoot, skillMarkdown } from '../../fixtures/skills'
 import { t } from '../../../src/renderer/src/strings/t'
+import { appendStartLog } from '../../../src/main/start-log'
 
 const exec = vi.hoisted(() => vi.fn())
 const spawn = vi.hoisted(() => vi.fn())
@@ -19,6 +20,7 @@ vi.mock('../../../src/main/agents/shell-path', () => ({
   resolveShellEnv: async () => ({ PATH: 'C:\\Missing\\bin', LOCALAPPDATA: 'C:\\Missing' })
 }))
 vi.mock('electron', () => ({ app: { getPath: () => '/unused' } }))
+vi.mock('../../../src/main/start-log', () => ({ appendStartLog: vi.fn() }))
 let root: string
 async function setup(): Promise<string> {
   root = tempRoot('skill-detail')
@@ -68,6 +70,9 @@ it('reports the editor as missing on Windows when no Code.exe is found', async (
   await expect(openSkillInEditor('alpha')).rejects.toThrow(t('skills.editorFailed'))
   expect(spawn).not.toHaveBeenCalled()
   expect(exec).not.toHaveBeenCalled()
+  expect(vi.mocked(appendStartLog).mock.lastCall?.[0]).toMatch(
+    / open feature=skill-editor kind=folder app=Code\.exe outcome=failed$/
+  )
 })
 it('reads the lowercase marker and rejects linked markdown', async () => {
   const folder = await setup()

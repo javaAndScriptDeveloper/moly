@@ -85,7 +85,7 @@ export function appMenuTemplate(
     {
       role: 'appMenu',
       submenu: [
-        { role: 'about' },
+        { role: 'about', label: t('menu.about') },
         { type: 'separator' },
         {
           id: 'settings',
@@ -96,13 +96,13 @@ export function appMenuTemplate(
         { type: 'separator' },
         { role: 'services' },
         { type: 'separator' },
-        { role: 'hide' },
+        { role: 'hide', label: t('menu.hide') },
         { role: 'hideOthers' },
         { role: 'unhide' },
         { type: 'separator' },
         { id: 'soft-restart', label: t('quit.restart'), click: actions.softRestart },
         ...goBackItem(actions),
-        { role: 'quit' }
+        { role: 'quit', label: t('menu.quit') }
       ]
     },
     {

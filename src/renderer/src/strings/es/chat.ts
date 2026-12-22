@@ -163,10 +163,10 @@ export const chat: Pick<Translation<'es'>, KeysOf<'chat'>> = {
       name: 'Acceso total',
       description: 'Nunca pregunta antes de ediciones ni comandos',
       claude:
-        'Ejecuta cada edición y cada comando sin preguntar. Moly Lab también aprueba las pocas solicitudes de permiso que Claude aún plantea.',
+        'Ejecuta cada edición y cada comando sin preguntar. Moly también aprueba las pocas solicitudes de permiso que Claude aún plantea.',
       codex:
         'Nunca pregunta. Las ediciones y los comandos se ejecutan en un sandbox que solo escribe en el worktree y en carpetas temporales, con acceso a la red.',
-      grok: 'Moly Lab aprueba cada solicitud que plantea Grok: comandos y ediciones en cualquier parte del disco.'
+      grok: 'Moly aprueba cada solicitud que plantea Grok: comandos y ediciones en cualquier parte del disco.'
     }
   },
   chatText: {
@@ -187,7 +187,8 @@ export const chat: Pick<Translation<'es'>, KeysOf<'chat'>> = {
     queued: 'En cola',
     idle: 'Sin actividad',
     info: 'Información',
-    warning: 'Advertencia'
+    warning: 'Advertencia',
+    disconnected: 'Sin contacto'
   },
   newSession: {
     title: 'Nueva sesión en “{task}”',
@@ -304,7 +305,7 @@ export const chat: Pick<Translation<'es'>, KeysOf<'chat'>> = {
     archivedBar: 'Esta sesión está archivada.',
     failed: {
       title: 'No se pudo mostrar este chat',
-      body: 'El resto de Moly sigue funcionando. Moly no abrirá este chat por sí solo tras reiniciar.',
+      body: 'El resto de Moly sigue funcionando. Moly no abrirá este chat por sí sola tras reiniciar.',
       close: 'Cerrar este chat'
     },
     waitingForConnection: 'Esperando conexión',
@@ -340,6 +341,9 @@ export const chat: Pick<Translation<'es'>, KeysOf<'chat'>> = {
     highlightFailed: 'No se pudo resaltar el código',
     fileLinkMissing: 'El archivo enlazado no existe',
     openLinkFailed: 'No se pudo abrir el enlace en tu navegador',
+    openedUncheckedInBuiltInBrowser:
+      'Moly no pudo comprobar {app}, así que el enlace se abrió en {browser}',
+    openedInBuiltInBrowser: 'Moly no abre enlaces en {app}, así que este se abrió en {browser}',
     permissionsFallback:
       '{agent} no puede usar {wanted}: {reason}. Esta sesión funciona con {mode}. {modeLine}',
     permissionsReasonModel: 'este modelo no lo admite',
@@ -353,28 +357,28 @@ export const chat: Pick<Translation<'es'>, KeysOf<'chat'>> = {
     handoverWritten: 'Traspaso escrito',
     openNewSession: 'Abrir la sesión nueva',
     continuedHereLine: 'Trabajo continuado en el worktree',
-    addedContextLine: 'Moly Lab añadió una nota a tu mensaje',
+    addedContextLine: 'Moly añadió una nota a tu mensaje',
     continuedLine: 'Continuación de la sesión anterior',
-    restartedLine: 'Moly Lab se reinició y pidió continuar',
-    reopenedLine: 'Moly Lab se volvió a abrir y pidió continuar',
-    switchedLine: 'Moly Lab cambió de cuenta y pidió continuar',
-    limitResetLine: 'El límite se restableció y Moly Lab pidió continuar',
-    askedToContinueLine: 'Moly Lab pidió continuar',
-    waitMovedOnLine: 'Un elemento te espera, así que Moly Lab pidió seguir adelante',
-    handoffRequestedLine: 'Moly Lab pidió un traspaso',
-    transferRequestedLine: 'Moly Lab pasó el trabajo a este agente',
+    restartedLine: 'Moly se reinició y pidió continuar',
+    reopenedLine: 'Moly se volvió a abrir y pidió continuar',
+    switchedLine: 'Moly cambió de cuenta y pidió continuar',
+    limitResetLine: 'El límite se restableció y Moly pidió continuar',
+    askedToContinueLine: 'Moly pidió continuar',
+    waitMovedOnLine: 'Un elemento te espera, así que Moly pidió seguir adelante',
+    handoffRequestedLine: 'Moly pidió un traspaso',
+    transferRequestedLine: 'Moly pasó el trabajo a este agente',
     adapterNotice: '{title}: {description}',
     tasksStopped: {
       one: 'Detuviste {count} tarea en segundo plano',
       many: 'Detuviste {count} tareas en segundo plano'
     },
     tasksStoppedByAccountSwitch: {
-      one: 'Moly Lab detuvo {count} tarea en segundo plano para cambiar de cuenta',
-      many: 'Moly Lab detuvo {count} tareas en segundo plano para cambiar de cuenta'
+      one: 'Moly detuvo {count} tarea en segundo plano para cambiar de cuenta',
+      many: 'Moly detuvo {count} tareas en segundo plano para cambiar de cuenta'
     },
     tasksStoppedByRestart: {
-      one: 'Moly Lab se reinició y detuvo {count} tarea en segundo plano',
-      many: 'Moly Lab se reinició y detuvo {count} tareas en segundo plano'
+      one: 'Moly se reinició y detuvo {count} tarea en segundo plano',
+      many: 'Moly se reinició y detuvo {count} tareas en segundo plano'
     },
     backgroundStopped: 'Se detuvo: {work}',
     stoppedFromSession: 'Se detuvo desde la sesión “{name}”',
@@ -553,8 +557,8 @@ export const chat: Pick<Translation<'es'>, KeysOf<'chat'>> = {
     removePin: 'Quitar marca {n}',
     clear: 'Borrar marcas',
     notOnPage: 'No está en esta página',
-    unreadable: 'La página envió una selección que Moly Lab no pudo leer',
-    unreadableReply: 'La página envió una respuesta que Moly Lab no pudo leer',
+    unreadable: 'La página envió una selección que Moly no pudo leer',
+    unreadableReply: 'La página envió una respuesta que Moly no pudo leer',
     pageChanged: 'La página cambió antes de responder. Inténtalo de nuevo.',
     pageStalled:
       'La página dejó de responder. Seleccionar volverá a funcionar cuando la página se recargue.',
@@ -576,7 +580,7 @@ export const chat: Pick<Translation<'es'>, KeysOf<'chat'>> = {
       one: '{count} elemento generado por esta línea',
       many: '{count} elementos generados por esta línea'
     },
-    sourceOtherOrigin: 'Moly Lab solo lee código fuente del propio origen de la vista previa',
+    sourceOtherOrigin: 'Moly solo lee código fuente del propio origen de la vista previa',
     sourceTooLarge: '{url} ocupa más de {max} MiB',
     sourceStatus: '{url} respondió {status}',
     sourceTimeout: '{url} no respondió en {seconds} s',
@@ -668,7 +672,7 @@ export const chat: Pick<Translation<'es'>, KeysOf<'chat'>> = {
     deleted: 'Vuelve',
     more: { one: 'y {count} archivo más', many: 'y {count} archivos más' },
     otherChats: 'También deshace trabajo de {chats}',
-    safe: 'Tu historial de git, los cambios preparados y las ramas no se tocan. Moly Lab guarda una copia de seguridad para que puedas deshacerlo.',
+    safe: 'Tu historial de git, los cambios preparados y las ramas no se tocan. Moly guarda una copia de seguridad para que puedas deshacerlo.',
     restoreCount: { one: 'Restaurar {count} archivo', many: 'Restaurar {count} archivos' },
     restoring: 'Restaurando…',
     nothing: 'Los archivos ya están como antes de esta respuesta.',

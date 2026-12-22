@@ -215,14 +215,14 @@ export const accountsAndSettings: Pick<Translation<'fr'>, KeysOf<'accounts-and-s
   },
   isolation: {
     launcherPathUnsupported:
-      'Moly Lab ne peut pas écrire ses protections de commandes : les fichiers de commandes Windows ne peuvent pas contenir le chemin {path}. Installez Moly Lab sur le même lecteur que votre dossier utilisateur, dans un dossier dont le chemin ne contient que des lettres latines sans accents, des chiffres, des espaces et une ponctuation courante, et aucun guillemet.',
+      'Moly ne peut pas écrire ses protections de commandes : les fichiers de commandes Windows ne peuvent pas contenir le chemin {path}. Installez Moly sur le même lecteur que votre dossier utilisateur, dans un dossier dont le chemin ne contient que des lettres latines sans accents, des chiffres, des espaces et une ponctuation courante, et aucun guillemet.',
     installFailed: 'Impossible d’installer les protections de la session : {message}'
   },
   strict: {
     linkInvalid: 'Saisissez un chemin dans votre dossier personnel, comme .nvm ou .config/mise',
     folderUnreadable:
-      'Moly Lab ne peut pas lire {path} et ne peut donc pas y chercher de liens vers des dossiers privés',
-    linkMolylab: 'Le dossier de Moly Lab n’est jamais partagé en mode strict',
+      'Moly ne peut pas lire {path} et ne peut donc pas y chercher de liens vers des dossiers privés',
+    linkMolylab: 'Le dossier de Moly n’est jamais partagé en mode strict',
     linkLibrary: 'Partagez un dossier dans Library, comme Library/Keychains, pas Library entier',
     linkStartupFile: 'Les fichiers de démarrage du shell ne sont jamais partagés en mode strict',
     homeImport:
@@ -290,7 +290,7 @@ export const accountsAndSettings: Pick<Translation<'fr'>, KeysOf<'accounts-and-s
       missing: 'introuvable',
       'never-shared': 'jamais partagé',
       invalid: 'non autorisé',
-      loop: 'mène au dossier de Moly Lab'
+      loop: 'mène au dossier de Moly'
     },
     failed: 'Impossible de modifier l’isolation de cet espace. Réessayez.',
     configTitle: 'Compétences, plugins et hooks',
@@ -314,7 +314,7 @@ export const accountsAndSettings: Pick<Translation<'fr'>, KeysOf<'accounts-and-s
   },
   spaceAccounts: {
     title: 'Comptes',
-    lead: 'Les sessions de cet espace n’utilisent que ces comptes et démarrent sur celui qui a le plus de marge. Moly Lab refuse les commandes habituelles qui en changent, mais les agents tournent avec votre utilisateur Mac : rien n’empêche donc l’un d’eux de lire les connexions de vos autres espaces.',
+    lead: 'Les sessions de cet espace n’utilisent que ces comptes et démarrent sur celui qui a le plus de marge. Moly refuse les commandes habituelles qui en changent, mais les agents tournent avec votre utilisateur Mac : rien n’empêche donc l’un d’eux de lire les connexions de vos autres espaces.',
     left: '{percent} % restants',
     notRead: 'pas encore lu',
     remove: 'Retirer {name} de cet espace',
@@ -388,7 +388,7 @@ export const accountsAndSettings: Pick<Translation<'fr'>, KeysOf<'accounts-and-s
     noTarget:
       '{agent} ne peut pas s’exécuter dans cet espace. Ajoutez d’abord un compte {agent} dans les réglages de l’espace.',
     summaryUnfinished: 'Le tour de résumé pour la passation n’a pas abouti',
-    stoppedAgent: 'L’agent ne s’est pas arrêté, Moly Lab a donc arrêté son processus.',
+    stoppedAgent: 'L’agent ne s’est pas arrêté, Moly a donc arrêté son processus.',
     stopFailed:
       'Impossible d’arrêter le travail en cours : {message}. Le changement attend qu’il se termine.',
     workingTitle: 'Cette session travaille',
@@ -600,7 +600,7 @@ export const accountsAndSettings: Pick<Translation<'fr'>, KeysOf<'accounts-and-s
     idleReaperInvalid: 'Saisissez un nombre entier de minutes supérieur à zéro.',
     keepAgentsUpdated: 'Garder Claude Code et Codex à jour',
     keepAgentsUpdatedHelp:
-      'Moly Lab vérifie une fois par jour et met à jour une CLI tant qu’aucune de ses sessions ne travaille. Les sessions en cours redémarrent sur la nouvelle version dès qu’elles sont inactives.',
+      'Moly vérifie une fois par jour et met à jour une CLI tant qu’aucune de ses sessions ne travaille. Les sessions en cours redémarrent sur la nouvelle version dès qu’elles sont inactives.',
     cliUpdates: {
       versions: 'Installée : {installed} · Dernière : {latest}',
       notFound: 'introuvable',
@@ -608,7 +608,7 @@ export const accountsAndSettings: Pick<Translation<'fr'>, KeysOf<'accounts-and-s
       notChecked: 'pas encore vérifiée',
       checking: 'Vérification…',
       updated: 'Mise à jour : {time}',
-      neverUpdated: 'Pas encore mise à jour par Moly Lab',
+      neverUpdated: 'Pas encore mise à jour par Moly',
       failed: 'Échec de la mise à jour : {reason}',
       checkNow: 'Vérifier maintenant'
     },
@@ -653,7 +653,7 @@ export const accountsAndSettings: Pick<Translation<'fr'>, KeysOf<'accounts-and-s
     awakeHelp:
       'Empêche la mise en veille par inactivité. Ce que fait la fermeture du capot se règle ci-dessous.',
     macSleepPermissionPrompt:
-      'Moly Lab veut modifier son autorisation d’activer et de désactiver la veille du Mac pendant que les agents travaillent.',
+      'Moly veut modifier son autorisation d’activer et de désactiver la veille du Mac pendant que les agents travaillent.',
     lid: {
       title: 'Capot fermé',
       menuNote:
@@ -679,7 +679,7 @@ export const accountsAndSettings: Pick<Translation<'fr'>, KeysOf<'accounts-and-s
         'Windows a refusé la modification {where} : votre organisation gère peut-être ce réglage. Fermer le capot fait toujours ce que Windows prévoit.',
       summary: 'Capot fermé : le travail continue {where}',
       notice:
-        'Moly a remis l’action de fermeture du capot de Windows à {setting}. Elle était restée modifiée quand Moly s’est fermé de façon inattendue.',
+        'Moly a remis l’action de fermeture du capot de Windows à {setting}. Elle était restée modifiée quand Moly s’est fermée de façon inattendue.',
       dismissNotice: 'Fermer l’avis sur le capot',
       where: { ac: 'sur secteur', dc: 'sur batterie', both: 'sur secteur et sur batterie' },
       split: '{ac} sur secteur, {dc} sur batterie',
@@ -721,7 +721,7 @@ export const accountsAndSettings: Pick<Translation<'fr'>, KeysOf<'accounts-and-s
     summaryLanguageHelp:
       'Les résumés d’objectifs, les notes « terminé » et les réponses de l’orchestrateur sont rédigés dans cette langue.',
     about: 'À propos',
-    build: 'Moly Lab {version} · compilé le {builtAt}',
+    build: 'Moly {version} · compilé le {builtAt}',
     changelog: 'Nouveautés',
     help: 'Aide',
     accounts: 'Comptes',
@@ -743,7 +743,7 @@ export const accountsAndSettings: Pick<Translation<'fr'>, KeysOf<'accounts-and-s
       many: '{count} serveurs MCP sans secret'
     },
     version: 'v{version}',
-    aboutVersion: 'À propos de Moly Lab {version}',
+    aboutVersion: 'À propos de Moly {version}',
     cliMissing: 'non installé',
     openChangelog: 'Ouvrir'
   },
@@ -769,7 +769,7 @@ export const accountsAndSettings: Pick<Translation<'fr'>, KeysOf<'accounts-and-s
     waiting: 'Terminez la connexion dans votre navigateur.',
     sameEmail: 'Même e-mail que {label} — ajouté comme profil distinct',
     remove: 'Retirer',
-    removeConfirm: 'Retire le compte de Moly Lab et supprime son dossier.',
+    removeConfirm: 'Retire le compte de Moly et supprime son dossier.',
     codeCopied: 'Code copié. Collez-le sur la page GitHub qui s’est ouverte.',
     copyCode: 'Copier le code',
     openGithub: 'Ouvrir GitHub',

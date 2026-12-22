@@ -17,6 +17,7 @@
   "compilerOptions": {
     "composite": true,
     "allowJs": true,
+    "allowImportingTsExtensions": true,
     "noImplicitAny": true,
     "types": ["electron-vite/node"]
   }

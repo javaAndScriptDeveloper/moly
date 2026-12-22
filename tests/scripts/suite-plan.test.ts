@@ -53,7 +53,7 @@ describe('suitePlan', () => {
     const exists = vi.fn(always)
     const env = { MOLY_PACKAGED_DIR: 'C:\\Apps\\molylab' }
     const plan = steps(suitePlan('packaged', 'windows', env, NODE, REPO, exists))
-    expect(exists).toHaveBeenCalledWith('C:\\Apps\\molylab\\Moly Lab.exe')
+    expect(exists).toHaveBeenCalledWith('C:\\Apps\\molylab\\Moly.exe')
     expect(plan.steps.map((step) => step.label)).toEqual(['playwright'])
     expect(plan.steps[0].args).toContain('--project=packaged')
   })
@@ -61,7 +61,7 @@ describe('suitePlan', () => {
   it('takes a relative MOLY_PACKAGED_DIR from the checkout', () => {
     const exists = vi.fn(always)
     suitePlan('packaged', 'windows', { MOLY_PACKAGED_DIR: 'apps\\molylab' }, NODE, REPO, exists)
-    expect(exists).toHaveBeenCalledWith('C:\\m\\src\\apps\\molylab\\Moly Lab.exe')
+    expect(exists).toHaveBeenCalledWith('C:\\m\\src\\apps\\molylab\\Moly.exe')
   })
 
   it('refuses the Windows packaged suite when no app is there', () => {

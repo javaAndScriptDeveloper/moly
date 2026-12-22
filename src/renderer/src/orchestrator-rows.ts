@@ -112,7 +112,8 @@ function checksOf(task: OrchestratorTask, works: BuilderWorks): TaskRow['checks'
   if (!REACHED_CHECKING.includes(task.step)) return null
   const work = task.molyTaskId === null ? undefined : works.get(task.molyTaskId)
   // The latest round only: earlier rounds are finished and would grow the count with every round.
-  const lines = taskRounds(task, work).at(-1)?.lines ?? []
+  // Only done lines count, and a step is done whatever its evidence, so none is needed.
+  const lines = taskRounds(task, work, null).at(-1)?.lines ?? []
   return { done: lines.filter(({ glyph }) => glyph === 'done').length, total: lines.length }
 }
 

@@ -313,6 +313,16 @@ it('a session whose checks run fresh is told Moly runs them, and still decides t
   expect(text).not.toContain(t('work.preamble.checks'))
 })
 
+it('a session whose checks are off keeps the rules for its open items, and is not told to open more', () => {
+  const text = taskPreamble({
+    ...taskRulesInput,
+    skillFlow: { name: 'Build flow', skills: ['lean-review'], fresh: {} },
+    checksOnly: true
+  })
+  expect(text).toContain(`\n${t('work.preamble.apart')}\n${t('work.preamble.fixes')}\n`)
+  expect(text).not.toContain('start_work')
+})
+
 it('a checker session gets only its skill, its material and how to report, and nothing about accounts', () => {
   const brief = { title: 'Add a dark theme', item: 'W1', skill: 'lean-review' }
   const changes = taskPreamble({

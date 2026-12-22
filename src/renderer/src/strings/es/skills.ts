@@ -791,7 +791,7 @@ export const skills: Pick<Translation<'es'>, KeysOf<'skills'>> = {
     fromLibrary: 'De la biblioteca',
     notInLibrary: 'No está en la biblioteca',
     orphanChanged:
-      'La copia de {name} en {path} cambió. Revisa la carpeta antes de quitarla; Moly Lab no la sobrescribirá.',
+      'La copia de {name} en {path} cambió. Revisa la carpeta antes de quitarla; Moly no la sobrescribirá.',
     state: 'Estado',
     current: 'Al día',
     edited: 'Editada',
@@ -892,9 +892,9 @@ export const skills: Pick<Translation<'es'>, KeysOf<'skills'>> = {
     folderLinked: '{path} es un enlace, no una carpeta de habilidad',
     folderNotDirectory: '{path} es un archivo, no una carpeta de habilidad',
     indexInvalid:
-      'El índice de habilidades {path} está dañado. Corrígelo o quítalo; Moly Lab no lo sobrescribirá.',
+      'El índice de habilidades {path} está dañado. Corrígelo o quítalo; Moly no lo sobrescribirá.',
     indexNotFile:
-      'El índice de habilidades {path} es un enlace o una carpeta, no un archivo normal. Muévelo o quítalo; Moly Lab no lo sobrescribirá.'
+      'El índice de habilidades {path} es un enlace o una carpeta, no un archivo normal. Muévelo o quítalo; Moly no lo sobrescribirá.'
   },
   plugins: {
     title: 'Plugins',

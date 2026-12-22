@@ -39,10 +39,10 @@ describe('source-fetch', () => {
     const fetchImpl = serving((url) => url)
     const sources = createSourceFetch(() => 'http://127.0.0.1:5173', fetchImpl)
     await expect(sources.fetchText('http://evil.test/src/a.js')).rejects.toThrow(
-      "Moly Lab reads sources only from the preview's own origin"
+      "Moly reads sources only from the preview's own origin"
     )
     await expect(sources.fetchText('file:///etc/hosts')).rejects.toThrow(
-      "Moly Lab reads sources only from the preview's own origin"
+      "Moly reads sources only from the preview's own origin"
     )
     expect(fetchImpl).not.toHaveBeenCalled()
     expect(await sources.fetchText('http://127.0.0.1:5173/src/a.js')).toBe(
@@ -191,7 +191,7 @@ describe('source-fetch', () => {
     origin = 'http://other'
     network.answer(urls[0])
     await expect(texts[4]).rejects.toThrow(
-      "Moly Lab reads sources only from the preview's own origin"
+      "Moly reads sources only from the preview's own origin"
     )
     expect(network.fetch).toHaveBeenCalledTimes(4)
     for (const url of urls.slice(1, 4)) network.answer(url)

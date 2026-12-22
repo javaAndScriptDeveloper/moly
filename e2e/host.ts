@@ -108,9 +108,9 @@ export function packagedLayout(
   env: NodeJS.ProcessEnv
 ): PackagedLayout {
   if (platform === 'mac') {
-    const bundle = join(repo, 'dist/mac-arm64/Moly Lab.app')
+    const bundle = join(repo, 'dist/mac-arm64/Moly.app')
     return {
-      executable: join(bundle, 'Contents/MacOS/Moly Lab'),
+      executable: join(bundle, 'Contents/MacOS/Moly'),
       appRoot: join(bundle, 'Contents/Resources/app'),
       cwd: '/'
     }

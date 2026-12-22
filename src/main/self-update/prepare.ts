@@ -11,12 +11,13 @@ import { messageOf } from '../../shared/errors'
 import { platform } from '../platform'
 import type { UpdateStep } from '../../shared/orchestrator/state'
 import type { Preparation } from './candidate'
-import { APP_BUNDLE, APP_EXECUTABLE } from './app-bundle'
+import { appExecutable, appsIn } from './app-bundle'
 
 // Names the file the app writes once its window is shown, then quits; set only for a start check.
 export const START_CHECK_ENV = 'MOLY_START_CHECK'
-// Where the project's package:like script leaves the signed app.
-const PACKAGED = join('dist', 'mac-arm64', APP_BUNDLE)
+// Where the project's package:like script leaves the signed app, under whatever name its build
+// gives it; the temporary copy starts with none there.
+const PACKAGED = join('dist', 'mac-arm64')
 const START_CHECK_MS = 2 * 60_000
 
 export interface UpdateJob {
@@ -49,19 +50,21 @@ export function prepareUpdate(o: UpdateJob & { runningApp: string }): Promise<Pr
     if (!setup.passed) return failed('setup', setup.output)
     // A Developer ID release is packaged with the same certificate, or not at all: the script's last
     // line then says what this Mac lacks, and becomes the detail shown on the board.
-    const packaged = await runProjectTests(['npm', 'run', 'package:like', '--', o.runningApp], {
+    const packaging = await runProjectTests(['npm', 'run', 'package:like', '--', o.runningApp], {
       cwd: worktree,
       env: o.env,
       signal: o.signal
     })
     // A run that never ends is most likely codesign waiting at a keychain prompt nobody saw.
-    if (!packaged.passed && packaged.code === null)
+    if (!packaging.passed && packaging.code === null)
       return failed('package', t('orchestrator.update.packageTimedOut'))
-    if (!packaged.passed) return failed('package', packaged.output)
-    const built = join(worktree, PACKAGED)
-    if (!existsSync(built))
+    if (!packaging.passed) return failed('package', packaging.output)
+    const apps = await appsIn(join(worktree, PACKAGED))
+    const [bundle] = apps
+    if (bundle === undefined || apps.length > 1)
       return failed('package', t('orchestrator.update.noApp', { path: PACKAGED }))
-    const app = join(o.into, APP_BUNDLE)
+    const built = join(worktree, PACKAGED, bundle)
+    const app = join(o.into, bundle)
     try {
       // ditto keeps the bundle's symlinks and signature as the package script left them.
       await runFile('ditto', [built, app], { signal: o.signal })
@@ -92,7 +95,7 @@ async function startCheck(
     const marker = join(root, 'window-shown')
     await mkdir(home)
     const kept = Object.entries(env).filter(([name]) => !name.startsWith('MOLY_'))
-    const run = await runProjectTests([join(app, APP_EXECUTABLE)], {
+    const run = await runProjectTests([appExecutable(app)], {
       cwd: root,
       env: {
         ...Object.fromEntries(kept),

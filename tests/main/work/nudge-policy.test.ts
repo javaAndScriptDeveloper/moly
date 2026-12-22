@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_NUDGES, planNudge, type NudgeInput } from '../../../src/main/work/nudge-policy'
+import { planNudge, type NudgeInput } from '../../../src/main/work/nudge-policy'
+import { MAX_NUDGES } from '../../../src/shared/work-step-state'
 import type { WorkItem } from '../../../src/shared/types'
 
 function item(patch: Partial<WorkItem> = {}): WorkItem {

@@ -13,6 +13,10 @@ const TAILWIND_SIZES = [
   ...['2', '3', '4', '5', '6', '7', '8', '9'].map((n) => `${n}xl`)
 ]
 
+// A hot reload slower than the app's wait appends one notice to the written status.
+const WRITTEN_TO_APP =
+  /^Written to src\/App\.tsx(?: · No hot reload seen yet\. Reload the preview to check the edit\.)?$/
+
 // The text of every user prompt, by session, from the moment it is installed.
 async function recordPrompts(page: Page): Promise<void> {
   await page.evaluate(() => {
@@ -63,6 +67,7 @@ test('direct edits', async () => {
       })()`)
     const pick = async (selector: string, n: number, file: string): Promise<void> => {
       if ((await select.getAttribute('aria-pressed')) !== 'true') await select.click()
+      await expect(select).toHaveAttribute('aria-pressed', 'true')
       await fixture.preview.click(selector)
       await expect(pin(n)).toContainText(`${file}:`)
       await expect(pin(n)).not.toContainText('(unverified)')
@@ -98,7 +103,7 @@ test('direct edits', async () => {
     await inspector.getByRole('button', { name: 'Apply' }).click()
     await expect.poll(() => readFile(app, 'utf8')).toContain('text-base text-slate-600')
     await expect.poll(lead).toEqual({ fontSize: '16px', style: null })
-    await expect(status()).toHaveText('Written to src/App.tsx')
+    await expect(status()).toHaveText(WRITTEN_TO_APP)
 
     await inspector.getByRole('button', { name: 'Undo' }).click()
     await expect.poll(() => readFile(app)).toEqual(original)

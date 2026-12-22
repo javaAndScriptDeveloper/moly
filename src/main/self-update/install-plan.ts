@@ -20,8 +20,10 @@ export type RollbackStep = (typeof ROLLBACK_STEPS)[number]
 export type Step = InstallStep | RollbackStep
 
 const pathsSchema = z.object({
-  // The installed app, replaced in place.
+  // Where the new app goes: beside the installed one, under the name its build gave it.
   app: z.string(),
+  // The installed app being replaced; absent means app is replaced in place.
+  replaced: z.string().optional(),
   // The prepared app; its parent folder is the update's folder inside the state folder.
   update: z.string(),
   state: z.string(),
@@ -44,6 +46,17 @@ export const journalSchema = z.object({
 export type InstallPaths = z.infer<typeof pathsSchema>
 export type Journal = z.infer<typeof journalSchema>
 
+export function replacedApp(paths: Pick<InstallPaths, 'app' | 'replaced'>): string {
+  return paths.replaced ?? paths.app
+}
+
+// Whether the new app goes under another name than the one it replaces. APFS ignores case, so a
+// name that only changes case is the same bundle path.
+export function renamedInstall(paths: Pick<InstallPaths, 'app' | 'replaced'>): boolean {
+  return replacedApp(paths).toLowerCase() !== paths.app.toLowerCase()
+}
+
+// The previous app is kept under its own name, so going back puts it where it was.
 export function installLayout(paths: InstallPaths): {
   staged: string
   stagedPartial: string
@@ -60,11 +73,12 @@ export function installLayout(paths: InstallPaths): {
 } {
   const folder = dirname(paths.app)
   const name = basename(paths.app, '.app')
+  const replaced = basename(replacedApp(paths), '.app')
   return {
     staged: join(folder, `.${name}.new.app`),
     stagedPartial: join(folder, `.${name}.new.partial`),
-    previous: join(folder, `${name} (previous).app`),
-    kept: join(folder, `.${name}.previous.app`),
+    previous: join(folder, `${replaced} (previous).app`),
+    kept: join(folder, `.${replaced}.previous.app`),
     stateBackup: join(paths.work, 'state'),
     statePartial: join(paths.work, 'state.partial'),
     failedState: join(paths.work, 'state.failed'),

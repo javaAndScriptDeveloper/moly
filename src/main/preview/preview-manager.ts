@@ -1,6 +1,7 @@
 import { devServerAddress } from '../../shared/dev-url'
 import { rekey } from '../../shared/rekey'
-import { BrowserWindow, WebContentsView, session, shell } from 'electron'
+import { BrowserWindow, WebContentsView, session } from 'electron'
+import { openExternalLogged, recordOpen, UNKNOWN_APP } from '../open-log'
 import type { NativeImage, WebContents, WebPreferences } from 'electron'
 import type {
   DeviceId,
@@ -247,8 +248,11 @@ export class PreviewManager {
 
   async openInBrowser(sessionId: string): Promise<void> {
     const url = this.webContentsFor(sessionId)?.getURL() ?? ''
-    if (!isWebUrl(url)) throw new Error(t('preview.browserUrlRefused'))
-    await shell.openExternal(url)
+    if (!isWebUrl(url)) {
+      recordOpen({ feature: 'preview', kind: 'web-link', app: UNKNOWN_APP, outcome: 'failed' })
+      throw new Error(t('preview.browserUrlRefused'))
+    }
+    await openExternalLogged('preview', 'web-link', url)
   }
 
   onDownloadBlocked(sessionId: string, listener: (message: string) => void): () => void {

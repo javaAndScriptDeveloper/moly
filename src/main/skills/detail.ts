@@ -1,5 +1,6 @@
 import { basename, relative } from 'node:path'
-import { editorCommand, findCodeExe, isFile, runOpenCommand } from '../desktop-open'
+import { editorAppId, editorCommand, findCodeExe, isFile, runOpenCommand } from '../desktop-open'
+import { loggedOpen } from '../open-log'
 import { platform } from '../platform'
 import { resolveShellEnv } from '../agents/shell-path'
 import type { SkillDetailData, SkillFiles } from '../../shared/types'
@@ -76,16 +77,25 @@ export async function readSkillFiles(name: string): Promise<SkillFiles> {
 }
 
 export async function openSkillInEditor(name: string): Promise<void> {
-  await openInEditor(await librarySkillPath(name))
+  await openInEditor(await librarySkillPath(name), 'folder')
 }
 
-export async function openInEditor(path: string): Promise<void> {
+export async function openInEditor(path: string, kind: 'file' | 'folder'): Promise<void> {
+  let started
   try {
-    const env = platform === 'windows' ? await resolveShellEnv() : undefined
-    const command = editorCommand(platform, path, env ? await findCodeExe(env, isFile) : null)
-    if (command) return await runOpenCommand(command, env)
+    started = await loggedOpen(
+      { feature: 'skill-editor', kind, app: editorAppId(platform) },
+      async () => {
+        const env = platform === 'windows' ? await resolveShellEnv() : undefined
+        const command = editorCommand(platform, path, env ? await findCodeExe(env, isFile) : null)
+        if (command === null) return false
+        await runOpenCommand(command, env)
+        return true
+      },
+      (opened) => (opened ? 'opened' : 'failed')
+    )
   } catch (cause) {
     throw new Error(t('skills.editorFailed'), { cause })
   }
-  throw new Error(t('skills.editorFailed'))
+  if (!started) throw new Error(t('skills.editorFailed'))
 }

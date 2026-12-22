@@ -239,7 +239,7 @@ describe('requireGh', () => {
   })
 
   it('rejects naming the folders it looked in when there is no gh', async () => {
-    await expect(requireGh(sandbox)).rejects.toThrow(`gh not found. Moly Lab looked in: ${sandbox}`)
+    await expect(requireGh(sandbox)).rejects.toThrow(`gh not found. Moly looked in: ${sandbox}`)
   })
 })
 
@@ -339,7 +339,7 @@ describe('startSignIn', () => {
     vi.useFakeTimers({ fakeNodeBuiltins: true })
     const run = start('codex', { STUB_LOGIN_OUTPUT: 'unreadable' })
     const rejected = expect(run.page).rejects.toThrow(
-      'Moly Lab could not read the sign-in from codex. Try again.'
+      'Moly could not read the sign-in from codex. Try again.'
     )
     await vi.advanceTimersByTimeAsync(30000)
     await rejected

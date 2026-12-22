@@ -1,6 +1,7 @@
 import { ListChecks, PanelRight } from 'lucide-react'
 import { Fragment } from 'react'
 import type { Session } from '../../../shared/types'
+import { useFlowEvidence } from '../hooks'
 import { flowLine } from '../skill-flow-line'
 import { showSkillFlowPanel, useMoly } from '../store'
 import { t } from '../strings/t'
@@ -10,7 +11,7 @@ const TONE = { quiet: 'text-muted', warn: 'text-st-wait', err: 'text-st-error' }
 
 // One line above the composer; the panel holds the rest.
 export function SkillFlowLine({ session }: { session: Session }): React.JSX.Element | null {
-  const line = flowLine(session.work)
+  const line = flowLine(session.work, useFlowEvidence(session))
   const panelOpen = useMoly((store) => store.skillFlowPanels[session.id] === true)
   if (!line) return null
   return (

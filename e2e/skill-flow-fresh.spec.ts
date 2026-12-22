@@ -138,7 +138,8 @@ test('each check runs in a session of its own and its remarks reach the builder'
           fixes: 'passed',
           counts: { found: 1, outside: 0, applied: 1, rejected: 0 },
           nudges: 0,
-          checkedAt: mainCommit
+          checkedAt: mainCommit,
+          lastReportAt: expect.any(String)
         }
       ])
     await expect.poll(async () => (await state()).sessions.map(({ id }) => id)).toEqual(['builder'])

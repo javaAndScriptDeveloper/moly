@@ -162,10 +162,10 @@ export const chat: Pick<Translation<'uk'>, KeysOf<'chat'>> = {
       name: 'Повний доступ',
       description: 'Ніколи не питає перед змінами чи командами',
       claude:
-        'Виконує кожну зміну й команду без питань. Moly Lab також схвалює ті кілька перевірок, які Claude все ж піднімає.',
+        'Виконує кожну зміну й команду без питань. Moly також схвалює ті кілька перевірок, які Claude все ж піднімає.',
       codex:
         'Ніколи не питає. Зміни й команди виконуються в пісочниці, що пише лише у worktree і тимчасові папки, з доступом до мережі.',
-      grok: 'Moly Lab схвалює кожен запит Grok: команди й зміни файлів будь-де на диску.'
+      grok: 'Moly схвалює кожен запит Grok: команди й зміни файлів будь-де на диску.'
     }
   },
   chatText: {
@@ -187,7 +187,8 @@ export const chat: Pick<Translation<'uk'>, KeysOf<'chat'>> = {
     queued: 'У черзі',
     idle: 'Без роботи',
     info: 'Інформація',
-    warning: 'Попередження'
+    warning: 'Попередження',
+    disconnected: 'Немає зв’язку'
   },
   newSession: {
     title: 'Нова сесія в «{task}»',
@@ -313,7 +314,7 @@ export const chat: Pick<Translation<'uk'>, KeysOf<'chat'>> = {
     archivedBar: 'Ця сесія в архіві.',
     failed: {
       title: 'Цей чат не вдалося показати',
-      body: 'Решта Moly працює. Після перезапуску Moly не відкриє цей чат сам.',
+      body: 'Решта Moly працює. Після перезапуску Moly не відкриє цей чат сама.',
       close: 'Закрити цей чат'
     },
     waitingForConnection: 'Чекаємо на з’єднання',
@@ -349,6 +350,9 @@ export const chat: Pick<Translation<'uk'>, KeysOf<'chat'>> = {
     highlightFailed: 'Не вдалося підсвітити код',
     fileLinkMissing: 'Файлу за посиланням не існує',
     openLinkFailed: 'Не вдалося відкрити посилання в браузері',
+    openedUncheckedInBuiltInBrowser:
+      'Moly не вдалося перевірити {app}, тому посилання відкрилося в {browser}',
+    openedInBuiltInBrowser: 'Moly не відкриває посилання в {app}, тому це відкрилося в {browser}',
     permissionsFallback:
       '{agent} не може використати режим «{wanted}»: {reason}. Ця сесія працює в режимі «{mode}». {modeLine}',
     permissionsReasonModel: 'ця модель його не підтримує',
@@ -362,16 +366,16 @@ export const chat: Pick<Translation<'uk'>, KeysOf<'chat'>> = {
     handoverWritten: 'Передачу написано',
     openNewSession: 'Відкрити нову сесію',
     continuedHereLine: 'Продовжено роботу у worktree',
-    addedContextLine: 'Moly Lab додав примітку до вашого повідомлення',
+    addedContextLine: 'Moly додала примітку до вашого повідомлення',
     continuedLine: 'Продовжено з попередньої сесії',
-    restartedLine: 'Moly Lab перезапустився й попросив продовжити',
-    reopenedLine: 'Moly Lab відкрився знову й попросив продовжити',
-    switchedLine: 'Moly Lab перемкнув акаунт і попросив продовжити',
-    limitResetLine: 'Ліміт оновився, і Moly Lab попросив продовжити',
-    askedToContinueLine: 'Moly Lab попросив продовжити',
-    waitMovedOnLine: 'Робочий пункт чекає на вас, тож Moly Lab попросив рухатися далі',
-    handoffRequestedLine: 'Moly Lab попросив передачу',
-    transferRequestedLine: 'Moly Lab передав роботу цьому агентові',
+    restartedLine: 'Moly перезапустилася й попросила продовжити',
+    reopenedLine: 'Moly відкрилася знову й попросила продовжити',
+    switchedLine: 'Moly перемкнула акаунт і попросила продовжити',
+    limitResetLine: 'Ліміт оновився, і Moly попросила продовжити',
+    askedToContinueLine: 'Moly попросила продовжити',
+    waitMovedOnLine: 'Робочий пункт чекає на вас, тож Moly попросила рухатися далі',
+    handoffRequestedLine: 'Moly попросила передачу',
+    transferRequestedLine: 'Moly передала роботу цьому агентові',
     adapterNotice: '{title}: {description}',
     tasksStopped: {
       one: 'Ви зупинили {count} фонове завдання',
@@ -379,14 +383,14 @@ export const chat: Pick<Translation<'uk'>, KeysOf<'chat'>> = {
       many: 'Ви зупинили {count} фонових завдань'
     },
     tasksStoppedByAccountSwitch: {
-      one: 'Moly Lab зупинив {count} фонове завдання, щоб перемкнути акаунт',
-      few: 'Moly Lab зупинив {count} фонові завдання, щоб перемкнути акаунт',
-      many: 'Moly Lab зупинив {count} фонових завдань, щоб перемкнути акаунт'
+      one: 'Moly зупинила {count} фонове завдання, щоб перемкнути акаунт',
+      few: 'Moly зупинила {count} фонові завдання, щоб перемкнути акаунт',
+      many: 'Moly зупинила {count} фонових завдань, щоб перемкнути акаунт'
     },
     tasksStoppedByRestart: {
-      one: 'Moly Lab перезапустився й зупинив {count} фонове завдання',
-      few: 'Moly Lab перезапустився й зупинив {count} фонові завдання',
-      many: 'Moly Lab перезапустився й зупинив {count} фонових завдань'
+      one: 'Moly перезапустилася й зупинила {count} фонове завдання',
+      few: 'Moly перезапустилася й зупинила {count} фонові завдання',
+      many: 'Moly перезапустилася й зупинила {count} фонових завдань'
     },
     backgroundStopped: 'Зупинено: {work}',
     stoppedFromSession: 'Зупинено із сесії «{name}»',
@@ -576,8 +580,8 @@ export const chat: Pick<Translation<'uk'>, KeysOf<'chat'>> = {
     removePin: 'Прибрати позначку {n}',
     clear: 'Очистити позначки',
     notOnPage: 'Немає на цій сторінці',
-    unreadable: 'Сторінка надіслала виділення, яке Moly Lab не зміг прочитати',
-    unreadableReply: 'Сторінка надіслала відповідь, яку Moly Lab не зміг прочитати',
+    unreadable: 'Сторінка надіслала виділення, яке Moly не змогла прочитати',
+    unreadableReply: 'Сторінка надіслала відповідь, яку Moly не змогла прочитати',
     pageChanged: 'Сторінка змінилася, перш ніж відповісти. Спробуйте ще раз.',
     pageStalled:
       'Сторінка перестала відповідати. «Вибір» запрацює знову після її перезавантаження.',
@@ -600,7 +604,7 @@ export const chat: Pick<Translation<'uk'>, KeysOf<'chat'>> = {
       few: '{count} елементи, створені цим рядком',
       many: '{count} елементів, створених цим рядком'
     },
-    sourceOtherOrigin: 'Moly Lab читає код лише з того самого origin, що й попередній перегляд',
+    sourceOtherOrigin: 'Moly читає код лише з того самого origin, що й попередній перегляд',
     sourceTooLarge: '{url} більший за {max} МіБ',
     sourceStatus: 'Відповідь від {url}: {status}',
     sourceTimeout: '{url} не відповів за {seconds} с',
@@ -699,7 +703,7 @@ export const chat: Pick<Translation<'uk'>, KeysOf<'chat'>> = {
       many: 'і ще {count} файлів'
     },
     otherChats: 'Також скасовує роботу з {chats}',
-    safe: 'Історія git, індекс і гілки не змінюються. Moly Lab зберігає страхувальну копію, тож повернення можна скасувати.',
+    safe: 'Історія git, індекс і гілки не змінюються. Moly зберігає страхувальну копію, тож повернення можна скасувати.',
     restoreCount: {
       one: 'Повернути {count} файл',
       few: 'Повернути {count} файли',

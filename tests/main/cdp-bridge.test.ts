@@ -226,13 +226,13 @@ describe('CDP bridge', () => {
         'Page.printToPDF'
       ]) {
         expect(await s.send(method, {}, scope)).toMatchObject({
-          error: { message: `${method} is not available in the Moly Lab preview` }
+          error: { message: `${method} is not available in the Moly preview` }
         })
       }
     }
     for (const method of ['Browser.close', 'Browser.setDownloadBehavior'])
       expect(await s.send(method)).toMatchObject({
-        error: { message: `${method} is not available in the Moly Lab preview` }
+        error: { message: `${method} is not available in the Moly preview` }
       })
     expect(s.debuggerApi.sendCommand).toHaveBeenCalledTimes(1)
     await s.send('Runtime.evaluate', { expression: '1' }, 'moly-page')

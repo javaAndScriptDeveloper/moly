@@ -13,9 +13,12 @@ import {
   markBuilt,
   reportCheck,
   reportFixes,
-  startWork
+  startWork,
+  stuck
 } from '../../../src/main/work/work-items'
-import type { PresetResult } from '../../../src/shared/types'
+import { en } from '../../../src/renderer/src/strings/en'
+import { t, tEnglish } from '../../../src/renderer/src/strings/t'
+import type { PresetResult, SessionSkillFlow, WorkItem } from '../../../src/shared/types'
 import { sessionOf, taskOf } from '../../fixtures/session'
 
 const FLOW = { name: 'Build flow', skills: ['review'] }
@@ -23,6 +26,9 @@ const BUILDING = { title: 'Add a dark theme' }
 const enqueue = vi.fn(async () => ({ queued: true }))
 const PLACED = { changed: 1, skipped: 0, kept: 0, failed: [] }
 const placeInSpace = vi.fn<(spaceId: string, names: string[]) => Promise<PresetResult>>()
+const start = vi.fn(async () => undefined)
+const itemChanged = vi.fn(async () => undefined)
+const fixingTests = vi.fn(() => false)
 let root: string
 let store: StateStore
 let checks: ChecksFiles
@@ -81,8 +87,20 @@ beforeEach(async () => {
   })
   checks = new ChecksFiles(store.checksDirectory)
   stats = new SkillStats(store.checksDirectory)
-  panel = new WorkPanel({ store, checks, stats, sessions: { enqueue }, placeInSpace })
+  panel = new WorkPanel({
+    store,
+    checks,
+    stats,
+    sessions: { enqueue },
+    checkers: { start },
+    fixingTests,
+    placeInSpace,
+    itemChanged
+  })
   enqueue.mockClear()
+  start.mockClear()
+  itemChanged.mockClear()
+  fixingTests.mockReset().mockReturnValue(false)
   placeInSpace.mockReset().mockResolvedValue(PLACED)
 })
 afterEach(async () => {
@@ -345,17 +363,221 @@ describe('changing the skill flow', () => {
 })
 
 describe('turning the skill flow off', () => {
-  it('drops the flow so the tools and nudges stop, and keeps the work items', async () => {
+  it('keeps an open item running under the flow until it is done, then the session has none', async () => {
     store.update((state) => {
       state.sessions[0].work = startWork(undefined, 'flow', FLOW, BUILDING).work
     })
-    expect(flowSession(store.get(), 'flow')).not.toBeNull()
     await panel.turnOff('flow')
     const session = store.get().sessions[0]
     expect(session).not.toHaveProperty('skillFlow')
-    expect(session.work?.items).toHaveLength(1)
+    expect(flowSession(store.get(), 'flow')?.flow).toEqual(FLOW)
+    await expect(panel.turnOff('flow')).rejects.toThrow('already off')
+    store.update((state) => {
+      const item = state.sessions[0].work?.items[0]
+      if (item) item.state = 'done'
+    })
     expect(flowSession(store.get(), 'flow')).toBeNull()
     expect(enqueue).not.toHaveBeenCalled()
+  })
+})
+
+describe('restoring lost work tools', () => {
+  it('gives open items a flow from their own steps, never fresh, and asks the agent once', async () => {
+    store.update((state) => {
+      const session = state.sessions[0]
+      const opened = startWork(undefined, 'flow', { ...FLOW, fresh: {} }, BUILDING)
+      session.work = { ...opened.work, items: [markBuilt(opened.item, emptyChecks())] }
+      delete session.skillFlow
+    })
+    expect(flowSession(store.get(), 'flow')).toBeNull()
+    await panel.restore('flow')
+    expect(flowSession(store.get(), 'flow')?.flow).toEqual({
+      name: en.work.restoredFlow,
+      skills: ['review']
+    })
+    expect(store.get().sessions[0]).not.toHaveProperty('skillFlow')
+    expect(enqueue).toHaveBeenCalledExactlyOnceWith('flow', {
+      origin: 'message',
+      text: tEnglish('work.restored', { items: 'W1' }),
+      startsTurn: true
+    })
+    await expect(panel.restore('flow')).rejects.toThrow(t('work.notLost'))
+    expect(enqueue).toHaveBeenCalledTimes(1)
+  })
+})
+
+const TWO_STEPS = { name: 'Build flow', skills: ['review', 'audit'] }
+
+// W1 is stuck after its review reported one remark; its audit never reported.
+async function stuckWork(flow: SessionSkillFlow = TWO_STEPS): Promise<void> {
+  const started = startWork(undefined, 'flow', flow, BUILDING)
+  const reported = reportCheck(
+    markBuilt(started.item, emptyChecks()),
+    emptyChecks(),
+    {
+      step: 'review',
+      fresh: true,
+      findings: [{ where: 'a.ts', finding: 'A space reopens', severity: 'major', scope: 'item' }]
+    },
+    []
+  )
+  await checks.update(
+    'flow',
+    () => ({ file: { items: { W1: reported.checks } }, result: 0 }),
+    () => {}
+  )
+  store.update((state) => {
+    state.sessions[0].skillFlow = flow
+    state.sessions[0].work = {
+      ...started.work,
+      items: [stuck(reported.item, 'the check did not report', 'check-could-not-run')]
+    }
+  })
+}
+
+// The session lost its work tools: its items run under no flow.
+function toolsLost(): void {
+  store.update((state) => {
+    const session = state.sessions[0]
+    delete session.skillFlow
+    if (session.work) delete session.work.flow
+  })
+}
+
+function itemW1(): WorkItem | undefined {
+  return store.get().sessions[0].work?.items[0]
+}
+
+describe('Run again', () => {
+  it('asks the builder to run the step again and wakes its task', async () => {
+    await stuckWork()
+    await panel.runStepAgain('flow', 'W1', 'audit')
+    expect(itemW1()?.state).toBe('checking')
+    expect(enqueue).toHaveBeenCalledWith('flow', {
+      origin: 'message',
+      startsTurn: true,
+      text: 'Run the audit check on “Add a dark theme” again and report what it finds with report_check, item "W1" and step "audit"; an empty list means it found nothing.'
+    })
+    expect(start).not.toHaveBeenCalled()
+    expect(itemChanged).toHaveBeenCalledWith('flow')
+  })
+
+  it('starts the checker again in a flow that checks apart, unless a live one holds the step', async () => {
+    await stuckWork({ ...TWO_STEPS, fresh: {} })
+    await panel.runStepAgain('flow', 'W1', 'audit')
+    expect(start).toHaveBeenCalledWith('flow', 'W1')
+    expect(enqueue).not.toHaveBeenCalled()
+    start.mockClear()
+    store.update((state) => {
+      state.sessions.push(
+        sessionOf('checker', {
+          taskId: 'task',
+          status: 'running',
+          checker: { chain: 'flow', item: 'W1', step: 'audit', reminders: 0 }
+        })
+      )
+    })
+    await expect(panel.runStepAgain('flow', 'W1', 'audit')).rejects.toThrow(
+      'audit is still running in its own session.'
+    )
+    expect(start).not.toHaveBeenCalled()
+  })
+
+  it('refuses a step that already reported', async () => {
+    await stuckWork()
+    await expect(panel.runStepAgain('flow', 'W1', 'review')).rejects.toThrow(
+      'review is not waiting for a report'
+    )
+    expect(itemW1()?.state).toBe('stuck')
+  })
+
+  it('refuses while failed tests are being fixed, leaving the item stuck', async () => {
+    await stuckWork({ ...TWO_STEPS, fresh: {} })
+    fixingTests.mockReturnValue(true)
+    await expect(panel.runStepAgain('flow', 'W1', 'audit')).rejects.toThrow(
+      'only the tests check that fix'
+    )
+    expect(itemW1()?.state).toBe('stuck')
+    expect(start).not.toHaveBeenCalled()
+  })
+
+  it('refuses an item that is done or closed', async () => {
+    await stuckWork()
+    await panel.closeItem('flow', 'W1')
+    await expect(panel.runStepAgain('flow', 'W1', 'audit')).rejects.toThrow(
+      'W1 is already done, so there is nothing to run again.'
+    )
+    expect(itemW1()).toMatchObject({ state: 'done', closed: true })
+  })
+
+  it('still wakes the task when the builder cannot be told', async () => {
+    await stuckWork()
+    enqueue.mockRejectedValueOnce(new Error('queue full'))
+    await expect(panel.runStepAgain('flow', 'W1', 'audit')).rejects.toThrow('queue full')
+    expect(itemW1()?.state).toBe('checking')
+    expect(itemChanged).toHaveBeenCalledWith('flow')
+  })
+
+  it('refuses a session that lost its work tools', async () => {
+    await stuckWork()
+    toolsLost()
+    await expect(panel.runStepAgain('flow', 'W1', 'audit')).rejects.toThrow(
+      'This session can no longer report checks'
+    )
+    expect(itemW1()?.state).toBe('stuck')
+  })
+})
+
+describe('Skip and close', () => {
+  it('skips the last waiting step, sends the remarks to decide, and undoes the skip', async () => {
+    await stuckWork()
+    await panel.skipStep('flow', 'W1', 'audit')
+    expect(itemW1()?.steps.map(({ status }) => status)).toEqual(['passed', 'skipped'])
+    expect(enqueue).toHaveBeenCalledWith('flow', {
+      origin: 'message',
+      startsTurn: true,
+      text: expect.stringContaining('F1 · a.ts: A space reopens')
+    })
+    expect(itemChanged).toHaveBeenCalledWith('flow')
+    await panel.unskipStep('flow', 'W1', 'audit')
+    expect(itemW1()?.steps.map(({ status }) => status)).toEqual(['passed', 'waiting'])
+    expect(itemChanged).toHaveBeenCalledTimes(2)
+  })
+
+  it('tells the builder nothing while another step still waits', async () => {
+    await stuckWork({ name: 'Build flow', skills: ['review', 'audit', 'lint'] })
+    await panel.skipStep('flow', 'W1', 'audit')
+    expect(itemW1()?.steps.map(({ status }) => status)).toEqual(['passed', 'skipped', 'waiting'])
+    expect(enqueue).not.toHaveBeenCalled()
+  })
+
+  it('skips and closes in a session that lost its work tools, telling its agent nothing', async () => {
+    await stuckWork()
+    toolsLost()
+    await panel.skipStep('flow', 'W1', 'audit')
+    await panel.unskipStep('flow', 'W1', 'audit')
+    await panel.closeItem('flow', 'W1')
+    expect(itemW1()).toMatchObject({ state: 'done', closed: true })
+    await panel.reopenItem('flow', 'W1')
+    expect(itemW1()?.state).toBe('checking')
+    expect(itemW1()).not.toHaveProperty('closed')
+    expect(enqueue).not.toHaveBeenCalled()
+    expect(itemChanged).toHaveBeenCalledTimes(4)
+  })
+
+  it.each([
+    ['removed', { removing: true }],
+    ['archived', { archivedAt: '2026-12-01T00:00:00.000Z' }],
+    ['handed on', { supersededBy: 'next' }]
+  ])('refuses a %s session', async (_, patch) => {
+    await stuckWork()
+    store.update((state) => {
+      Object.assign(state.sessions[0], patch)
+    })
+    await expect(panel.skipStep('flow', 'W1', 'audit')).rejects.toThrow('no longer active')
+    await expect(panel.closeItem('flow', 'W1')).rejects.toThrow('no longer active')
+    await expect(panel.runStepAgain('flow', 'W1', 'audit')).rejects.toThrow('no longer active')
+    expect(itemChanged).not.toHaveBeenCalled()
   })
 })
 
@@ -368,6 +590,9 @@ it('never mentions accounts, switches or limits to the agent', async () => {
   await panel.fixAnyway('flow', 'W1', 'F1')
   await panel.checkUnchecked('flow')
   await panel.editFlow('flow', ['review', 'security-review'])
+  await stuckWork()
+  await panel.runStepAgain('flow', 'W1', 'audit')
+  await panel.skipStep('flow', 'W1', 'audit')
   for (const [, input] of enqueue.mock.calls as unknown as [string, { text: string }][])
     expect(input.text).not.toMatch(/account|switch|limit/i)
 })

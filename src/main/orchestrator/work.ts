@@ -314,6 +314,7 @@ import {
 import { findTask } from './views'
 import { splitLines } from '../../shared/lines'
 import { FAST_OPTION } from '../../shared/config-options'
+import { workFlow } from '../../shared/work-flow'
 
 // updating: it took in the target and tests again before it merges.
 type MergeOutcome =
@@ -3082,7 +3083,7 @@ export class OrchestratorWork {
   // the close of a task with nothing to merge.
   private async built(projectId: string, taskId: string, builderId: string): Promise<void> {
     const task = findTask(this.d.orchestrators.get(projectId), taskId)
-    if (!this.d.state().sessions.find(({ id }) => id === builderId)?.skillFlow) {
+    if (!this.builderHasFlow(builderId)) {
       this.test(projectId, taskId)
       return
     }
@@ -3256,8 +3257,7 @@ export class OrchestratorWork {
       )
       return
     }
-    if (!this.d.state().sessions.find(({ id }) => id === builderId)?.skillFlow)
-      return this.test(projectId, task.id)
+    if (!this.builderHasFlow(builderId)) return this.test(projectId, task.id)
     this.d.orchestrators.dispatch(projectId, {
       type: 'task-checking',
       taskId: task.id,
@@ -3310,8 +3310,9 @@ export class OrchestratorWork {
     return true
   }
 
-  // The builder's reminders ran out with no answer: its item is stuck, so the task is the author's.
-  async itemStuck(sessionId: string): Promise<void> {
+  // An item of the builder became stuck, or the author ran, skipped or closed part of one: the task
+  // moves on from what its items now say.
+  async itemChanged(sessionId: string): Promise<void> {
     const found = this.builderTask(sessionId)
     if (found) await this.advance(found.projectId, found.task.id, 'builder')
   }
@@ -3421,6 +3422,12 @@ export class OrchestratorWork {
         t('orchestrator.continueFailed', { title: task.title, message: messageOf(error) })
       )
     }
+  }
+
+  // A builder handed over without checks still has its open items checked before the tests.
+  private builderHasFlow(builderId: string): boolean {
+    const builder = this.d.state().sessions.find(({ id }) => id === builderId)
+    return Boolean(builder && workFlow(builder))
   }
 
   // Moly Lab is quitting: the sessions' quitSignal has aborted or this was disposed, in either

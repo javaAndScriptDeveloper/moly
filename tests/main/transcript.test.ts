@@ -1140,13 +1140,13 @@ it('account switch stops merge with singular and plural wording', () => {
   const transcript = new Transcript(() => {})
   transcript.apply(stopNotice('npm run dev'), { stopCause: 'account-switch' })
   expect(transcript.snapshot()).toMatchObject([
-    { kind: 'notice', text: 'Moly Lab stopped 1 background task to switch accounts' }
+    { kind: 'notice', text: 'Moly stopped 1 background task to switch accounts' }
   ])
   transcript.apply(stopNotice('tail -f app.log'), { stopCause: 'account-switch' })
   expect(transcript.snapshot()).toMatchObject([
     {
       kind: 'notice',
-      text: 'Moly Lab stopped 2 background tasks to switch accounts',
+      text: 'Moly stopped 2 background tasks to switch accounts',
       tasks: ['npm run dev', 'tail -f app.log']
     }
   ])

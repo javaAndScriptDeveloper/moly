@@ -1,5 +1,5 @@
 // @ts-check
-// How a Moly Lab.app built elsewhere is signed with Developer ID, kept to what electron-builder
+// How a Moly.app built elsewhere is signed with Developer ID, kept to what electron-builder
 // does for package:release so the result signs the same way: every Mach-O file and every .app and
 // .framework bundle in Contents, deepest first, then the app itself; each with --force, a secure
 // timestamp and the hardened runtime; the app with ENTITLEMENTS and everything in it with
@@ -7,7 +7,7 @@
 // identifier and the designated requirement as it does there.
 import { ENTITLEMENTS, HELPER_ENTITLEMENTS } from './mac-release-core.mjs'
 
-export const PRODUCT = 'Moly Lab'
+export const PRODUCT = 'Moly'
 
 const BUNDLES = ['.app', '.framework']
 

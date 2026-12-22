@@ -41,7 +41,8 @@ export const chat: Pick<Translation<'ru'>, KeysOf<'chat'>> = {
     queued: 'В очереди',
     idle: 'Простаивает',
     info: 'Информация',
-    warning: 'Предупреждение'
+    warning: 'Предупреждение',
+    disconnected: 'Нет связи'
   },
   newSession: {
     title: 'Новая сессия в «{task}»',
@@ -211,10 +212,10 @@ export const chat: Pick<Translation<'ru'>, KeysOf<'chat'>> = {
       name: 'Полный доступ',
       description: 'Никогда не спрашивает перед правками и командами',
       claude:
-        'Выполняет все правки и команды без вопросов. Moly Lab также одобряет те немногие проверки, о которых Claude всё же спрашивает.',
+        'Выполняет все правки и команды без вопросов. Moly также одобряет те немногие проверки, о которых Claude всё же спрашивает.',
       codex:
         'Никогда не спрашивает. Правки и команды выполняются в песочнице, которая пишет только в рабочую копию и временные папки, с доступом к сети.',
-      grok: 'Moly Lab одобряет каждый запрос Grok: команды и правки в любом месте диска.'
+      grok: 'Moly одобряет каждый запрос Grok: команды и правки в любом месте диска.'
     }
   },
   chatText: {
@@ -337,7 +338,7 @@ export const chat: Pick<Translation<'ru'>, KeysOf<'chat'>> = {
     archivedBar: 'Эта сессия в архиве.',
     failed: {
       title: 'Этот чат не удалось показать',
-      body: 'Остальной Moly работает. После перезапуска Moly не откроет этот чат сам.',
+      body: 'Остальная часть Moly работает. После перезапуска Moly не откроет этот чат сама.',
       close: 'Закрыть этот чат'
     },
     waitingForConnection: 'Ожидание соединения',
@@ -374,6 +375,9 @@ export const chat: Pick<Translation<'ru'>, KeysOf<'chat'>> = {
     highlightFailed: 'Не удалось подсветить код',
     fileLinkMissing: 'Файла по ссылке нет',
     openLinkFailed: 'Не удалось открыть ссылку в браузере',
+    openedUncheckedInBuiltInBrowser:
+      'Moly не удалось проверить {app}, поэтому ссылка открылась в {browser}',
+    openedInBuiltInBrowser: 'Moly не открывает ссылки в {app}, поэтому эта открылась в {browser}',
     permissionsFallback:
       '{agent} не может работать в режиме «{wanted}»: {reason}. Эта сессия работает в режиме «{mode}». {modeLine}',
     permissionsReasonModel: 'эта модель его не поддерживает',
@@ -387,16 +391,16 @@ export const chat: Pick<Translation<'ru'>, KeysOf<'chat'>> = {
     handoverWritten: 'Сводка написана',
     openNewSession: 'Открыть новую сессию',
     continuedHereLine: 'Работа продолжена в рабочей копии',
-    addedContextLine: 'Moly Lab добавил заметку к вашему сообщению',
+    addedContextLine: 'Moly добавила заметку к вашему сообщению',
     continuedLine: 'Продолжение предыдущей сессии',
-    restartedLine: 'Moly Lab перезапустился и попросил продолжить',
-    reopenedLine: 'Moly Lab открылся снова и попросил продолжить',
-    switchedLine: 'Moly Lab сменил аккаунт и попросил продолжить',
-    limitResetLine: 'Лимит обновился, и Moly Lab попросил продолжить',
-    askedToContinueLine: 'Moly Lab попросил продолжить',
-    waitMovedOnLine: 'Один пункт ждёт вас, поэтому Moly Lab попросил идти дальше',
-    handoffRequestedLine: 'Moly Lab попросил сводку',
-    transferRequestedLine: 'Moly Lab передал работу этому агенту',
+    restartedLine: 'Moly перезапустилась и попросила продолжить',
+    reopenedLine: 'Moly открылась снова и попросила продолжить',
+    switchedLine: 'Moly сменила аккаунт и попросила продолжить',
+    limitResetLine: 'Лимит обновился, и Moly попросила продолжить',
+    askedToContinueLine: 'Moly попросила продолжить',
+    waitMovedOnLine: 'Один пункт ждёт вас, поэтому Moly попросила идти дальше',
+    handoffRequestedLine: 'Moly попросила сводку',
+    transferRequestedLine: 'Moly передала работу этому агенту',
     adapterNotice: '{title}: {description}',
     tasksStopped: {
       one: 'Вы остановили {count} фоновую задачу',
@@ -404,24 +408,24 @@ export const chat: Pick<Translation<'ru'>, KeysOf<'chat'>> = {
       many: 'Вы остановили {count} фоновых задач'
     },
     tasksStoppedByAccountSwitch: {
-      one: 'Moly Lab остановил {count} фоновую задачу, чтобы сменить аккаунт',
-      few: 'Moly Lab остановил {count} фоновые задачи, чтобы сменить аккаунт',
-      many: 'Moly Lab остановил {count} фоновых задач, чтобы сменить аккаунт'
+      one: 'Moly остановила {count} фоновую задачу, чтобы сменить аккаунт',
+      few: 'Moly остановила {count} фоновые задачи, чтобы сменить аккаунт',
+      many: 'Moly остановила {count} фоновых задач, чтобы сменить аккаунт'
     },
     tasksStoppedByRestart: {
-      one: 'Moly Lab перезапустился и остановил {count} фоновую задачу',
-      few: 'Moly Lab перезапустился и остановил {count} фоновые задачи',
-      many: 'Moly Lab перезапустился и остановил {count} фоновых задач'
+      one: 'Moly перезапустилась и остановила {count} фоновую задачу',
+      few: 'Moly перезапустилась и остановила {count} фоновые задачи',
+      many: 'Moly перезапустилась и остановила {count} фоновых задач'
     },
     backgroundStopped: 'Остановлено: {work}',
     stoppedFromSession: 'Остановлено из сессии «{name}»',
     viewHandover: 'Открыть сводку',
     compactingLine: '{agent} сжимает свой контекст.',
     compactLine: 'У {agent} запрошена сводка, чтобы работа продолжилась.',
-    // These follow the bold app name: "Moly Lab отправил, чтобы…".
-    appPrompt: 'отправил, чтобы продолжить работу в рабочей копии',
-    handoffAppPrompt: 'отправил, чтобы попросить сводку',
-    transferAppPrompt: 'отправил, чтобы передать работу этому агенту',
+    // These follow the bold app name: "Moly отправила, чтобы…".
+    appPrompt: 'отправила, чтобы продолжить работу в рабочей копии',
+    handoffAppPrompt: 'отправила, чтобы попросить сводку',
+    transferAppPrompt: 'отправила, чтобы передать работу этому агенту',
     transcript: 'Разговор',
     copyReply: 'Копировать',
     giveToOrchestrator: 'Отдать оркестратору',
@@ -578,8 +582,8 @@ export const chat: Pick<Translation<'ru'>, KeysOf<'chat'>> = {
     removePin: 'Убрать метку {n}',
     clear: 'Убрать метки',
     notOnPage: 'Нет на этой странице',
-    unreadable: 'Страница прислала выделение, которое Moly Lab не может прочитать',
-    unreadableReply: 'Страница прислала ответ, который Moly Lab не может прочитать',
+    unreadable: 'Страница прислала выделение, которое Moly не может прочитать',
+    unreadableReply: 'Страница прислала ответ, который Moly не может прочитать',
     pageChanged: 'Страница изменилась, не успев ответить. Попробуйте ещё раз.',
     pageStalled:
       'Страница перестала отвечать. «Выбор» заработает снова после перезагрузки страницы.',
@@ -601,7 +605,7 @@ export const chat: Pick<Translation<'ru'>, KeysOf<'chat'>> = {
       few: '{count} элемента, созданных этой строкой',
       many: '{count} элементов, созданных этой строкой'
     },
-    sourceOtherOrigin: 'Moly Lab читает исходники только с домена самого превью',
+    sourceOtherOrigin: 'Moly читает исходники только с домена самого превью',
     sourceTooLarge: '{url} больше {max} МиБ',
     sourceStatus: '{url} ответил {status}',
     sourceTimeout: '{url} не ответил за {seconds} с',
@@ -701,7 +705,7 @@ export const chat: Pick<Translation<'ru'>, KeysOf<'chat'>> = {
       many: 'и ещё {count} файлов'
     },
     otherChats: 'Также отменяет работу из {chats}',
-    safe: 'История git, индекс и ветки не меняются. Moly Lab сохраняет страховочную копию, так что возврат можно отменить.',
+    safe: 'История git, индекс и ветки не меняются. Moly сохраняет страховочную копию, так что возврат можно отменить.',
     restoreCount: {
       one: 'Вернуть {count} файл',
       few: 'Вернуть {count} файла',

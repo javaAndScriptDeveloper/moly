@@ -5,12 +5,14 @@
 // While the file named by FAKE_AGENT_HOLD_INIT exists, initialize is not answered; while the file
 // named by FAKE_AGENT_HOLD_LOAD exists, session/load neither replays history nor answers.
 import WebSocket from 'ws'
-import { exec, execFileSync } from 'node:child_process'
+import { exec, execFileSync, spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
+import { once } from 'node:events'
 import { createInterface } from 'node:readline'
+import { fileURLToPath } from 'node:url'
 import { crc32 } from 'node:zlib'
 import { parse as parseToml } from 'smol-toml'
 
@@ -50,6 +52,8 @@ const DEFAULT_OPTIONS = GROK
   : { model: 'big', effort: 'low', mode: 'auto', ...(CLAUDE ? { fast: 'off' } : {}) }
 const HOLD_INIT = process.env.FAKE_AGENT_HOLD_INIT
 const HOLD_LOAD = process.env.FAKE_AGENT_HOLD_LOAD
+// Stays in the agent's group; its two children leave it.
+const HELPER_SERVER = join(dirname(fileURLToPath(import.meta.url)), 'helper-server.mjs')
 
 const sessions = new Map()
 const pendingRequests = new Map()
@@ -797,6 +801,32 @@ async function prompt({ sessionId, prompt: blocks }) {
     case 'PID':
       say(sessionId, `pid:${process.pid}`)
       break
+    case 'HELPERS': {
+      // With a name, starts that stdio MCP server with only its configured env.
+      const server = args[0] && session.mcpServers.find(({ name }) => name === args[0])
+      if (args[0] && !server?.command) throw new Error(`no stdio MCP server ${args[0]}`)
+      const stdio = ['ignore', 'pipe', 'ignore']
+      const helper = server
+        ? spawn(server.command, server.args, {
+            env: Object.fromEntries(server.env.map(({ name, value }) => [name, value])),
+            stdio
+          })
+        : spawn(process.execPath, [HELPER_SERVER], { stdio })
+      const lines = createInterface({ input: helper.stdout })
+      const [outside] = await Promise.race([
+        once(lines, 'line'),
+        once(helper, 'exit').then(([code]) => {
+          throw new Error(`helper exited with ${code} before it started its children`)
+        })
+      ]).finally(() => lines.close())
+      say(sessionId, `helpers:${helper.pid},${outside}`)
+      break
+    }
+    case 'IGNORE_CANCEL':
+      // Keeps the turn running through a cancel, as a command that survives one does.
+      say(sessionId, 'ignoring cancel')
+      await new Promise(() => {})
+      break
     case 'ENV':
       say(sessionId, `env:${args[0]}=${process.env[args[0]] ?? 'unset'}`)
       break
@@ -808,6 +838,17 @@ async function prompt({ sessionId, prompt: blocks }) {
       break
     case 'MCP':
       say(sessionId, `mcp:${lastMcpServers.map(({ name }) => name).join(',')}`)
+      break
+    case 'MCPENV':
+      say(
+        sessionId,
+        `mcpenv:${lastMcpServers
+          .map(
+            ({ name, env }) =>
+              `${name}=${env?.find((entry) => entry.name === args[0])?.value ?? 'unset'}`
+          )
+          .join(',')}`
+      )
       break
     case 'MOLY_TOOL':
       for (const line of text.split('\n')) {

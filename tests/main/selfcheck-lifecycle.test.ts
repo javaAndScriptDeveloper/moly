@@ -643,21 +643,21 @@ it.each([
 })
 
 it('forwards process ownership callbacks to every self-check adapter', async () => {
-  const onSpawn = vi.fn(async () => {})
+  const onRecord = vi.fn(async () => {})
   const onStopped = vi.fn(async () => {})
   const spawn = vi.spyOn(ControlledAgent, 'spawn')
   await runSelfCheck({
     pathValue: '',
     nodeRunner: process.execPath,
     state: defaultState,
-    onSpawn,
+    onRecord,
     onStopped,
     checks: [check('config-options')],
     versions: async () => readable({ claude: 'test', codex: 'test', grok: null })
   })
   expect(spawn).toHaveBeenCalled()
   for (const [options] of spawn.mock.calls) {
-    expect(options).toMatchObject({ onSpawn, onStopped })
+    expect(options).toMatchObject({ onRecord, onStopped })
   }
 })
 
@@ -669,9 +669,9 @@ it('wires self-check ownership callbacks to durable store records', async () => 
   const store = new StateStore(file)
   const record = { pid: 12345, token: 'self-check-group' }
   vi.spyOn(runner, 'runSelfCheck').mockImplementationOnce(async (deps) => {
-    expect(deps.onSpawn).toEqual(expect.any(Function))
+    expect(deps.onRecord).toEqual(expect.any(Function))
     expect(deps.onStopped).toEqual(expect.any(Function))
-    await deps.onSpawn?.(record)
+    await deps.onRecord?.(record)
     expect(JSON.parse(await readFile(file, 'utf8')).agentProcesses).toEqual([record])
     await deps.onStopped?.(record)
     expect(JSON.parse(await readFile(file, 'utf8')).agentProcesses).toEqual([])

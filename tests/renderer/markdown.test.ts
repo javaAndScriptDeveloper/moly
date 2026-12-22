@@ -114,7 +114,7 @@ it('renders growing streamed text', () => {
 it.each(['http://127.0.0.1:8931/', 'https://example.com', 'file:///tmp/a.html'])(
   'prevents navigation and asks main to open %s',
   async (url) => {
-    const openExternal = vi.fn(async () => undefined)
+    const openExternal = vi.fn(async () => null)
     mockMoly({ openExternal })
     const { container } = render(createElement(Chat, { text: url }))
     const event = new MouseEvent('click', { bubbles: true, cancelable: true })
@@ -264,4 +264,13 @@ it('keeps chat size changes at the bottom only when the transcript was at the bo
   height = 1400
   rerender(createElement(Chat, { text: 'Hello', chatTextSize: 120 }))
   expect(viewport.scrollTop).toBe(300)
+})
+
+it('shows the line main returns when the link went to the built-in browser', async () => {
+  const notice = t('chat.openedInBuiltInBrowser', { app: 'Electron', browser: 'Safari' })
+  mockMoly({ openExternal: vi.fn(async () => notice) })
+  const { container } = render(createElement(Chat, { text: 'file:///tmp/a.html' }))
+  await click(get(container, 'a'))
+  expect(get(container, 'span[role="status"]').textContent).toBe(notice)
+  expect(container.querySelector('[role="alert"]')).toBeNull()
 })

@@ -124,6 +124,9 @@ describe('helperRunning', () => {
 })
 
 describe('beginInstall', () => {
+  // No install ran before these, unlike the journal the other tests start from.
+  beforeEach(() => rmSync(join(work, 'journal.json')))
+
   const paths = (): InstallPaths => ({
     app: '/A/Moly Lab.app',
     update: '/s/u/c1/Moly Lab.app',
@@ -141,6 +144,36 @@ describe('beginInstall', () => {
     process.kill(journal.helper)
   })
 
+  it('drops the app an earlier install kept under another name, as it can no longer be gone back to', async () => {
+    const earlier: InstallPaths = {
+      app: join(work, 'Apps', 'Moly.app'),
+      replaced: join(work, 'Apps', 'Moly Lab.app'),
+      update: join(work, 'updates', 'c0', 'Moly.app'),
+      state: join(work, 'data'),
+      work
+    }
+    const { kept } = installLayout(earlier)
+    mkdirSync(kept, { recursive: true })
+    writeFileSync(
+      join(work, 'journal.json'),
+      JSON.stringify({
+        ...newJournal({ commit: 'c0', paths: earlier, helper: 1 }),
+        phase: 'installed',
+        pending: []
+      })
+    )
+    const script = join(work, 'helper.js')
+    writeFileSync(script, '')
+    const next = {
+      ...earlier,
+      replaced: earlier.app,
+      update: join(work, 'updates', 'c1', 'Moly.app')
+    }
+    await beginInstall({ commit: 'c1', paths: next, script, execPath: process.execPath })
+    process.kill((JSON.parse(readFileSync(join(work, 'journal.json'), 'utf8')) as Journal).helper)
+    expect(existsSync(kept)).toBe(false)
+  })
+
   it('leaves no journal and says why when the helper cannot start', async () => {
     await expect(
       beginInstall({
@@ -149,7 +182,7 @@ describe('beginInstall', () => {
         script: join(work, 'helper.js'),
         execPath: join(work, 'missing')
       })
-    ).rejects.toThrow('Moly Lab could not start the update installer')
+    ).rejects.toThrow('Moly could not start the update installer')
     expect(existsSync(join(work, 'journal.json'))).toBe(false)
   })
 })

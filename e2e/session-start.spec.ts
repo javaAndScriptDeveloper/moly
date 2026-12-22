@@ -13,7 +13,6 @@ import {
   waitForAgentStart,
   type Launched
 } from './launch'
-import { fakeAgentCommand } from '../tests/fixtures/fake-agent-command'
 
 function history(): SessionUpdate[] {
   return Array.from({ length: 100 }, (_, turn): SessionUpdate[] => [
@@ -115,7 +114,6 @@ function relaunch(dir: string, env: NodeJS.ProcessEnv = {}): Promise<ElectronApp
   return launchApp({
     MOLY_USER_DATA: join(dir, 'user-data'),
     MOLY_WORKTREE_ROOT: join(dir, 'worktrees'),
-    MOLY_AGENT_COMMAND: fakeAgentCommand(),
     ...env
   })
 }

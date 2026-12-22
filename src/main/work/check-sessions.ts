@@ -26,7 +26,7 @@ import {
   staleCheckers,
   stepWaiting
 } from './fresh-checks'
-import { MAX_NUDGES } from './nudge-policy'
+import { MAX_NUDGES } from '../../shared/work-step-state'
 import { stickItem } from './save-item'
 import { stopKindOf } from '../limits/live-event'
 import type { ItemChecks } from './work-items'
@@ -177,14 +177,14 @@ export class CheckSessions {
     const plan = this.d.store.read((state) => {
       const live = flowSession(state, builderId)
       const item = live?.session.work?.items.find(({ id }) => id === itemId)
-      if (!live?.session.skillFlow || !item) return null
+      if (!live || !item) return null
       const chain = chainOf(live.session)
       return {
         builder: live.session,
         task: live.task,
         item,
         chain,
-        steps: checksToStart(live.session.skillFlow, item, state, chain)
+        steps: checksToStart(live.flow, item, state, chain)
       }
     })
     if (!plan) return

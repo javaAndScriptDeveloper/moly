@@ -25,6 +25,7 @@ import { ErrorBanner } from './components/ErrorBanner'
 import { NewTaskDialog } from './components/NewTaskDialog'
 import { OrchestratorPage } from './components/OrchestratorPage'
 import { TaskStrip } from './components/TaskStrip'
+import { LostWorkTools } from './components/LostWorkTools'
 import { SettingsPanel } from './components/SettingsPanel'
 import { SettingsSidebar } from './components/settings/SettingsSidebar'
 import { SkillsScreen } from './components/skills/SkillsScreen'
@@ -215,6 +216,7 @@ function AppView(): React.JSX.Element {
               <div className="relative flex min-h-0 min-w-0 flex-1">
                 <div className="flex min-h-0 min-w-0 flex-1 flex-col">
                   {task?.builderSessionId && <TaskStrip task={task} />}
+                  {selected && !(hasFlow && skillFlowShown) && <LostWorkTools session={selected} />}
                   <ChatView key={selectedSessionId} state={state} sessionId={selectedSessionId} />
                 </div>
                 {selected && hasFlow && skillFlowShown ? (

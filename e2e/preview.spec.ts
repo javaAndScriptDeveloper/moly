@@ -129,7 +129,7 @@ test('preview: user opens, agent drives through the gateway, spaces stay apart',
     const replies = [targets, titleReply]
     for (const method of ['SystemInfo.getInfo', 'Target.getTargets', 'Target.activateTarget']) {
       const reply = await prompt(page, one.session.id, `CDP_PAGE ${method} {}`)
-      expect(reply).toContain(`cdp-error: ${method} is not available in the Moly Lab preview`)
+      expect(reply).toContain(`cdp-error: ${method} is not available in the Moly preview`)
       replies.push(reply)
     }
     for (const reply of replies) expect(reply).not.toContain(page.url())

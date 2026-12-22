@@ -199,5 +199,7 @@ it('a session handed to the orchestrator takes the flow given in place of its ow
     'audit'
   ])
   await manager.takeSkillFlow(session.id, null)
-  expect(store.get().sessions.find(({ id }) => id === session.id)?.skillFlow).toBeUndefined()
+  const off = store.get().sessions.find(({ id }) => id === session.id)
+  expect(off?.skillFlow).toBeUndefined()
+  expect(off?.work?.flow).toEqual({ name: 'Build flow', skills: ['review', 'audit'], fresh: {} })
 })

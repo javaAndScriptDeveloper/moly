@@ -1,8 +1,7 @@
 import type { WorkItem } from '../../shared/types'
 import { tEnglish } from '../../renderer/src/strings/t'
+import { MAX_NUDGES } from '../../shared/work-step-state'
 import { fixesLeft, stepsLeft } from './work-items'
-
-export const MAX_NUDGES = 3
 
 export interface NudgeInput {
   // The turn ran and ended with end_turn, no error and no retry.

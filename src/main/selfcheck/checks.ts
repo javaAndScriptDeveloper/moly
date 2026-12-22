@@ -51,7 +51,7 @@ import { parseClaudeRateLimit } from '../limits/live-event'
 import { Transcript } from '../agents/transcript'
 
 export interface SelfCheckContext {
-  onSpawn?: StartOptions['onSpawn']
+  onRecord?: StartOptions['onRecord']
   onStopped?: StartOptions['onStopped']
   pathValue: string
   nodeRunner: string
@@ -179,7 +179,7 @@ async function withCli(
       cwd,
       [
         '-c',
-        'user.name=Moly Lab',
+        'user.name=Moly',
         '-c',
         'user.email=selfcheck@users.noreply.github.com',
         '-c',
@@ -196,7 +196,7 @@ async function withCli(
     const { meta, baseEnv, mcpServers } = (await setup?.(cwd)) ?? {}
     assertActive()
     const acp = await AcpSession.spawn({
-      onSpawn: ctx.onSpawn,
+      onRecord: ctx.onRecord,
       onStopped: ctx.onStopped,
       kind: agent,
       cwd,

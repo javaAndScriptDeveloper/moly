@@ -132,7 +132,10 @@ it('checks a stuck item again and leaves done items alone', async () => {
   }
   useBuilder({ work })
   await checks.built('builder', TASK)
-  expect(items()).toEqual([work.items[0], { ...second.item, state: 'checking', nudges: 0 }])
+  expect(items()).toEqual([
+    work.items[0],
+    { ...second.item, state: 'checking', nudges: 0, lastReportAt: expect.any(String) }
+  ])
   expect(start).toHaveBeenCalledWith('builder', 'W2')
   expect(start).toHaveBeenCalledTimes(1)
 })

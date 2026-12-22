@@ -19,7 +19,7 @@ export const windowsFr: Translation<'fr'> = {
   },
   higgsfield: {
     storageFailed:
-      'La connexion à Higgsfield n’a pas pu être enregistrée dans le stockage chiffré de Moly Lab. Reconnectez-vous.'
+      'La connexion à Higgsfield n’a pas pu être enregistrée dans le stockage chiffré de Moly. Reconnectez-vous.'
   },
   skillBackup: {
     description:
@@ -64,24 +64,24 @@ export const windowsFr: Translation<'fr'> = {
     configSharedNote: 'Partagés : ils viennent de ~\\.claude et ~\\.codex.'
   },
   spaceAccounts: {
-    lead: 'Les sessions de cet espace n’utilisent que ces comptes et démarrent sur celui qui a le plus de marge. Moly Lab refuse les commandes habituelles qui en changent, mais les agents tournent avec votre utilisateur Windows : rien n’empêche donc l’un d’eux de lire les connexions de vos autres espaces.'
+    lead: 'Les sessions de cet espace n’utilisent que ces comptes et démarrent sur celui qui a le plus de marge. Moly refuse les commandes habituelles qui en changent, mais les agents tournent avec votre utilisateur Windows : rien n’empêche donc l’un d’eux de lire les connexions de vos autres espaces.'
   },
   spaceCommits: {
     fromMac: 'Depuis votre PC'
   },
   projectSecrets: {
-    lead: 'Les valeurs restent dans le stockage chiffré de Moly Lab. Chaque nouvelle session de ce projet reçoit chacune d’elles comme variable d’environnement portant ce nom. Moly n’affiche jamais une valeur, et les agents n’en reçoivent jamais dans un résultat d’outil.'
+    lead: 'Les valeurs restent dans le stockage chiffré de Moly. Chaque nouvelle session de ce projet reçoit chacune d’elles comme variable d’environnement portant ce nom. Moly n’affiche jamais une valeur, et les agents n’en reçoivent jamais dans un résultat d’outil.'
   },
   mcp: {
-    lead: 'Configurez un serveur une fois, puis activez-le dans les espaces et projets qui l’utilisent. Les secrets restent dans le stockage chiffré de Moly Lab et parviennent aux sessions à leur démarrage.',
+    lead: 'Configurez un serveur une fois, puis activez-le dans les espaces et projets qui l’utilisent. Les secrets restent dans le stockage chiffré de Moly et parviennent aux sessions à leur démarrage.',
     stored: 'Enregistré chiffré',
     checking: 'Vérification du stockage chiffré',
     unread: 'Impossible de lire le stockage chiffré',
     inKeychain: 'enregistré chiffré',
     import: {
       keychain:
-        'Les valeurs sont copiées dans le stockage chiffré de Moly Lab. Rien n’est gardé en clair.',
-      copied: '{names} : la valeur est copiée dans le stockage chiffré de Moly Lab.'
+        'Les valeurs sont copiées dans le stockage chiffré de Moly. Rien n’est gardé en clair.',
+      copied: '{names} : la valeur est copiée dans le stockage chiffré de Moly.'
     }
   },
   shortcuts: {
@@ -173,48 +173,46 @@ export const windowsFr: Translation<'fr'> = {
   linear: {
     accounts: {
       migrationFailed:
-        'Impossible de terminer la migration des connexions Linear enregistrées. Redémarrez Moly Lab.',
+        'Impossible de terminer la migration des connexions Linear enregistrées. Redémarrez Moly.',
       migrationSkipped:
-        'Clés Linear enregistrées impossibles à déplacer : {count}. Leurs entrées de serveur ont été conservées. Redémarrez Moly Lab.',
+        'Clés Linear enregistrées impossibles à déplacer : {count}. Leurs entrées de serveur ont été conservées. Redémarrez Moly.',
       migrationCleanupFailed:
-        'Les connexions Linear ont été migrées, mais certains anciens secrets du stockage chiffré de Moly Lab n’ont pas pu être supprimés.',
-      cleanupFailed:
-        'Impossible de supprimer la clé Linear du stockage chiffré de Moly Lab. Réessayez.'
+        'Les connexions Linear ont été migrées, mais certains anciens secrets du stockage chiffré de Moly n’ont pas pu être supprimés.',
+      cleanupFailed: 'Impossible de supprimer la clé Linear du stockage chiffré de Moly. Réessayez.'
     },
     tools: {
-      keyUnreadable:
-        'Moly Lab n’a pas pu lire la clé Linear de cet espace dans son stockage chiffré.'
+      keyUnreadable: 'Moly n’a pas pu lire la clé Linear de cet espace dans son stockage chiffré.'
     },
     key: {
       detail:
-        'Choisissez un compte Linear sous Comptes dans les réglages de cet espace. Les identifiants restent dans le stockage chiffré de Moly Lab ; les agents accèdent à Linear via Moly Lab.',
+        'Choisissez un compte Linear sous Comptes dans les réglages de cet espace. Les identifiants restent dans le stockage chiffré de Moly ; les agents accèdent à Linear via Moly.',
       missing: 'Le serveur {server} n’a pas de clé dans le stockage chiffré'
     }
   },
   errors: {
     retiredSecretCleanupFailed:
-      'Impossible de retirer du stockage chiffré de Moly Lab un ancien jeton d’intégration. Moly Lab réessaiera au prochain lancement.',
+      'Impossible de retirer du stockage chiffré de Moly un ancien jeton d’intégration. Moly réessaiera au prochain lancement.',
     images: {
       migrationSkipped:
-        'Clés Linear enregistrées impossibles à déplacer : {count}. Leurs entrées de serveur ont été conservées. Redémarrez Moly Lab.',
+        'Clés Linear enregistrées impossibles à déplacer : {count}. Leurs entrées de serveur ont été conservées. Redémarrez Moly.',
       migrationCleanupFailed:
-        'Les connexions Linear ont été migrées, mais certains anciens secrets du stockage chiffré de Moly Lab n’ont pas pu être supprimés.'
+        'Les connexions Linear ont été migrées, mais certains anciens secrets du stockage chiffré de Moly n’ont pas pu être supprimés.'
     },
     mcp: {
       cleanupFailed:
-        'Les réglages MCP ont été enregistrés, mais les identifiants inutilisés n’ont pas pu être retirés du stockage chiffré de Moly Lab',
+        'Les réglages MCP ont été enregistrés, mais les identifiants inutilisés n’ont pas pu être retirés du stockage chiffré de Moly',
       rollbackCleanupFailed:
-        'Les réglages MCP n’ont pas été enregistrés. Les identifiants existants sont intacts, mais les identifiants préparés n’ont pas pu être retirés du stockage chiffré de Moly Lab',
+        'Les réglages MCP n’ont pas été enregistrés. Les identifiants existants sont intacts, mais les identifiants préparés n’ont pas pu être retirés du stockage chiffré de Moly',
       migrationFailed:
-        'Impossible de déplacer les serveurs MCP dans les Réglages : leurs secrets n’ont pas pu être copiés dans le stockage chiffré de Moly Lab. Rien n’a été modifié. Redémarrez Moly Lab pour réessayer.',
+        'Impossible de déplacer les serveurs MCP dans les Réglages : leurs secrets n’ont pas pu être copiés dans le stockage chiffré de Moly. Rien n’a été modifié. Redémarrez Moly pour réessayer.',
       migrationCleanupFailed:
-        'Les serveurs MCP ont été déplacés dans les Réglages, mais certains anciens secrets du stockage chiffré de Moly Lab n’ont pas pu être supprimés. Moly Lab réessaiera au prochain démarrage.',
+        'Les serveurs MCP ont été déplacés dans les Réglages, mais certains anciens secrets du stockage chiffré de Moly n’ont pas pu être supprimés. Moly réessaiera au prochain démarrage.',
       secretMissing: 'secret absent du stockage chiffré'
     },
     accountCredentialsRemoveFailed:
       'Impossible de supprimer le fichier d’identifiants de ce compte',
     notificationFailed:
-      'Impossible d’afficher une notification. Vérifiez que les notifications de Moly Lab sont activées dans Paramètres Windows › Système › Notifications.',
+      'Impossible d’afficher une notification. Vérifiez que les notifications de Moly sont activées dans Paramètres Windows › Système › Notifications.',
     keychain: {
       notOwned: 'Le nom du secret doit commencer par molylab:'
     }

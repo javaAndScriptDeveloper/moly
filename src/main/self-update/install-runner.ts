@@ -5,6 +5,8 @@ import {
   advance,
   installed,
   installLayout,
+  renamedInstall,
+  replacedApp,
   rollBack,
   rolledBack,
   stuck,
@@ -22,6 +24,8 @@ export interface InstallOps {
   remove: (path: string) => Promise<void>
   // Tells Launch Services which copy of the app to open.
   register: (app: string) => Promise<void>
+  // Tells Launch Services to forget an app, so opening it by name no longer finds it.
+  unregister: (app: string) => Promise<void>
   // Starts the app and waits for it to open its window: null once it did, else why not.
   start: (app: string, marker: string) => Promise<string | null>
   // Starts the app without waiting for it.
@@ -74,6 +78,8 @@ export async function runInstall(start: Journal, ops: InstallOps): Promise<Journ
 
 async function runStep(step: Step, journal: Journal, ops: InstallOps): Promise<string | null> {
   const { app, update, state } = journal.paths
+  const replaced = replacedApp(journal.paths)
+  const renamed = renamedInstall(journal.paths)
   const at = installLayout(journal.paths)
   switch (step) {
     case 'backup-state':
@@ -83,15 +89,22 @@ async function runStep(step: Step, journal: Journal, ops: InstallOps): Promise<s
       await copyWhole(update, at.stagedPartial, at.staged, ops)
       return null
     case 'keep-previous':
+      // A renamed build never replaces something else that has its name; going back would remove
+      // it. The app checks this before it quits; this catches whatever appeared since.
+      if (renamed && (await ops.exists(app)))
+        return t('orchestrator.update.install.nameTaken', { path: app })
       // A previous copy beside a present app is a leftover; the app in place is the one to keep.
-      if (await ops.exists(app)) {
+      if (await ops.exists(replaced)) {
         await ops.remove(at.previous)
-        await ops.move(app, at.previous)
+        await ops.move(replaced, at.previous)
       }
       return null
     case 'swap':
       if (await ops.exists(at.staged)) await ops.move(at.staged, app)
       await ops.register(app)
+      // Launch Services follows a moved app, so it is forgotten where it now is; at its old path
+      // lsregister finds nothing and fails. Same-named copies need not be: the one in place wins.
+      if (renamed && (await ops.exists(at.previous))) await ops.unregister(at.previous)
       return null
     case 'start':
       await ops.remove(at.started)
@@ -117,10 +130,12 @@ async function runStep(step: Step, journal: Journal, ops: InstallOps): Promise<s
       if (!(await ops.exists(at.previous)) && (await ops.exists(at.kept)))
         await ops.move(at.kept, at.previous)
       if (await ops.exists(at.previous)) {
-        await ops.remove(app)
-        await ops.move(at.previous, app)
+        await ops.remove(replaced)
+        await ops.move(at.previous, replaced)
       }
-      await ops.register(app)
+      // A renamed build goes only once the previous app is back, so there is always one to open.
+      if (renamed && (await ops.exists(replaced))) await ops.remove(app)
+      await ops.register(replaced)
       return null
     case 'clean':
       // The update that failed goes too, so it is not offered again.
@@ -153,13 +168,27 @@ async function copyWhole(
   await ops.move(partial, to)
 }
 
-// For a helper that cannot carry on, e.g. a journal it cannot save: the reason is kept if it still
-// can be, and the app in place is opened either way, so the author is never left without one.
-export async function abandonInstall(
-  journal: Journal,
-  reason: string,
-  ops: InstallOps
-): Promise<void> {
+// Runs the journal; a helper that cannot carry on, e.g. as a journal cannot be saved, gives up at the
+// last journal the run reached, not the one it started from, so the app opened fits how far it got.
+export async function runOrAbandon(start: Journal, ops: InstallOps): Promise<void> {
+  let reached = start
+  const tracked: InstallOps = {
+    ...ops,
+    save: (journal) => {
+      reached = journal
+      return ops.save(journal)
+    }
+  }
+  try {
+    await runInstall(start, tracked)
+  } catch (error) {
+    await abandonInstall(reached, messageOf(error), ops)
+  }
+}
+
+// The reason is kept if it still can be, and the app in place is opened either way, so the author
+// is never left without one.
+async function abandonInstall(journal: Journal, reason: string, ops: InstallOps): Promise<void> {
   try {
     await ops.save(stuck(journal, reason))
   } finally {
@@ -167,9 +196,12 @@ export async function abandonInstall(
   }
 }
 
+// An install opens the app in place, which may already have run on the state; a rollback opens the
+// previous app it was putting back.
 async function launchWhatIsThere(journal: Journal, ops: InstallOps): Promise<void> {
   const { app } = journal.paths
+  const replaced = replacedApp(journal.paths)
   const { previous } = installLayout(journal.paths)
-  for (const candidate of [app, previous])
-    if (await ops.exists(candidate)) return ops.launch(candidate)
+  const order = journal.phase === 'install' ? [app, replaced, previous] : [replaced, previous, app]
+  for (const candidate of order) if (await ops.exists(candidate)) return ops.launch(candidate)
 }

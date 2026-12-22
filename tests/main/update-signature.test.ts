@@ -152,7 +152,7 @@ describe('checkUpdateSignature', () => {
     await expect(
       checkUpdateSignature(o, fakeCodesign({ app: RELEASE, update: developerId('TEAM000002') }))
     ).rejects.toThrow(
-      /^Moly Lab did not install the update to abcdef1: it is not signed like this copy of Moly Lab, so this version keeps running\.$/
+      /^Moly did not install the update to abcdef1: it is not signed like this copy of Moly, so this version keeps running\.$/
     )
   })
 
@@ -162,7 +162,7 @@ describe('checkUpdateSignature', () => {
       checkUpdateSignature(o, fakeCodesign({ app: codesignFailing(stderr) }))
     ).rejects.toThrow(
       new Error(
-        `Moly Lab could not read the signature of ${paths.app}: ${paths.app}: No such file or directory`
+        `Moly could not read the signature of ${paths.app}: ${paths.app}: No such file or directory`
       )
     )
   })
@@ -173,7 +173,7 @@ describe('checkUpdateSignature', () => {
     await expect(
       checkUpdateSignature(o, fakeCodesign({ app: codesignFailing(stderr) }))
     ).rejects.toThrow(
-      new Error(`Moly Lab could not read the signature of ${paths.app}: Command failed: codesign`)
+      new Error(`Moly could not read the signature of ${paths.app}: Command failed: codesign`)
     )
   })
 })

@@ -207,14 +207,14 @@ export const accountsAndSettings: Pick<Translation<'uk'>, KeysOf<'accounts-and-s
   },
   isolation: {
     launcherPathUnsupported:
-      'Moly Lab не може записати захист команд: командні файли Windows не можуть містити шлях {path}. Встановіть Moly Lab на той самий диск, що й папка користувача, у папку, шлях до якої містить лише латинські літери, цифри, пробіли та звичайні розділові знаки й не містить лапок.',
+      'Moly не може записати захист команд: командні файли Windows не можуть містити шлях {path}. Встановіть Moly на той самий диск, що й папка користувача, у папку, шлях до якої містить лише латинські літери, цифри, пробіли та звичайні розділові знаки й не містить лапок.',
     installFailed: 'Не вдалося встановити захист сесії: {message}'
   },
   strict: {
     linkInvalid: 'Введіть шлях усередині домашньої папки, наприклад .nvm або .config/mise',
     folderUnreadable:
-      'Moly Lab не може прочитати {path}, тому не може перевірити, чи немає там посилань на приватні папки',
-    linkMolylab: 'До власної папки Moly Lab ніколи не надається доступ у суворому режимі',
+      'Moly не може прочитати {path}, тому не може перевірити, чи немає там посилань на приватні папки',
+    linkMolylab: 'До власної папки Moly ніколи не надається доступ у суворому режимі',
     linkLibrary:
       'Надайте доступ до папки всередині Library, наприклад Library/Keychains, а не до самої Library',
     linkStartupFile: 'До файлів запуску оболонки ніколи не надається доступ у суворому режимі',
@@ -283,7 +283,7 @@ export const accountsAndSettings: Pick<Translation<'uk'>, KeysOf<'accounts-and-s
       missing: 'не знайдено',
       'never-shared': 'доступ не надається ніколи',
       invalid: 'не дозволено',
-      loop: 'веде в папку Moly Lab'
+      loop: 'веде в папку Moly'
     },
     failed: 'Не вдалося змінити ізоляцію цього простору. Спробуйте ще раз.',
     configTitle: 'Навички, плагіни та хуки',
@@ -350,7 +350,7 @@ export const accountsAndSettings: Pick<Translation<'uk'>, KeysOf<'accounts-and-s
     noTarget:
       '{agent} не може працювати в цьому просторі. Спершу додайте акаунт {agent} у налаштуваннях простору.',
     summaryUnfinished: 'Хід із підсумком для передачі не завершився',
-    stoppedAgent: 'Агент не зупинився, тому Moly Lab зупинив його процес.',
+    stoppedAgent: 'Агент не зупинився, тому Moly зупинила його процес.',
     stopFailed:
       'Не вдалося зупинити поточну роботу: {message}. Перемикання чекає, доки вона завершиться.',
     workingTitle: 'Ця сесія працює',
@@ -390,7 +390,7 @@ export const accountsAndSettings: Pick<Translation<'uk'>, KeysOf<'accounts-and-s
   },
   spaceAccounts: {
     title: 'Акаунти',
-    lead: 'Сесії в цьому просторі використовують лише ці акаунти й стартують на тому, де залишилось найбільше. Moly Lab блокує звичні команди, що їх перемикають, але агенти працюють від імені вашого користувача Mac, тож Moly Lab не може завадити агенту прочитати входи інших ваших просторів.',
+    lead: 'Сесії в цьому просторі використовують лише ці акаунти й стартують на тому, де залишилось найбільше. Moly блокує звичні команди, що їх перемикають, але агенти працюють від імені вашого користувача Mac, тож Moly не може завадити агенту прочитати входи інших ваших просторів.',
     left: 'залишилось {percent}%',
     notRead: 'ще не зчитано',
     remove: 'Прибрати {name} з цього простору',
@@ -526,7 +526,7 @@ export const accountsAndSettings: Pick<Translation<'uk'>, KeysOf<'accounts-and-s
     idleReaperInvalid: 'Введіть ціле число хвилин, більше за нуль.',
     keepAgentsUpdated: 'Тримати Claude Code і Codex в актуальній версії',
     keepAgentsUpdatedHelp:
-      'Moly Lab перевіряє версії раз на день і оновлює CLI, поки жодна її сесія не працює. Запущені сесії переходять на нову версію, щойно звільняються.',
+      'Moly перевіряє версії раз на день і оновлює CLI, поки жодна її сесія не працює. Запущені сесії переходять на нову версію, щойно звільняються.',
     cliUpdates: {
       versions: 'Встановлена: {installed} · Остання: {latest}',
       notFound: 'не знайдена',
@@ -534,7 +534,7 @@ export const accountsAndSettings: Pick<Translation<'uk'>, KeysOf<'accounts-and-s
       notChecked: 'ще не перевірена',
       checking: 'Перевірка…',
       updated: 'Оновлено: {time}',
-      neverUpdated: 'Moly Lab її ще не оновлювала',
+      neverUpdated: 'Moly її ще не оновлювала',
       failed: 'Не вдалося оновити: {reason}',
       checkNow: 'Перевірити зараз'
     },
@@ -581,7 +581,7 @@ export const accountsAndSettings: Pick<Translation<'uk'>, KeysOf<'accounts-and-s
     off: 'Вимкнено',
     awakeHelp: 'Не дає засинати під час простою. Що робить закрита кришка, задається нижче.',
     macSleepPermissionPrompt:
-      'Moly Lab хоче змінити, чи може вона вимикати й вмикати сон Mac, поки працюють агенти.',
+      'Moly хоче змінити, чи може вона вимикати й вмикати сон Mac, поки працюють агенти.',
     lid: {
       title: 'Із закритою кришкою',
       menuNote:
@@ -643,7 +643,7 @@ export const accountsAndSettings: Pick<Translation<'uk'>, KeysOf<'accounts-and-s
     summaryLanguageHelp:
       'Підсумки цілей, нотатки «готово» та відповіді оркестратора пишуться цією мовою.',
     about: 'Про програму',
-    build: 'Moly Lab {version} · зібрано {builtAt}',
+    build: 'Moly {version} · зібрано {builtAt}',
     changelog: 'Список змін',
     help: 'Довідка',
     accounts: 'Акаунти',
@@ -667,7 +667,7 @@ export const accountsAndSettings: Pick<Translation<'uk'>, KeysOf<'accounts-and-s
       many: '{count} серверів MCP без секрету'
     },
     version: 'v{version}',
-    aboutVersion: 'Про Moly Lab {version}',
+    aboutVersion: 'Про Moly {version}',
     cliMissing: 'не встановлено',
     openChangelog: 'Відкрити'
   },
@@ -693,7 +693,7 @@ export const accountsAndSettings: Pick<Translation<'uk'>, KeysOf<'accounts-and-s
     waiting: 'Завершіть вхід у браузері.',
     sameEmail: 'Та сама пошта, що й у {label}, — додано як окремий профіль',
     remove: 'Прибрати',
-    removeConfirm: 'Прибирає акаунт із Moly Lab і видаляє його папку.',
+    removeConfirm: 'Прибирає акаунт із Moly і видаляє його папку.',
     codeCopied: 'Код скопійовано. Вставте його на сторінці GitHub, що відкрилася.',
     copyCode: 'Скопіювати код',
     openGithub: 'Відкрити GitHub',

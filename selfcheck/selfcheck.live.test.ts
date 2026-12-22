@@ -9,12 +9,18 @@ import { runSelfCheck } from '../src/main/selfcheck/run'
 import { defaultState, parseState } from '../src/main/store'
 import type { AppState } from '../src/shared/types'
 
-vi.mock('electron', () => ({
-  app: {
-    isPackaged: true,
-    getPath: () => join(homedir(), 'Library', 'Application Support', 'Moly Lab')
-  }
-}))
+vi.mock('electron', async () => {
+  const { userDataFolder } = await import('../src/main/user-data-folder')
+  const { productName } = await import('../package.json')
+  const { folder } = userDataFolder({
+    env: process.env,
+    appData: join(homedir(), 'Library', 'Application Support'),
+    appName: productName,
+    packaged: true,
+    exists: existsSync
+  })
+  return { app: { isPackaged: true, getPath: () => folder } }
+})
 
 const SELF_CHECK_TIMEOUT_MS = 15 * 60_000
 

@@ -23,10 +23,13 @@ import { Readable, Writable } from 'node:stream'
 import { promptBlocks, joinPromptParts, type PromptPart } from './prompt-images'
 import type { AgentKind, AgentProcess, PromptImage } from '../../shared/types'
 import { t } from '../../renderer/src/strings/t'
-import { AGENT_GROUP_MARKER, withStartTime } from './agent-processes'
+import { withStartTime } from './agent-processes'
+import { AGENT_GROUP_MARKER, loadProcessSnapshot } from './process-snapshot'
+import { selectSessionProcesses, withRecorded } from './session-processes'
 import { platform } from '../platform'
 import { adapterCommand } from './adapters'
 import { stopProcessTree } from '../process/stop-tree'
+import { endAgentProcesses } from './end-agent-processes'
 import { airMeta, parseAirEnvelope, type AirMethods, type UpdateEnvelope } from './air'
 import { airMessages, AIR_NOTIFICATION } from './air-stream'
 import type { ForkMeta } from './fork-point'
@@ -42,6 +45,9 @@ import {
 const REPLAY_END_TIMEOUT_MS = 10_000
 // Enough for Grok's refusal: the reason, an example profile and the closing error line.
 const STDERR_TAIL_CHARS = 2_000
+// A process that leaves the group and loses its parent within one interval is tied to the session only by its
+// marker; one that also scrubbed the marker in that time is not seen.
+const OUTSIDE_SCAN_MS = 15_000
 
 export type AcpMeta = {
   claudeCode?: { options?: object; emitRawSDKMessages?: { type: 'rate_limit_event' }[] }
@@ -54,8 +60,11 @@ type SystemPromptRequest = NewSessionRequest & {
 }
 
 export interface StartOptions {
-  /** Persists the record; called a second time on Windows with its start time added, same pid and token. */
-  onSpawn?: (record: AgentProcess) => Promise<void>
+  /**
+   * Persists the record; called again, same pid and token, on Windows with its start time added and on macOS
+   * whenever processes that left its group are found. Calls never overlap.
+   */
+  onRecord?: (record: AgentProcess) => Promise<void>
   onStopped?: (record: AgentProcess) => Promise<void>
   kind: AgentKind
   cwd: string
@@ -79,6 +88,10 @@ export class AcpSession extends EventEmitter<AcpSessionEvents> {
   private readonly exitReason: Promise<Error>
   private terminated: Promise<void>
   private terminationFailed = false
+  private outsideScan: NodeJS.Timeout | undefined
+  // Scans run one after another, and a stop waits for the last one, so saves of the record stay in order.
+  private scanned: Promise<void> = Promise.resolve()
+  private scanFailing = false
   private sessionId: string | null = null
   private initialized: InitializeResponse | null = null
   private rulesInPrompts: string | null = null
@@ -108,6 +121,7 @@ export class AcpSession extends EventEmitter<AcpSessionEvents> {
     onPermission: StartOptions['onPermission'],
     onQuestion: StartOptions['onQuestion'],
     private processRecord: AgentProcess | null,
+    private readonly onRecord: StartOptions['onRecord'],
     private readonly onStopped: StartOptions['onStopped']
   ) {
     super()
@@ -154,6 +168,14 @@ export class AcpSession extends EventEmitter<AcpSessionEvents> {
         resolve(error)
       })
     })
+    if (platform === 'mac' && processRecord)
+      this.outsideScan = setInterval(() => {
+        this.scanned = this.scanned
+          .then(() => this.recordOutside())
+          .catch((error: unknown) => {
+            console.warn('Scanning the processes of an agent session failed', error)
+          })
+      }, OUTSIDE_SCAN_MS).unref()
     // The whole group, even after the adapter exits, so CLIs it started do not outlive it.
     this.terminated = this.connection.closed.then(() => this.terminate())
     this.watchTermination()
@@ -184,17 +206,18 @@ export class AcpSession extends EventEmitter<AcpSessionEvents> {
       opts.onPermission,
       opts.onQuestion,
       record,
+      opts.onRecord,
       opts.onStopped
     )
     try {
       if (record) {
         // Remembered before the slow start-time read, so a crash during it still leaves the agent to sweep.
-        await opts.onSpawn?.(record)
+        await opts.onRecord?.(record)
         const timed = await withStartTime(record, platform)
         // Once exited, the record may be forgotten already and must not come back.
         if (timed !== record && child.exitCode === null && child.signalCode === null) {
           session.processRecord = timed
-          await opts.onSpawn?.(timed)
+          await opts.onRecord?.(timed)
         }
       }
       return session
@@ -403,8 +426,40 @@ export class AcpSession extends EventEmitter<AcpSessionEvents> {
     return this.terminated
   }
 
+  // Notes processes that left the group while their parent still ties them to it, so a stop after the parent is
+  // gone, or the start-up sweep after a crash, still finds them by pid.
+  private async recordOutside(): Promise<void> {
+    if (!this.processRecord) return
+    let rows
+    try {
+      rows = await loadProcessSnapshot()
+    } catch (error) {
+      if (!this.scanFailing) console.warn('Reading the processes of an agent session failed', error)
+      this.scanFailing = true
+      return
+    }
+    this.scanFailing = false
+    const next = withRecorded(
+      this.processRecord,
+      rows,
+      selectSessionProcesses(rows, this.processRecord, process.pid)
+    )
+    if (next === this.processRecord) return
+    this.processRecord = next
+    await this.onRecord?.(next).catch((error: unknown) => {
+      console.warn('Saving the processes of an agent session failed', error)
+    })
+  }
+
   private async terminate(): Promise<void> {
-    await stopProcessTree(this.child, this.processRecord?.startedAt)
+    clearInterval(this.outsideScan)
+    await this.scanned
+    if (platform === 'mac' && this.processRecord) {
+      await endAgentProcesses(this.processRecord, async (record) => {
+        this.processRecord = record
+        await this.onRecord?.(record)
+      })
+    } else await stopProcessTree(this.child, this.processRecord?.startedAt)
     await this.exitReason
     if (this.processRecord) await this.onStopped?.(this.processRecord)
   }
@@ -443,7 +498,9 @@ export class AcpSession extends EventEmitter<AcpSessionEvents> {
     this.rulesInPrompts = supported ? null : (systemPrompt ?? null)
     return {
       cwd: this.cwd,
-      mcpServers,
+      mcpServers: this.processRecord
+        ? withGroupMarker(mcpServers, this.processRecord.token)
+        : mcpServers,
       _meta: meta,
       ...(systemPrompt !== undefined &&
         supported && {
@@ -456,6 +513,16 @@ export class AcpSession extends EventEmitter<AcpSessionEvents> {
     if (!this.sessionId) throw new Error('No ACP session: call newSession or loadSession first')
     return this.sessionId
   }
+}
+
+// A CLI that trims the environment it gives MCP servers would drop the marker the adapter carries.
+// Codex takes its servers from CODEX_CONFIG instead, where launch.ts forwards the marker with env_vars.
+function withGroupMarker(servers: McpServer[], token: string): McpServer[] {
+  return servers.map((server) =>
+    'command' in server && !server.env.some(({ name }) => name === AGENT_GROUP_MARKER)
+      ? { ...server, env: [...server.env, { name: AGENT_GROUP_MARKER, value: token }] }
+      : server
+  )
 }
 
 export function requestErrorReason(error: RequestError): string {
