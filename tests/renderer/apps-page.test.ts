@@ -53,7 +53,7 @@ it('chooses a space, copies the block, and forgets it when dismissed or remounte
   await change(get(view.container, 'select'), 'second')
   await click(button(view.container, 'Connect the Claude app'))
   expect(connect).toHaveBeenCalledWith('claude', 'second')
-  expect(view.container.textContent).toContain('Disconnect and connect again')
+  expect(view.container.textContent).toContain('disconnect the app and reconnect it')
   expect(get(view.container, 'pre').textContent).toBe('one-time-secret')
   await click(button(view.container, 'Copy setup block'))
   expect(copy).toHaveBeenCalledWith('one-time-secret')
