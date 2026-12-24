@@ -314,9 +314,11 @@ it('says a self-check is running from its start until it ends', async () => {
   expect(service.isRunning()).toBe(false)
   const run = service.run()
   expect(service.isRunning()).toBe(true)
+  const settled = service.settled()
   pending.reject(new Error('stopped'))
-  await expect(run).rejects.toThrow('stopped')
+  await settled
   expect(service.isRunning()).toBe(false)
+  await expect(run).rejects.toThrow('stopped')
 })
 
 it('cancel rethrows only a termination failure of the run in progress', async () => {

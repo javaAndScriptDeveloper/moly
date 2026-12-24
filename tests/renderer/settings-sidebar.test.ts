@@ -256,20 +256,3 @@ it('shows the same bottom row with the version in the main sidebar', async () =>
   await click(button(nav, t('settings.aboutVersion', { version: '0.9.42' })))
   expect(useMoly.getState().settingsView).toBe('about')
 })
-
-it('sends a failed CLI check from its banner to About', async () => {
-  const { CliUpdateBanner } = await import('../../src/renderer/src/components/CliUpdateBanner')
-  apply({
-    type: 'cli-check',
-    check: {
-      current: { claude: '2.2.0', codex: '0.62', grok: null },
-      readErrors: NO_READ_ERRORS,
-      verified: { claude: '2.1.4', codex: '0.62' },
-      state: 'unverified',
-      results: [{ id: 'limit-event', ok: false, detail: 'no event' }]
-    }
-  })
-  const { container } = render(createElement(CliUpdateBanner, { state: sidebarState() }))
-  await click(button(container, t('cliBanner.failed')))
-  expect(useMoly.getState().settingsView).toBe('about')
-})

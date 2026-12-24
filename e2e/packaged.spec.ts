@@ -250,7 +250,7 @@ test('About shows version, build date and changelog', async () => {
     const entry = parseChangelog(readFileSync('CHANGELOG.md', 'utf8'))[0]
     const changelog = page.getByRole('region', { name: t('settings.changelog') })
     await expect(changelog).toContainText(entry.version)
-    await expect(changelog).toContainText(entry.lines[0])
+    await expect(changelog).toContainText(entry.groups[0].changes[0].text)
   })
 })
 

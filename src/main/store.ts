@@ -24,6 +24,7 @@ import { GOAL_COUNTERS, GOAL_STATUSES } from '../shared/goal'
 import { rememberOpenedSession, validSelection } from '../shared/selection'
 import { isPositiveInteger } from '../shared/numbers'
 import { isMacLimit } from '../shared/task-limit'
+import { STAR_SCENES } from '../shared/star-scenes'
 import {
   AGENT_KINDS,
   SKILL_AGENT_ACCESS,
@@ -153,6 +154,9 @@ export function defaultState(): AppState {
     },
     cliVerified: { claude: null, codex: null },
     cliUpdates: { claude: { ...NO_CLI_UPDATE }, codex: { ...NO_CLI_UPDATE } },
+    molyUpdateLater: null,
+    ranRelease: null,
+    githubStar: { starred: false, nextOfferAt: null, shown: [] },
     agentTurns: [],
     grokUsage: [],
     cleanupRuns: [],
@@ -161,7 +165,15 @@ export function defaultState(): AppState {
   }
 }
 
-const NO_CLI_UPDATE: CliUpdate = { checkedAt: null, latest: null, updatedAt: null, failure: null }
+const NO_CLI_UPDATE: CliUpdate = {
+  checkedAt: null,
+  installed: null,
+  latest: null,
+  later: null,
+  untried: false,
+  updatedAt: null,
+  failure: null
+}
 
 const LEGACY_SPACE_COLORS = [0, 7, 8, 6, 3, 9] as const
 
@@ -339,7 +351,19 @@ export function normalizeState(raw: unknown): AppState {
   state.settings.notifications.scheduled ??= true
   state.cliVerified ??= { claude: null, codex: null }
   state.cliUpdates ??= defaultState().cliUpdates
+  for (const update of Object.values(state.cliUpdates)) {
+    update.installed ??= null
+    update.later ??= null
+    update.untried ??= false
+    if (update.failure) update.failure.duringUpdate ??= false
+  }
   state.settings.keepAgentsUpdated ??= true
+  state.molyUpdateLater = null
+  state.ranRelease ??= null
+  state.githubStar ??= defaultState().githubStar
+  state.githubStar.shown = (state.githubStar.shown ?? []).filter((scene) =>
+    oneOf(scene, STAR_SCENES)
+  )
   for (const prompt of state.pendingPrompts) {
     prompt.images ??= []
     prompt.fromSessionId ??= null
@@ -540,15 +564,19 @@ function validCliUpdates(value: unknown): boolean {
 
 function validCliUpdate(value: unknown): boolean {
   if (!isRecord(value)) return false
-  const { checkedAt, latest, updatedAt, failure } = value
+  const { checkedAt, installed, latest, later, untried, updatedAt, failure } = value
   return (
     nullableString(checkedAt) &&
+    optional(installed, nullableString) &&
     nullableString(latest) &&
+    optional(later, nullableString) &&
+    optional(untried, (flag) => typeof flag === 'boolean') &&
     nullableString(updatedAt) &&
     (failure === null ||
       (isRecord(failure) &&
         typeof failure['at'] === 'string' &&
-        typeof failure['reason'] === 'string'))
+        typeof failure['reason'] === 'string' &&
+        optional(failure['duringUpdate'], (flag) => typeof flag === 'boolean')))
   )
 }
 
@@ -672,6 +700,25 @@ function validWork(work: unknown): boolean {
 
 function validDate(value: unknown): boolean {
   return typeof value === 'string' && Number.isFinite(Date.parse(value))
+}
+
+function validRanRelease(value: unknown): boolean {
+  return (
+    value === null ||
+    (isRecord(value) &&
+      typeof value['version'] === 'string' &&
+      nullableString(value['updatedFrom']))
+  )
+}
+
+function validGithubStar(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    typeof value['starred'] === 'boolean' &&
+    (value['nextOfferAt'] === null || validDate(value['nextOfferAt'])) &&
+    // Any names: a newer build may have saved scenes this one lacks, and normalizeState drops them.
+    optional(value['shown'], stringList)
+  )
 }
 
 function validCounts(counts: unknown): boolean {
@@ -1256,6 +1303,8 @@ export function validStateShape(value: unknown): value is Record<string, unknown
     optional(value['lastCleanup'], (run) => run === null || validLegacyCleanupRun(run)) &&
     optional(value['cleanupRuns'], (runs) => Array.isArray(runs) && runs.every(validCleanupRun)) &&
     optional(value['agentOffers'], validAgentOffers) &&
+    optional(value['githubStar'], validGithubStar) &&
+    optional(value['ranRelease'], validRanRelease) &&
     isPositiveInteger(settings['idleReaperMinutes']) &&
     typeof settings['sidebarCollapsed'] === 'boolean' &&
     oneOf(settings['appearance'], APPEARANCES) &&

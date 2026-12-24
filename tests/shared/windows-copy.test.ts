@@ -28,6 +28,9 @@ const MAC_KEYCHAIN =
 const MAC_SLEEP =
   'raised only by the Mac sleep switch; Windows changes its lid action through powercfg'
 
+const MAC_INSTALLER =
+  'raised only when macOS takes over a release; on Windows Moly starts the installer itself'
+
 // English strings that keep their macOS words on Windows, by key or by group.
 const MAC_ONLY: Record<string, string> = {
   'skillBatch.trash': 'the .molylab-trash folder name, the same on both systems',
@@ -60,6 +63,8 @@ const MAC_ONLY: Record<string, string> = {
   'errors.macSleepPromptOpen': MAC_SLEEP,
   'settings.lid.mac': 'shown only for Mac sleep; Windows shows the lid action’s own states',
   folderAccess: 'shown only when macOS refuses an agent a protected folder',
+  'settings.releaseUpdate.reason.systemRefused': MAC_INSTALLER,
+  'settings.releaseUpdate.reason.systemSilent': MAC_INSTALLER,
   'orchestrator.update.packageTimedOut':
     'Moly Lab updates itself on macOS only, signing with codesign'
 }

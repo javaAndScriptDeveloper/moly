@@ -77,7 +77,15 @@ function pidFile(): string {
 }
 
 async function startedPid(file: string): Promise<number> {
-  return vi.waitFor(() => Number(readFileSync(file, 'utf8')), { timeout: 5000, interval: 20 })
+  return vi.waitFor(
+    () => {
+      const pid = Number(readFileSync(file, 'utf8'))
+      // The file exists before its text does, and signalling pid 0 reaches the test's own group.
+      if (pid === 0) throw new Error('The installer has not written its pid yet')
+      return pid
+    },
+    { timeout: 5000, interval: 20 }
+  )
 }
 
 function alive(pid: number): boolean {
@@ -169,8 +177,9 @@ it('says which agent has its installer running', async () => {
   const running = service.install('claude')
   expect(service.installing('claude')).toBe(true)
   expect(service.installing('codex')).toBe(false)
-  await running
+  await service.settled('claude')
   expect(service.installing('claude')).toBe(false)
+  await running
 })
 
 it('runs installers for different agents side by side', async () => {

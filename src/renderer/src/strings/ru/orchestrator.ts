@@ -1031,6 +1031,7 @@ export const orchestrator: Pick<Translation<'ru'>, KeysOf<'orchestrator'>> = {
           'restore-app': 'Возврат прежней версии',
           clean: 'Удаление того, что осталось от обновления'
         },
+        noReason: 'Причина не сохранена.',
         stepFailed: 'Шаг «{step}» не удался: {reason}',
         noWindow: 'Новая версия не открыла окно за {seconds} с.',
         quit: 'Новая версия закрылась, не открыв окно ({detail}).',
@@ -1493,13 +1494,13 @@ export const orchestrator: Pick<Translation<'ru'>, KeysOf<'orchestrator'>> = {
     selfUpdate: {
       title: 'Обновления',
       ready: {
-        one: 'Обновление готово · {count} задача',
-        few: 'Обновление готово · {count} задачи',
-        many: 'Обновление готово · {count} задач'
+        one: 'Версия Moly {version} готова · {count} задача',
+        few: 'Версия Moly {version} готова · {count} задачи',
+        many: 'Версия Moly {version} готова · {count} задач'
       },
       update: 'Обновлять Moly из её собственного проекта',
       updateLine: {
-        on: 'Moly сама устанавливается и перезапускается с работой, которую здесь сливает.',
+        on: 'Moly готовит обновление из работы, которую здесь сливает, и предлагает перезапуск в него. Если не выбрать «Позже», она перезапустится сама после 15 минут тишины.',
         off: 'Moly остаётся как установлена; обновляете её вы.'
       },
       manualOnWindows:

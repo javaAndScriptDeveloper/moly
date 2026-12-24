@@ -5,11 +5,9 @@ import {
   type CliUpdateStatus,
   type UpdatableAgent
 } from '../../shared/types'
-import { dayDateTime } from './format'
+import { dayDateTime, oneLine } from './format'
 import type { GlyphState } from './glyphs'
 import { t } from './strings/t'
-
-const REASON_MAX = 120
 
 export interface CliUpdateOutcome {
   // A failure carries the error glyph beside its text, so it reads without colour.
@@ -39,12 +37,19 @@ export function cliUpdatesView(
       name: t(`accountsPage.vendor.${agent}`),
       versions: t('settings.cliUpdates.versions', {
         installed: installedOf(agent, check),
-        latest: status.updates[agent].latest ?? t('settings.cliUpdates.notChecked')
+        latest: latestOf(status.updates[agent])
       }),
       outcome: outcomeOf(status.updates[agent], status.running.includes(agent))
     })),
     checking: status.running.length > 0
   }
+}
+
+// A native install's channel names no latest version, so a finished check can leave none.
+function latestOf({ latest, installed }: CliUpdate): string {
+  return (
+    latest ?? t(installed ? 'settings.cliUpdates.notReported' : 'settings.cliUpdates.notChecked')
+  )
 }
 
 function installedOf(
@@ -72,10 +77,4 @@ function outcomeOf({ updatedAt, failure }: CliUpdate, running: boolean): CliUpda
       ? t('settings.cliUpdates.updated', { time: dayDateTime(updatedAt) })
       : t('settings.cliUpdates.neverUpdated')
   }
-}
-
-// An npm or brew error can run to many lines; the row shows the first and cuts it at REASON_MAX.
-function oneLine(reason: string): string {
-  const first = reason.trim().split(/\r?\n/, 1)[0]?.trim() ?? ''
-  return first.length > REASON_MAX ? `${first.slice(0, REASON_MAX - 1).trimEnd()}…` : first
 }

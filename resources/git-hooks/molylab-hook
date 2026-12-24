@@ -47,6 +47,10 @@ elif [ "$name" = reference-transaction ] && [ "${1:-}" = prepared ] && in_task_r
     exit 1
   done < "$buffer"
 fi
+# git init runs this hook for the first HEAD, before the folder is a repository git can read.
+if [ "$name" = reference-transaction ] && [ -n "${GIT_DIR:-}" ] && [ ! -e "$GIT_DIR/HEAD" ] && [ ! -L "$GIT_DIR/HEAD" ]; then
+  exit 0
+fi
 if orig=$(env -u GIT_CONFIG_COUNT -u GIT_CONFIG_PARAMETERS git config --type=path --get core.hooksPath); then
   case "$orig" in
     /*|[A-Za-z]:[\\/]*) ;;

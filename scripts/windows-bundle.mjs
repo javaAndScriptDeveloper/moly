@@ -15,6 +15,7 @@ export const REQUIRED_APP_FILES = [
   'out/main/build.json',
   'out/main/guard-policy.js',
   'out/main/lid-watchdog.js',
+  'resources/app-update.yml',
   'node_modules/@agentclientprotocol/claude-agent-acp/dist/index.js',
   'node_modules/@agentclientprotocol/codex-acp/dist/index.js'
 ]

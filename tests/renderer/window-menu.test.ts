@@ -64,7 +64,7 @@ it.each([true, false])('on Windows each menu row runs its action once (rail: %s)
   )
 })
 
-it('shows the Settings shortcut as text and Go back only in a packaged app', async () => {
+it('shows the Settings shortcut as text and Go back only where Moly can go back', async () => {
   const { container } = await openMenu(false, true)
   await click(button(container, t('menu.label')))
   const rows = [...container.querySelectorAll('[role=menuitem]')].map((row) => row.textContent)

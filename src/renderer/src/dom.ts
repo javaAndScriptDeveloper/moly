@@ -15,3 +15,8 @@ export function isTextEntry(target: EventTarget | null): boolean {
       target.closest('input, textarea, select, [role="textbox"]') !== null)
   )
 }
+
+// The CSS rule that stops animations under reduced motion does not reach element.animate.
+export function reducedMotion(): boolean {
+  return matchMedia('(prefers-reduced-motion: reduce)').matches
+}

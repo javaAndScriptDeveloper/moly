@@ -1,0 +1,1151 @@
+/* The colours of Moly's art, the same in both themes. */
+:root {
+  --star-ink: #2b3142;
+  --star-gold: #f7c64b;
+  --star-lavender: #a492d3;
+  --star-lavender-deep: #8775c8;
+  --star-lavender-pale: #c6b1e3;
+  --star-spring: cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+/* Not clipped: the stars of a burst fly over its edges. */
+.star-dialog {
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  overflow: visible;
+  animation: star-pop 0.5s var(--star-spring) both;
+}
+.star-dialog::backdrop {
+  background: var(--scrim);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .star-dialog::backdrop {
+    animation: fadein 0.25s var(--ease) both;
+  }
+}
+.star-dialog.is-leaving {
+  pointer-events: none;
+  animation: star-leave 0.28s var(--ease) both;
+}
+.star-dialog.is-leaving::backdrop {
+  animation: star-fade-out 0.28s var(--ease) both;
+}
+.star-panel {
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - var(--star-outside, 32px));
+  border-radius: 14px;
+  background: var(--bg);
+  box-shadow: var(--pop-shadow);
+  overflow: hidden;
+}
+
+.star-text {
+  min-width: 0;
+  max-height: calc(100vh - var(--star-outside, 32px));
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+.star-text h2 {
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.star-text h2 + p {
+  color: var(--muted);
+  text-wrap: balance;
+}
+.star-give {
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 38px;
+  margin-top: 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  transition:
+    background-color 0.14s var(--ease),
+    scale 0.14s var(--ease);
+}
+.star-give:active {
+  scale: 0.97;
+}
+.star-give svg {
+  width: 17px;
+  height: 17px;
+  overflow: visible;
+  transition:
+    rotate 0.5s var(--star-spring),
+    scale 0.5s var(--star-spring);
+}
+.star-give:enabled:hover svg {
+  rotate: 72deg;
+  scale: 1.15;
+}
+.star-give path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.17;
+  stroke-linejoin: round;
+}
+.is-given .star-give {
+  border-color: transparent;
+  background: var(--fill-2);
+  color: var(--fg);
+  opacity: 1;
+}
+.is-given .star-give path {
+  fill: var(--star-gold);
+  stroke: var(--star-gold);
+}
+.star-accounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 10px;
+}
+.star-accounts label {
+  position: relative;
+  min-width: 0;
+}
+.star-accounts input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.star-accounts span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 24px;
+  padding: 2px 9px;
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.star-accounts span::before {
+  content: '';
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--faint);
+}
+.star-accounts input:checked + span {
+  background: var(--fill-2);
+  color: var(--fg);
+}
+.star-accounts input:checked + span::before {
+  box-shadow: inset 0 0 0 3px var(--fg);
+}
+.star-accounts input:focus-visible + span {
+  outline: 2px solid var(--focus);
+}
+.star-from {
+  margin-top: 10px;
+  padding-block: 3px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 18px;
+}
+.star-later {
+  margin-top: 8px;
+}
+
+.star-piece {
+  position: absolute;
+  z-index: 1;
+  overflow: visible;
+  pointer-events: none;
+}
+.star-piece path {
+  fill: var(--star-gold);
+  stroke: var(--star-ink);
+  stroke-width: 0.16;
+  stroke-linejoin: round;
+}
+
+.star-moly {
+  display: block;
+  overflow: visible;
+}
+.star-moly * {
+  transform-box: view-box;
+}
+.star-moly-head {
+  transform-origin: 64px 78px;
+  transition: transform 0.35s var(--star-spring);
+}
+.star-moly-ear-left {
+  transform-origin: 44px 32px;
+  transition: transform 0.4s var(--star-spring);
+}
+.star-moly-ear-right {
+  transform-origin: 84px 32px;
+  transition: transform 0.4s var(--star-spring);
+}
+.star-moly-bow {
+  transform-origin: 64px 26px;
+  animation: star-bow 3.4s ease-in-out infinite;
+}
+.star-moly-look {
+  transform: translate(calc(var(--star-look-x, 0) * 3px), calc(var(--star-look-y, 0) * 2.4px));
+  transition: transform 0.18s ease-out;
+}
+.star-moly-lids {
+  transform-origin: 64px 51px;
+  animation: star-blink 4.2s infinite;
+}
+.star-moly.is-hopeful .star-moly-ear-left {
+  transform: rotate(14deg);
+}
+.star-moly.is-hopeful .star-moly-ear-right {
+  transform: rotate(-14deg);
+}
+.star-moly.is-sad .star-moly-ear-left {
+  transform: rotate(-7deg) translateY(4px);
+}
+.star-moly.is-sad .star-moly-ear-right {
+  transform: rotate(7deg) translateY(4px);
+}
+.star-moly.is-sad .star-moly-head {
+  transform: translateY(5px) rotate(-5deg);
+}
+.star-moly.is-sad .star-moly-look {
+  transform: translate(0, 3px);
+}
+.star-moly.is-joy .star-moly-ear-left {
+  animation: star-flap-left 0.32s ease-in-out 5 alternate;
+}
+.star-moly.is-joy .star-moly-ear-right {
+  animation: star-flap-right 0.32s ease-in-out 5 alternate;
+}
+
+.star-medal .star-panel {
+  display: flex;
+  width: 560px;
+}
+.star-medal-art {
+  position: relative;
+  flex: none;
+  width: 250px;
+  min-height: 286px;
+  background: var(--star-lavender);
+  overflow: hidden;
+}
+.star-medal-rays {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: 640px;
+  height: 640px;
+  margin: -320px;
+  background: repeating-conic-gradient(var(--star-lavender-deep) 0 12deg, transparent 12deg 24deg);
+  opacity: 0.55;
+  animation: star-turn 26s linear infinite;
+  transition: opacity 0.4s;
+}
+.star-medal-wiggle {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+  animation: star-wiggle 3.2s 0.8s infinite;
+}
+.star-medal .star-moly {
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  width: 290px;
+  margin-left: -145px;
+}
+.star-medal-slot,
+.star-medal-pin {
+  stroke: var(--star-ink);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.star-medal-slot {
+  fill: #fff;
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2.4;
+  animation: star-slot 1s ease-in-out infinite alternate;
+}
+.star-medal-pin {
+  fill: var(--star-gold);
+  stroke-width: 2.4;
+  opacity: 0;
+}
+.star-medal .star-text {
+  flex: 1;
+  align-self: center;
+  padding: 24px 26px;
+}
+.star-medal h2 {
+  font-size: 21px;
+  line-height: 1.18;
+}
+.star-medal h2 + p {
+  margin-top: 8px;
+}
+.star-medal .star-later {
+  margin-left: -11px;
+}
+.star-medal.is-given .star-medal-slot {
+  animation: none;
+  opacity: 0;
+}
+/* The opacity is set here as well: under reduced motion the stamp never plays. */
+.star-medal.is-given .star-medal-pin {
+  opacity: 1;
+  animation: star-stamp 0.45s 0.1s cubic-bezier(0.6, 0, 0.9, 0.5) both;
+}
+.star-medal.is-given .star-medal-art {
+  animation: star-thud 0.3s 0.53s;
+}
+.star-medal.is-given .star-medal-rays {
+  opacity: 1;
+  animation-duration: 7s;
+}
+.star-medal.is-given .star-medal-wiggle {
+  animation: star-wag 0.17s 0.55s 10 alternate ease-in-out;
+}
+
+:is(.star-catch, .star-sky, .star-peek) .star-text {
+  text-align: center;
+}
+:is(.star-catch, .star-sky, .star-peek) h2 {
+  font-size: 17px;
+  line-height: 1.25;
+}
+:is(.star-catch, .star-sky, .star-peek) h2 + p {
+  margin-top: 5px;
+}
+:is(.star-catch, .star-sky, .star-peek) .star-accounts {
+  justify-content: center;
+}
+
+/* The art stands over the text, which scrolls when the window is too low for both. */
+.star-catch .star-panel,
+.star-sky .star-panel {
+  display: flex;
+  flex-direction: column;
+}
+.star-catch-art,
+.star-sky-art {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+}
+:is(.star-catch, .star-sky) .star-text {
+  padding: 18px 22px 20px;
+}
+
+.star-catch .star-panel {
+  width: 360px;
+}
+.star-catch-art {
+  height: 248px;
+  background: linear-gradient(
+    var(--star-lavender-deep),
+    var(--star-lavender) 55%,
+    var(--star-lavender-pale)
+  );
+}
+.star-catch-hill {
+  position: absolute;
+  left: -40px;
+  right: -40px;
+  bottom: -78px;
+  height: 110px;
+  border-radius: 50%;
+  background: #e9def6;
+}
+.star-catch-hop {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+  translate: calc(var(--star-look-x, 0) * 46px) 0;
+  animation: star-hop 2.3s 0.7s infinite;
+  transition: translate 0.5s var(--ease);
+}
+/* She looks up at the star wherever the pointer is. */
+.star-catch .star-moly {
+  --star-look-y: -0.9;
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 176px;
+  margin-left: -88px;
+}
+.star-moly-paws {
+  animation: star-grab 0.5s ease-in-out infinite alternate;
+}
+.star-catch-string {
+  position: absolute;
+  left: 50%;
+  top: -10px;
+  transform-origin: 0 0;
+  translate: calc(var(--star-look-x, 0) * 78px) 0;
+  animation: star-swing 2.3s ease-in-out infinite alternate;
+  transition: translate 0.28s ease-out;
+}
+.star-catch-string i {
+  position: absolute;
+  left: -1px;
+  top: 0;
+  width: 2px;
+  height: 44px;
+  background: var(--star-ink);
+  transition: height 0.2s;
+}
+.star-catch-string .star-piece {
+  --star-to-paws: 177px;
+  left: -23px;
+  top: 36px;
+  width: 46px;
+  height: 46px;
+}
+.star-catch-sparkle {
+  position: absolute;
+  background: #fff;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  animation: star-twinkle 2.2s infinite;
+}
+.star-catch.is-given .star-catch-art {
+  --star-look-x: 0;
+}
+.star-catch.is-given .star-catch-hop {
+  animation: star-cheer 0.5s 0.55s var(--ease) 3;
+}
+.star-catch.is-given .star-catch-string {
+  animation: none;
+}
+.star-catch.is-given .star-catch-string i {
+  height: 0;
+}
+.star-catch.is-given .star-catch-string .star-piece {
+  transform: translateY(var(--star-to-paws));
+  animation: star-drop 0.48s cubic-bezier(0.5, 0, 0.9, 0.6);
+}
+
+.star-sky .star-panel {
+  width: 440px;
+}
+.star-sky-art {
+  height: 262px;
+  background: radial-gradient(120% 90% at 50% 110%, #5b4c9c, #2d2660 48%, #1b1738);
+}
+.star-sky-moly {
+  position: absolute;
+  left: 50%;
+  top: 42px;
+  width: 252px;
+  margin-left: -126px;
+  overflow: visible;
+}
+.star-sky .star-moly {
+  opacity: 0;
+}
+.star-sky :is(.star-moly, .star-sky-map) {
+  transition: opacity 0.7s;
+}
+/* Drawn at rest: the animation hides the line first, and reduced motion never plays it. */
+.star-sky-line {
+  fill: none;
+  stroke: #cfc3f2;
+  stroke-width: 0.75;
+  stroke-dasharray: 1;
+  animation: star-draw 0.9s ease-in-out both;
+}
+.star-sky-dot,
+.star-sky-slot,
+.star-sky-flash {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.star-sky-dot {
+  fill: #fff;
+  animation: star-dot 0.5s var(--star-spring) both;
+}
+.star-sky-slot {
+  fill: rgb(247 198 75 / 0.12);
+  stroke: var(--star-gold);
+  stroke-width: 1;
+  stroke-dasharray: 2.2 1.8;
+  stroke-linejoin: round;
+  animation: star-slot 1.3s 1.9s ease-in-out infinite alternate both;
+}
+.star-sky-flash {
+  fill: none;
+  stroke: var(--star-gold);
+  opacity: 0;
+}
+.star-sky-far {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #fff;
+  animation: star-twinkle 3s infinite;
+}
+.star-sky-shooting {
+  position: absolute;
+  left: 8%;
+  top: 10%;
+  width: 70px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, #fff);
+  rotate: 24deg;
+  opacity: 0;
+  animation: star-shoot 5s 2.4s infinite;
+}
+.star-sky-moly.is-lit .star-moly {
+  opacity: 1;
+}
+.star-sky-moly.is-lit .star-sky-map {
+  opacity: 0;
+}
+.star-sky.is-given .star-sky-slot {
+  animation: none;
+  opacity: 0;
+}
+.star-sky-moly.is-lit .star-sky-flash {
+  animation: star-ring 0.8s ease-out;
+}
+
+/* Over the update card, or beside it when the window is too low for both. With no room there either
+   the card gives up its height and its text scrolls. */
+.star-card {
+  position: fixed;
+  z-index: 30;
+  top: 60px;
+  right: calc(var(--card-side) + var(--star-gap));
+  bottom: calc(max(var(--card-floor), anchor(--update-card top, 0px)) + var(--star-gap));
+  position-try-fallbacks: --star-beside-update, --star-low;
+  color: var(--fg);
+  pointer-events: none;
+}
+/* Out of reach of Tab too while the preview covers it. */
+.window-frame:has([data-preview-full]) .star-card {
+  visibility: hidden;
+}
+@position-try --star-beside-update {
+  right: calc(anchor(--update-card left, var(--card-side)) + var(--star-gap));
+  bottom: calc(var(--card-floor) + var(--star-gap));
+}
+@position-try --star-low {
+  min-height: 0;
+}
+.star-card.is-leaving {
+  animation: star-leave 0.28s var(--ease) both;
+}
+.star-card .star-panel {
+  max-height: none;
+  box-shadow:
+    var(--pop-shadow),
+    0 0 0 1px var(--line-strong);
+  pointer-events: auto;
+}
+.star-card.is-leaving .star-panel {
+  pointer-events: none;
+}
+.star-card .star-text {
+  max-height: 100%;
+}
+.star-card .star-accounts {
+  margin-left: -4px;
+}
+
+.star-fall {
+  --star-gap: 16px;
+  align-self: end;
+  display: flex;
+  width: 312px;
+  min-height: min-content;
+  max-height: stretch;
+}
+.star-fall .star-panel {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 8px 10px 14px;
+  border-radius: 12px;
+  transform-origin: 14% 40%;
+  animation: star-unfold 0.55s 1s var(--star-spring) both;
+}
+.star-fall-nest {
+  position: relative;
+  flex: none;
+  width: 74px;
+  height: 74px;
+  border-radius: 10px;
+  background: linear-gradient(var(--star-lavender-deep), var(--star-lavender-pale));
+  overflow: hidden;
+}
+.star-fall .star-moly {
+  --star-look-y: -1;
+  position: absolute;
+  left: -5px;
+  bottom: -6px;
+  width: 84px;
+}
+/* The padding keeps focus rings and the account row inside the scrolling box. */
+.star-fall .star-text {
+  flex: 1;
+  padding: 4px;
+}
+.star-fall h2 {
+  font-size: 14px;
+  line-height: 1.25;
+}
+.star-fall h2 + p {
+  margin-top: 2px;
+  font-size: 12px;
+}
+.star-fall :is(.star-accounts, .star-from) {
+  margin-top: 8px;
+}
+.star-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 9px;
+}
+.star-fall .star-give {
+  width: auto;
+  height: 28px;
+  gap: 6px;
+  margin: 0;
+  padding: 0 9px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+.star-fall .star-later {
+  margin: 0;
+  padding: 0 6px;
+}
+.star-fall-star {
+  left: 36px;
+  top: -24px;
+  width: 44px;
+  height: 44px;
+  animation:
+    star-land 0.7s 1s var(--star-spring) both,
+    star-bob 1.5s 1.8s ease-in-out infinite alternate;
+}
+.star-fall::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  left: 38px;
+  top: -22px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--star-gold);
+  opacity: 0;
+  animation: star-halo 2.4s 1.1s ease-out infinite;
+}
+.star-fall.is-given::before {
+  animation: none;
+}
+/* Out of the window from any height, also at rest under reduced motion. */
+.star-fall.is-given .star-fall-star {
+  transform: translateY(-100vh) rotate(540deg) scale(0.5);
+  animation: star-launch 0.75s cubic-bezier(0.5, -0.3, 0.8, 0.6);
+}
+
+/* Moly leans out from behind the right and the bottom edge of this box; her text lies 138px over the
+   bottom one, or lower when the window leaves less. */
+.star-corner {
+  --star-gap: 0px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  width: 496px;
+  min-height: 310px;
+}
+.star-corner::after {
+  content: '';
+  flex: 0 1000 138px;
+}
+.star-corner .star-panel {
+  position: relative;
+  display: flex;
+  width: 270px;
+  min-height: 0;
+  overflow: visible;
+  transform-origin: 100% 60%;
+  animation: star-unfold 0.45s 0.95s var(--star-spring) both;
+}
+.star-corner .star-panel::after {
+  content: '';
+  position: absolute;
+  right: -8px;
+  top: 62%;
+  width: 16px;
+  height: 16px;
+  background: var(--bg);
+  rotate: 45deg;
+  box-shadow: 1px -1px 0 var(--line-strong);
+}
+.star-corner .star-text {
+  flex: 1;
+  padding: 15px 17px 13px;
+}
+.star-corner h2 {
+  font-size: 15px;
+  line-height: 1.25;
+}
+.star-corner h2 + p {
+  margin-top: 5px;
+}
+.star-corner .star-give {
+  height: 32px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+.star-corner .star-later {
+  margin: 6px 0 0 -11px;
+}
+.star-corner-edge {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(-100vh 0 0 -100vw);
+}
+.star-corner-lean {
+  position: absolute;
+  right: -58px;
+  bottom: -12px;
+  width: 250px;
+  animation: star-lean 0.8s 0.35s var(--star-spring) both;
+}
+.star-corner-knock {
+  rotate: -16deg;
+  transform-origin: 70% 100%;
+  animation: star-knock 5s 2.2s infinite;
+}
+.star-corner .star-moly {
+  --star-look-x: -1;
+}
+.star-corner-wave {
+  transform-origin: 28px 110px;
+  animation: star-wave 1.1s 1s ease-in-out infinite alternate;
+}
+.star-corner-star {
+  fill: var(--star-gold);
+  stroke: var(--star-ink);
+  stroke-width: 3;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+/* Two animations, so that the first one ends, and the star bursts, at the top of the toss. */
+.star-corner.is-given .star-corner-star {
+  animation:
+    star-toss-up 0.5s var(--ease),
+    star-toss-down 0.6s 0.5s var(--ease);
+}
+.star-corner.is-given .star-corner-knock {
+  animation: star-wag 0.16s 10 alternate ease-in-out;
+}
+
+/* Moly and the held star rise 204px over the panel, which moves down when the window is too low for
+   them. The last 16px of what is outside the panel stay free under it. */
+.star-peek {
+  --star-above: 204px;
+  --star-outside: calc(var(--star-above) + 16px);
+  margin-block: 0;
+  translate: 0 max(var(--star-above), 56vh - 50%);
+}
+.star-peek .star-panel {
+  width: 330px;
+}
+.star-peek .star-text {
+  padding: 26px 22px 20px;
+}
+.star-peek-behind {
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: -134px;
+  width: 190px;
+  margin-left: -95px;
+  animation: star-rise 0.75s 0.3s var(--star-spring) both;
+  transition: translate 0.4s var(--ease);
+}
+.star-peek-behind:has(.is-sad) {
+  translate: 0 46px;
+}
+.star-peek-tilt {
+  transform-origin: 50% 90%;
+  animation: star-tilt 4.6s 1.2s ease-in-out infinite;
+}
+.star-peek-paws {
+  position: absolute;
+  left: 50%;
+  top: -13px;
+  width: 150px;
+  margin-left: -75px;
+  overflow: visible;
+  pointer-events: none;
+  animation: star-paws 0.35s 0.8s var(--star-spring) both;
+}
+.star-peek-held {
+  left: 50%;
+  top: -196px;
+  width: 62px;
+  margin-left: -31px;
+  opacity: 0;
+}
+.star-peek-held.is-caught {
+  opacity: 1;
+  animation: star-held 1.6s ease-in-out infinite alternate;
+}
+.star-peek.is-given .star-peek-behind {
+  animation: star-leap 0.8s var(--ease) both;
+}
+.star-peek.is-given .star-peek-tilt {
+  animation: star-wag 0.16s 8 alternate ease-in-out;
+}
+
+@keyframes star-pop {
+  from {
+    opacity: 0;
+    scale: 0.86;
+  }
+}
+@keyframes star-leave {
+  to {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+@keyframes star-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes star-bow {
+  0%,
+  86%,
+  100% {
+    transform: rotate(0);
+  }
+  89% {
+    transform: rotate(9deg);
+  }
+  92% {
+    transform: rotate(-7deg);
+  }
+  96% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes star-blink {
+  0%,
+  44%,
+  48%,
+  93%,
+  97%,
+  100% {
+    transform: scaleY(1);
+  }
+  46%,
+  95% {
+    transform: scaleY(0.08);
+  }
+}
+@keyframes star-flap-left {
+  to {
+    transform: rotate(24deg);
+  }
+}
+@keyframes star-flap-right {
+  to {
+    transform: rotate(-24deg);
+  }
+}
+@keyframes star-slot {
+  from {
+    scale: 0.86;
+    opacity: 0.65;
+  }
+  to {
+    scale: 1.16;
+    opacity: 1;
+  }
+}
+@keyframes star-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes star-wiggle {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0);
+  }
+  64%,
+  72%,
+  80% {
+    transform: rotate(-2.6deg);
+  }
+  68%,
+  76%,
+  84% {
+    transform: rotate(2.6deg);
+  }
+}
+@keyframes star-wag {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+@keyframes star-stamp {
+  from {
+    opacity: 0;
+    scale: 6;
+    rotate: -50deg;
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+    rotate: 0deg;
+  }
+}
+@keyframes star-thud {
+  25% {
+    transform: translate(-4px, 5px);
+  }
+  50% {
+    transform: translate(4px, -3px);
+  }
+  75% {
+    transform: translate(-2px, 2px);
+  }
+}
+@keyframes star-rise {
+  from {
+    transform: translateY(140px);
+  }
+}
+@keyframes star-paws {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+@keyframes star-tilt {
+  0%,
+  30%,
+  100% {
+    transform: rotate(0);
+  }
+  38%,
+  62% {
+    transform: rotate(-7deg);
+  }
+  70%,
+  92% {
+    transform: rotate(6deg);
+  }
+}
+@keyframes star-leap {
+  0%,
+  100% {
+    transform: none;
+  }
+  35% {
+    transform: translateY(-34px);
+  }
+  70% {
+    transform: translateY(4px);
+  }
+}
+@keyframes star-held {
+  from {
+    transform: rotate(-9deg) translateY(2px);
+  }
+  to {
+    transform: rotate(9deg) translateY(-4px);
+  }
+}
+@keyframes star-hop {
+  0%,
+  40%,
+  84%,
+  100% {
+    transform: none;
+  }
+  48% {
+    transform: scale(1.07, 0.9);
+  }
+  62% {
+    transform: translateY(-30px) scale(0.95, 1.06);
+  }
+  76% {
+    transform: scale(1.06, 0.93);
+  }
+}
+@keyframes star-cheer {
+  40% {
+    transform: translateY(-18px);
+  }
+}
+@keyframes star-grab {
+  from {
+    transform: translateY(3px);
+  }
+  to {
+    transform: translateY(-3px);
+  }
+}
+@keyframes star-swing {
+  from {
+    transform: rotate(13deg);
+  }
+  to {
+    transform: rotate(-13deg);
+  }
+}
+@keyframes star-drop {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateY(var(--star-to-paws)) rotate(360deg);
+  }
+}
+@keyframes star-twinkle {
+  0%,
+  100% {
+    scale: 0.3;
+    opacity: 0.3;
+  }
+  50% {
+    scale: 1;
+    opacity: 1;
+  }
+}
+@keyframes star-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes star-dot {
+  from {
+    scale: 0;
+  }
+}
+@keyframes star-ring {
+  from {
+    opacity: 1;
+  }
+  to {
+    scale: 16;
+  }
+}
+@keyframes star-shoot {
+  3% {
+    opacity: 1;
+  }
+  12%,
+  100% {
+    opacity: 0;
+    translate: 230px 102px;
+  }
+}
+@keyframes star-unfold {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+}
+@keyframes star-land {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(1.7);
+  }
+}
+@keyframes star-bob {
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    transform: translateY(-5px) rotate(8deg);
+  }
+}
+@keyframes star-halo {
+  0% {
+    opacity: 0.9;
+    scale: 0.8;
+  }
+  60%,
+  100% {
+    opacity: 0;
+    scale: 2.5;
+  }
+}
+@keyframes star-launch {
+  from {
+    transform: none;
+  }
+}
+@keyframes star-lean {
+  from {
+    transform: translate(150px, 240px) rotate(30deg);
+  }
+}
+@keyframes star-knock {
+  0%,
+  12%,
+  100% {
+    transform: none;
+  }
+  3%,
+  9% {
+    transform: translateX(-12px) rotate(-5deg);
+  }
+  6% {
+    transform: translateX(3px);
+  }
+}
+@keyframes star-wave {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+@keyframes star-toss-up {
+  to {
+    transform: translateY(-64px) rotate(360deg) scale(1.3);
+  }
+}
+@keyframes star-toss-down {
+  from {
+    transform: translateY(-64px) rotate(360deg) scale(1.3);
+  }
+  to {
+    transform: rotate(720deg);
+  }
+}

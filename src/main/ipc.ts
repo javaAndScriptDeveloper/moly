@@ -1,6 +1,7 @@
 import { randomBytes, randomUUID } from 'node:crypto'
 import { connect, disconnect } from './outside-apps/connections'
 import { connectionSnippet } from './outside-apps/snippet'
+import type { ReleaseUpdates } from './self-update/release-updates'
 import { paths } from './paths'
 import { app, BrowserWindow, clipboard, dialog, ipcMain, shell } from 'electron'
 import { openFolderLogged } from './open-log'
@@ -45,6 +46,7 @@ import { setOverrides } from '../shared/overrides'
 import type {
   AppState,
   CliUpdateStatus,
+  ReadyUpdate,
   InstalledPlugin,
   McpImportSkip,
   MolyApi,
@@ -56,6 +58,7 @@ import { t } from '../renderer/src/strings/t'
 import { askAccessAgain, openAccessSettings } from './folder-access/access-actions'
 import { responsibleBundleId } from './folder-access/refusal-watch'
 import type { AccountService } from './accounts/account-service'
+import type { GithubStar } from './github-star'
 import type { SessionManager } from './agents/session-manager'
 import type { Scheduler } from './schedules/scheduler'
 import { cleanAmbientEnv } from './env-hygiene'
@@ -194,11 +197,14 @@ export interface IpcDeps {
   softRestart: () => Promise<void>
   quitApp: () => void
   goBack: (() => Promise<void>) | null
+  release: boolean
   // Puts Windows' lid action or Mac sleep back now; a no-op while Moly holds neither.
   putLidBack: () => void
   sleepSwitch: SleepSwitch
-  installedVersion: () => boolean
-  readyUpdateTasks: () => number | null
+  installedVersion: () => string | null
+  readyUpdate: () => ReadyUpdate | null
+  releaseUpdates: ReleaseUpdates | null
+  retryMolyUpdate: () => Promise<void>
   setUnsentDraft: (present: boolean) => void
   skillAgents: Pick<SkillAgentTools, 'pending' | 'resolve'>
   skills: ReturnType<typeof placementService>
@@ -225,6 +231,7 @@ export interface IpcDeps {
   manager: SessionManager
   scheduler: Pick<Scheduler, 'save' | 'remove' | 'resume' | 'runNow'>
   accounts: AccountService
+  githubStar: GithubStar
   cliCheck: CliCheckService
   cliInstall: CliInstallService
   cliUpdater: CliUpdater | null
@@ -261,11 +268,14 @@ function molyHandlers({
   softRestart,
   quitApp,
   goBack,
+  release,
   putLidBack,
   sleepSwitch,
   diagnostics,
   installedVersion,
-  readyUpdateTasks,
+  readyUpdate,
+  releaseUpdates,
+  retryMolyUpdate,
   setUnsentDraft,
   skillAgents,
   skills,
@@ -291,6 +301,7 @@ function molyHandlers({
   manager,
   scheduler,
   accounts,
+  githubStar,
   cliCheck,
   cliInstall,
   cliUpdater,
@@ -369,7 +380,11 @@ function molyHandlers({
     if (failures.length > 0) throw new Error(failures.join('\n'))
   }
   // No updater runs under a test's fake agent: what is saved is all there is.
-  const savedUpdates = (): CliUpdateStatus => ({ updates: store.get().cliUpdates, running: [] })
+  const savedUpdates = (): CliUpdateStatus => ({
+    updates: store.get().cliUpdates,
+    running: [],
+    updating: []
+  })
   const tidyKept = tidyKeptStore({ file: paths.tidyKeptFile, now: Date.now })
   return {
     ...skills.api,
@@ -590,7 +605,20 @@ function molyHandlers({
       await goBack()
     },
     installedVersion,
-    readyUpdateTasks,
+    readyUpdate,
+    releaseUpdate: async () => releaseUpdates?.current ?? null,
+    checkReleaseUpdate: async () => releaseUpdates?.check('author'),
+    retryMolyUpdate,
+    postponeMolyUpdate: async (offer) => {
+      store.update((state) => {
+        state.molyUpdateLater = offer
+      })
+    },
+    closeMolyUpdatedCard: async () => {
+      store.update((state) => {
+        if (state.ranRelease) state.ranRelease.updatedFrom = null
+      })
+    },
     setUnsentDraft: async (present) => setUnsentDraft(present),
     setOutsideAppsEnabled: (enabled) =>
       changeOutsideApps(async () => {
@@ -693,6 +721,7 @@ function molyHandlers({
     getAbout: () => ({
       version: app.getVersion(),
       canGoBack: goBack !== null,
+      release,
       builtAt: __BUILT_AT__,
       changelog: __CHANGELOG__
     }),
@@ -969,6 +998,8 @@ function molyHandlers({
     runSelfCheck: () => cliCheck.run(),
     getCliUpdates: async () => cliUpdater?.status() ?? savedUpdates(),
     checkCliUpdates: async () => cliUpdater?.checkNow() ?? savedUpdates(),
+    updateCli: async (agent) => cliUpdater?.updateNow(agent) ?? savedUpdates(),
+    postponeCliUpdate: async (agent) => cliUpdater?.postpone(agent),
     installCli: (agent) => cliInstall.install(agent),
     rememberSelection: (selection) => store.rememberSelection(selection),
     forgetOpenedChat: (sessionId) => store.forgetOpenedChat(sessionId),
@@ -1010,6 +1041,9 @@ function molyHandlers({
       }
     },
     checkAccounts: () => accounts.checkHealth(),
+    offerStar: () => githubStar.offer(),
+    starShown: async (scene) => githubStar.shown(scene),
+    giveStar: (accountId) => githubStar.give(accountId),
     getPins: (sessionId) => pins.state(sessionId),
     setFrontendOpen: (sessionId, open) => pins.setOpen(sessionId, open),
     setPickerMode: (sessionId, mode) => pins.setMode(sessionId, mode),

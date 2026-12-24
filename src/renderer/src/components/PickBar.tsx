@@ -43,7 +43,7 @@ export function PickBar({
   return (
     <>
       {count > 0 && (
-        <div className="flex shrink-0 items-center gap-2.5 border-t border-line-strong bg-bg-well py-2 pr-5 pl-6">
+        <div className="pick-bar flex shrink-0 items-center gap-2.5 border-t border-line-strong bg-bg-well py-2 pr-5 pl-6">
           <button type="button" className="btn btn-primary" onClick={() => setReplying(true)}>
             <Reply aria-hidden />
             {plural('board.bulk.replyTo', count)}

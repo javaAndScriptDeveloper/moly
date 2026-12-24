@@ -28,20 +28,24 @@ interface Deps {
   env: () => Promise<NodeJS.ProcessEnv>
   prepare: (job: UpdateJob) => Promise<Preparation>
   report: (message: string) => void
-  // The count of tasks the update ready brings; null once none is ready.
-  offered: (tasks: number | null) => void
+  // The update ready, or what it brings, changed.
+  offered: () => void
+}
+
+export interface PreparedUpdate {
+  commit: string
+  // The merged tasks it brings.
+  tasks: number
 }
 
 // offer-only: at the first sight of a project after a run other than green, which was logged
 // before the restart; only an update prepared then is offered, and nothing is logged.
 type Look = 'prepare' | 'offer-only'
 
-interface Offer {
+interface Offer extends PreparedUpdate {
   projectId: string
-  commit: string
   // The commits the update has that the running app lacks, to count its tasks again as they change.
   brought: ReadonlySet<string>
-  tasks: number
 }
 
 const COMMIT_FOLDER = /^[0-9a-f]{40}$/
@@ -58,12 +62,8 @@ export class UpdatePreparer {
 
   constructor(private readonly d: Deps) {}
 
-  get readyTasks(): number | null {
-    return this.offer?.tasks ?? null
-  }
-
-  get readyCommit(): string | null {
-    return this.offer?.commit ?? null
+  get ready(): PreparedUpdate | null {
+    return this.offer && { commit: this.offer.commit, tasks: this.offer.tasks }
   }
 
   // At the first sight of a project a green run is prepared, as one a quit left unprepared; any
@@ -145,20 +145,20 @@ export class UpdatePreparer {
     const tasks = tasksIn(this.d.orchestrators.get(projectId).tasks, brought)
     if (this.offer?.commit === newest && this.offer.tasks === tasks) return
     this.offer = { projectId, commit: newest, brought, tasks }
-    this.d.offered(tasks)
+    this.d.offered()
   }
 
   private recount(offer: Offer, state: OrchestratorState): void {
     const tasks = tasksIn(state.tasks, offer.brought)
     if (tasks === offer.tasks) return
     this.offer = { ...offer, tasks }
-    this.d.offered(tasks)
+    this.d.offered()
   }
 
   private withdraw(projectId: string): void {
     if (this.offer?.projectId !== projectId) return
     this.offer = null
-    this.d.offered(null)
+    this.d.offered()
   }
 
   // Null when the commit does not come after both the running app and the update already prepared.
@@ -198,8 +198,8 @@ export class UpdatePreparer {
       if (outcome.kind === 'ready') {
         await rename(staging, join(this.d.updatesDir, commit))
         // The update is ready even when an old one could not be removed.
-        await this.remove((name) => name !== commit).catch((error: unknown) =>
-          this.d.report(messageOf(error))
+        await this.remove((name) => name !== commit && COMMIT_FOLDER.test(name)).catch(
+          (error: unknown) => this.d.report(messageOf(error))
         )
       }
       return outcome

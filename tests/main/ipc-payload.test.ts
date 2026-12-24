@@ -179,6 +179,8 @@ it.each<[MolyMethod, unknown[], string]>([
   ['runSelfCheck', [true], 'arguments'],
   ['getCliUpdates', [true], 'arguments'],
   ['checkCliUpdates', [true], 'arguments'],
+  ['updateCli', ['grok'], 'agent'],
+  ['postponeCliUpdate', [], 'agent'],
   ['updateSettings', [], 'patch'],
   ['cancelAccountLogin', [''], 'loginId'],
   ['removeAccount', ['gitlab', 'a'], 'kind'],

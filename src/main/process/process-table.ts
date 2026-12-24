@@ -1,6 +1,6 @@
-import { win32 } from 'node:path'
 import { z } from 'zod'
 import { t } from '../../renderer/src/strings/t'
+import { powershellCommand, READ_PRELUDE } from './powershell'
 import { runFile, runFileSync } from './spawn'
 import { splitLines } from '../../shared/lines'
 import type { ProcessIdentity } from '../../shared/types'
@@ -26,9 +26,7 @@ export class ProcessTableError extends Error {}
 // PowerShell 5.1 and 7, a number has one form. Idle and System have no CreationDate and print c = null; any
 // other start time that will not convert stops the script, so the read fails instead of losing the row.
 export const PROCESS_TABLE_SCRIPT = [
-  "$ErrorActionPreference = 'Stop'",
-  "$ProgressPreference = 'SilentlyContinue'",
-  '[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)',
+  ...READ_PRELUDE,
   '$rows = Get-CimInstance Win32_Process -Property ProcessId,ParentProcessId,CommandLine,CreationDate | ForEach-Object {',
   '  $c = $null',
   '  if ($_.CreationDate) { $c = ([DateTimeOffset]$_.CreationDate).ToUnixTimeMilliseconds() }',
@@ -39,24 +37,6 @@ export const PROCESS_TABLE_SCRIPT = [
 
 const TIMEOUT_MS = 10_000
 const MAX_OUTPUT_BYTES = 16 * 1024 * 1024
-
-/** Windows PowerShell by absolute path, so no PATH entry or shim stands in for it. */
-function powershellCommand(
-  env: NodeJS.ProcessEnv,
-  script: string
-): { command: string; args: string[] } {
-  const systemRoot = env['SystemRoot'] || 'C:\\Windows'
-  return {
-    command: win32.join(systemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe'),
-    args: [
-      '-NoLogo',
-      '-NoProfile',
-      '-NonInteractive',
-      '-EncodedCommand',
-      Buffer.from(script, 'utf16le').toString('base64')
-    ]
-  }
-}
 
 export function processTableCommand(env: NodeJS.ProcessEnv): { command: string; args: string[] } {
   return powershellCommand(env, PROCESS_TABLE_SCRIPT)
@@ -172,8 +152,7 @@ export function processStartedAtSync(
   const { command, args } = powershellCommand(
     env,
     [
-      "$ErrorActionPreference = 'Stop'",
-      "$ProgressPreference = 'SilentlyContinue'",
+      ...READ_PRELUDE,
       `$p = Get-CimInstance Win32_Process -Filter 'ProcessId=${pid}'`,
       'if ($p -and $p.CreationDate) { ([DateTimeOffset]$p.CreationDate).ToUnixTimeMilliseconds() }'
     ].join('\n')

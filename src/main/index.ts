@@ -3,6 +3,15 @@ import { CommandStats } from './comms/command-stats'
 import { sessionKind } from './comms/session-kind'
 import { readSkillFlows } from './skills/skill-flows'
 import { InstalledBuild, readBuild } from './installed-build'
+import { limitUpdaterSilence } from './self-update/silent-requests'
+import { updateSource } from './self-update/update-source'
+import { releaseFeed } from './self-update/release-feed'
+import { RELEASE_CHECK_INTERVAL_MS, ReleaseUpdates } from './self-update/release-updates'
+import { forgetInstalled, leaveIntoRelease } from './self-update/release-exit'
+import { ranRelease } from './self-update/ran-release'
+import { macInstaller } from './self-update/mac-installer'
+import { windowsInstaller } from './self-update/windows-installer'
+import { FailedInstall } from './self-update/failed-install'
 import {
   MIN_WINDOW_HEIGHT,
   MIN_WINDOW_WIDTH,
@@ -20,7 +29,7 @@ import {
   type StopProblem
 } from './soft-restart'
 import { startSessionExpiry } from './session-expiry'
-import { EMPTY_IDENTITY } from '../shared/types'
+import { EMPTY_IDENTITY, SKILL_CHECK_INTERVAL_MS } from '../shared/types'
 import { spaceAgents, startableAgents } from '../shared/start-accounts'
 import { anyClashFixing, endClashFixesAtLaunch } from '../shared/local-merge'
 import { agentsSeeingSkills } from './skills/skill-reach'
@@ -34,7 +43,7 @@ import { TaskChecks } from './work/task-checks'
 import { WorkTools } from './work/work-tools'
 import { WorkWatch } from './work/work-watch'
 import { placementService } from './skills/placement-service'
-import { scheduleSkillChecks } from './skills/update-schedule'
+import { scheduleChecks } from './check-schedule'
 import { lastOpenedSession } from '../shared/selection'
 import { openBrowserLink } from './open-browser-link'
 import { previewSessionIds } from '../shared/session-preview'
@@ -60,8 +69,10 @@ import {
   screen,
   shell,
   Tray,
+  autoUpdater as systemUpdater,
   type NativeImage
 } from 'electron'
+import { autoUpdater } from 'electron-updater'
 import os from 'node:os'
 import { randomUUID } from 'node:crypto'
 import { basename, dirname, join } from 'node:path'
@@ -78,7 +89,7 @@ import {
   UNKNOWN_APP
 } from './open-log'
 import { existsSync } from 'node:fs'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import { agentLogTarget, claudeHomes } from './agents/agent-log'
 import { deleteGrokSession } from './grok/session-delete'
 import { listClaudeAccountDirs, removeClaudeLog } from './agents/claude-log'
@@ -88,14 +99,21 @@ import { openConversationIndex } from './conversations/conversation-index'
 import { registerConversationCommands } from './conversations/commands'
 import { shortCommit } from '../shared/commit'
 import type { OrchestratorEvent } from '../shared/orchestrator/state'
-import { renamedInstall, type Journal } from './self-update/install-plan'
-import type { MolyEvent, PreviewState, ResolvedTheme, SettingsView } from '../shared/types'
+import { type InstallReport, renamedInstall, type Journal } from './self-update/install-plan'
+import type {
+  MolyEvent,
+  PreviewState,
+  ReadyUpdate,
+  ResolvedTheme,
+  SettingsView
+} from '../shared/types'
 import { setCopyPlatform, setLanguage, t, tEnglish } from '../renderer/src/strings/t'
 import { allowedHiggsfieldTool, finishedHiggsfieldResults } from '../shared/higgsfield'
 import { HiggsfieldConnections } from './higgsfield/connection'
 import { MEDIA_SCHEME } from './higgsfield/media'
 import { MediaStore } from './higgsfield/media-store'
 import { AccountService } from './accounts/account-service'
+import { GithubStar } from './github-star'
 import { ghAuthToken, renewClaudeSignIn } from './accounts/cli'
 import { recentGhTokens } from './accounts/recent-gh-tokens'
 import {
@@ -110,7 +128,8 @@ import {
 import { processChannelRunner } from './agents/channel-runner'
 import type { CliCommand } from './agents/cli-command'
 import { CliInstallService } from './agents/cli-install'
-import { CliUpdater } from './agents/cli-updater'
+import { readOneCli } from './agents/cli-check'
+import { CliUpdater, pausedAgent } from './agents/cli-updater'
 import { installerCommand } from './agents/cli-installers'
 import { PromptImageStash } from './agents/prompt-images'
 import { SessionManager } from './agents/session-manager'
@@ -222,7 +241,7 @@ import {
 } from './self-update/install-launcher'
 import { isQuiet, watchQuiet } from './self-update/quiet'
 import { installedApp, updateApp } from './self-update/app-bundle'
-import { exists, unlessCode } from './errno'
+import { exists } from './errno'
 import { installOnExit } from './self-update/install-on-exit'
 import { checkUpdateSignature } from './self-update/update-signature'
 import { keptLessons } from '../shared/orchestrator/summaries'
@@ -379,12 +398,14 @@ interface SettledInstall {
   started: { marker: string; commit: string } | null
   message: string | null
   event: OrchestratorEvent | null
+  failed: InstallReport['failed']
 }
 
 // Runs before the state is read. A helper still installing keeps this copy out; one that stopped
 // midway is started again to finish or undo the install; a finished rollback is told to the author.
+// Release copies do this too, as an earlier copy from source may have left the install unfinished.
 async function settleInstall(): Promise<'quit' | SettledInstall> {
-  const ready = { started: null, message: null, event: null }
+  const ready = { started: null, message: null, event: null, failed: null }
   // Only a packaged app is installed, and only where Moly updates itself; a start check runs on a
   // throwaway data folder.
   if (!app.isPackaged || !platformSupport(platform).selfUpdate || startCheckMarker) return ready
@@ -567,6 +588,19 @@ async function start(): Promise<void> {
     failed: (error) => reportOnce(t('errors.windowPlaceNotSaved', { detail: messageOf(error) }))
   })
   let updatePreparer: UpdatePreparer | null = null
+  const failedInstall = new FailedInstall(join(paths.updatesDir(), 'install-failed'))
+  await failedInstall.load().catch((error: unknown) => reportOnce(messageOf(error)))
+  if (install.failed)
+    await failedInstall
+      .record(install.failed.commit, install.failed.reason)
+      .catch((error: unknown) => reportOnce(messageOf(error)))
+  const failedRelease = new FailedInstall(join(paths.updatesDir(), 'release-install-failed'))
+  const readyUpdate = (): ReadyUpdate | null => {
+    const ready = updatePreparer?.ready
+    if (!ready) return null
+    const failure = failedInstall.reasonFor(ready.commit)
+    return { shortCommit: shortCommit(ready.commit), tasks: ready.tasks, failure }
+  }
   const orchestrators = new Orchestrators({
     dir: paths.orchestratorsDir(),
     agentsOf: (projectId) => spaceAgents(store.get(), projectId),
@@ -583,8 +617,12 @@ async function start(): Promise<void> {
       orchestrators.dispatch(projectId, event)
   }
   if (install.event) logUpdate(install.event)
-  // Only a packaged app has an installed copy to update.
-  if (app.isPackaged && platformSupport(platform).selfUpdate) {
+  const updates = updateSource({
+    packaged: app.isPackaged,
+    release: RUNNING_BUILD.release === true,
+    selfUpdate: platformSupport(platform).selfUpdate
+  })
+  if (updates === 'source') {
     const runningApp = installedApp(process.execPath)
     updatePreparer = new UpdatePreparer({
       running: RUNNING_COMMIT,
@@ -597,7 +635,7 @@ async function start(): Promise<void> {
       env: async () => cleanAmbientEnv(await resolveShellEnv()),
       prepare: (job) => prepareUpdate({ ...job, runningApp }),
       report: reportOnce,
-      offered: (tasks) => emit({ type: 'update-ready', tasks })
+      offered: () => emit({ type: 'update-ready', update: readyUpdate() })
     })
   }
   const linearAccounts = new LinearAccounts({
@@ -1199,7 +1237,7 @@ async function start(): Promise<void> {
     work: orchestratorWork,
     sessions: manager,
     readTicket: (projectId, key) => readLinearTicket({ store }, projectId, key),
-    readyCommit: () => updatePreparer?.readyCommit ?? null,
+    readyCommit: () => updatePreparer?.ready?.commit ?? null,
     softRestart: () => void quit.request('restart')
   })
   orchestratorTools.register(molylabMcp)
@@ -1321,10 +1359,16 @@ async function start(): Promise<void> {
         findCli: findCliOnPath,
         readVersion: readCliVersion,
         minimumVersion,
+        installedVersion: async (agent) =>
+          (await readOneCli(agent, await resolveShellPath())).version,
         busy: (agent) =>
           manager.agentBusy(agent) || cliCheck.isRunning() || cliInstall.installing(agent),
+        whenCliFree: async (agent) => {
+          await Promise.all([cliCheck.settled(), cliInstall.settled(agent)])
+        },
+        restartSessions: (agent, install, deadlineMs) =>
+          manager.restartAgentForUpdate(agent, install, deadlineMs),
         holdStarts: (agent, settled, deadlineMs) => manager.holdStarts(agent, settled, deadlineMs),
-        onTurnEnd: (handler) => manager.onTurnEnd(handler),
         refresh: (agent) => cliCheck.refresh(agent),
         releaseAtIdle: (agent) => manager.releaseAtIdle(agent),
         lockFolder: os.tmpdir(),
@@ -1332,6 +1376,13 @@ async function start(): Promise<void> {
       })
   window.webContents.on('did-finish-load', () => {
     if (cliUpdater) emit({ type: 'cli-updates', status: cliUpdater.status() })
+  })
+  // Not at a turn's end: its handlers run while the session still counts as busy.
+  lateObservers.push((event) => {
+    if (event.type === 'session-status' || event.type === 'background')
+      cliUpdater?.sessionsChanged()
+    const paused = store.read((state) => pausedAgent(event, state.sessions))
+    if (paused) void cliUpdater?.lookAtInstalled(paused)
   })
   void cliUpdater?.start()
   const accounts = new AccountService({
@@ -1523,16 +1574,26 @@ async function start(): Promise<void> {
     skillAgents.reconcile()
     secretRequests.reconcile()
   })
-  const skillChecks = scheduleSkillChecks(
-    async () => (await skills.api.readSkillUpdates()).mode,
-    skills.api.checkSkillUpdates,
-    (error) => console.error(t('skills.updatesFailed'), error)
-  )
+  const skillChecks = scheduleChecks({
+    everyMs: SKILL_CHECK_INTERVAL_MS,
+    allowed: async () => (await skills.api.readSkillUpdates()).mode !== 'off',
+    check: skills.api.checkSkillUpdates,
+    onError: (error) => console.error(t('skills.updatesFailed'), error)
+  })
   powerMonitor.on('resume', skillChecks.wake)
+  const releaseUpdates = updates === 'release' ? await followReleases() : null
+  const releaseChecks =
+    releaseUpdates &&
+    scheduleChecks({
+      everyMs: RELEASE_CHECK_INTERVAL_MS,
+      check: () => releaseUpdates.check('schedule'),
+      onError: (error) => reportOnce(messageOf(error))
+    })
+  if (releaseChecks) powerMonitor.on('resume', releaseChecks.wake)
   const installedBuild = new InstalledBuild({
     running: RUNNING_BUILD,
     read: () => readBuild(join(app.getAppPath(), 'out/main/build.json')),
-    changed: () => emit({ type: 'installed-build', available: installedBuild.available }),
+    changed: () => emit({ type: 'installed-build', version: installedBuild.version }),
     report: (error) => reportOnce(messageOf(error))
   })
   const stopInstalledBuild = app.isPackaged
@@ -1589,18 +1650,15 @@ async function start(): Promise<void> {
     report: (error) => reportOnce(messageOf(error))
   })
   let unsentDraft = false
-  // Kept on disk: a failed start that relaunched the app must not be tried again by the new one.
-  const failedInstallFile = join(paths.updatesDir(), 'install-failed')
-  let failedInstall = await unlessCode('ENOENT', null, readFile(failedInstallFile, 'utf8')).catch(
-    (error: unknown) => {
-      reportOnce(messageOf(error))
-      return null
-    }
-  )
   const stopQuietWatch = watchQuiet({
     ready: () => {
-      const commit = updatePreparer?.readyCommit ?? null
-      return commit !== null && commit !== failedInstall && !quit.running
+      const commit = updatePreparer?.ready?.commit ?? null
+      return (
+        commit !== null &&
+        commit !== failedInstall.held &&
+        shortCommit(commit) !== store.get().molyUpdateLater &&
+        !quit.running
+      )
     },
     quiet: () =>
       isQuiet({
@@ -1642,8 +1700,8 @@ async function start(): Promise<void> {
       })
     }
   }
-  // Only a packaged app is installed, so only it keeps a version to go back to.
-  const goBack = app.isPackaged ? goBackToPrevious : null
+  // Only an update from source keeps the version it replaced.
+  const goBack = updates === 'source' ? goBackToPrevious : null
   registerIpc({
     orchestrators,
     orchestratorWork,
@@ -1655,10 +1713,14 @@ async function start(): Promise<void> {
     softRestart: () => quit.request('restart'),
     quitApp: () => app.quit(),
     goBack,
+    release: updates === 'release',
     putLidBack: () => lidHold.putBack(),
     sleepSwitch,
-    installedVersion: () => installedBuild.available,
-    readyUpdateTasks: () => updatePreparer?.readyTasks ?? null,
+    installedVersion: () => installedBuild.version,
+    readyUpdate,
+    releaseUpdates,
+    retryMolyUpdate: () =>
+      releaseUpdates?.retry() ?? failedInstall.retry(() => quit.request('restart')),
     setUnsentDraft: (present) => {
       unsentDraft = present
     },
@@ -1685,6 +1747,12 @@ async function start(): Promise<void> {
     manager,
     scheduler,
     accounts,
+    githubStar: new GithubStar({
+      store,
+      gh: findGh,
+      shellEnv: resolveShellEnv,
+      random: Math.random
+    }),
     cliCheck,
     cliInstall,
     cliUpdater,
@@ -1712,6 +1780,38 @@ async function start(): Promise<void> {
     { powerMonitor, window, workRunning: () => manager.workingSessions().length > 0 },
     () => void quit.request('shutdown')
   )
+  function reportRelease(error: unknown): void {
+    recordExit(t('settings.releaseUpdate.log', { detail: messageOf(error) }), error)
+  }
+  async function followReleases(): Promise<ReleaseUpdates> {
+    limitUpdaterSilence()
+    store.update((state) => {
+      state.ranRelease = ranRelease(state.ranRelease, app.getVersion())
+    })
+    await failedRelease
+      .load()
+      .then(() => forgetInstalled(failedRelease, app.getVersion()))
+      .catch((error: unknown) => reportOnce(messageOf(error)))
+    const quitApp = (): void => app.quit()
+    return new ReleaseUpdates({
+      feed: releaseFeed(autoUpdater, {
+        config: join(app.getAppPath(), 'resources/app-update.yml'),
+        address: process.env['MOLY_UPDATE_FEED']
+      }),
+      installer:
+        platform === 'mac'
+          ? macInstaller({
+              system: systemUpdater,
+              quit: quitApp,
+              outliveWindows: () => app.on('window-all-closed', () => {}),
+              reopenFailed: (version, error) =>
+                failedRelease.record(version, messageOf(error)).catch(reportRelease)
+            })
+          : windowsInstaller({ running: process.execPath, quit: quitApp }),
+      failed: failedRelease,
+      changed: (update) => emit({ type: 'release-update', update })
+    })
+  }
   async function stop(): Promise<StopProblem[]> {
     const problems: StopProblem[] = []
     shuttingDown = true
@@ -1728,10 +1828,12 @@ async function start(): Promise<void> {
     agentNotes.dispose()
     stopAuthorTurns()
     skillChecks.stop()
+    releaseChecks?.stop()
     skillAgents.dispose()
     secretRequests.dispose()
     skillUpdatesAbort.abort()
     powerMonitor.removeListener('resume', skillChecks.wake)
+    if (releaseChecks) powerMonitor.removeListener('resume', releaseChecks.wake)
     picker.disposeAll()
     previews.disposeAll()
     stopSessionExpiry()
@@ -1858,6 +1960,16 @@ async function start(): Promise<void> {
     stopped = true
     // Moly's own quit is never held, even when it comes while the app is still starting.
     startupQuit.release()
+    if (
+      releaseUpdates &&
+      (await leaveIntoRelease({
+        kind,
+        ready: releaseUpdates.ready,
+        failed: failedRelease,
+        report: reportRelease
+      }))
+    )
+      return
     // The helper opens the previous version or the update itself once this app is gone. Going back
     // takes the place of installing; a shutdown that took over the restart leaves the version in place.
     const handedOver = goingBack
@@ -1932,8 +2044,8 @@ async function start(): Promise<void> {
   async function installReadyUpdate(kind: ExitKind, problems: StopProblem[]): Promise<boolean> {
     const commit = installOnExit({
       kind,
-      ready: updatePreparer?.readyCommit ?? null,
-      failed: failedInstall,
+      ready: updatePreparer?.ready?.commit ?? null,
+      failed: failedInstall.held,
       problems
     })
     if (!commit) return false
@@ -1953,11 +2065,12 @@ async function start(): Promise<void> {
         ...INSTALL_HELPER,
         paths: { app, replaced, update, state: paths.userData(), work: paths.installDir() }
       })
+      // The helper is at work: a record that cannot be removed must not count as a failed install.
+      await failedInstall.clear().catch((error: unknown) => reportOnce(messageOf(error)))
       return true
     } catch (error) {
-      failedInstall = commit
-      await mkdir(paths.updatesDir(), { recursive: true })
-        .then(() => writeFile(failedInstallFile, commit))
+      await failedInstall
+        .record(commit, messageOf(error))
         .catch((writeError: unknown) => reportOnce(messageOf(writeError)))
       reportOnce(messageOf(error))
       return false

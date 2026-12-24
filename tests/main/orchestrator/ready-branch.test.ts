@@ -121,13 +121,27 @@ describe('the ready-to-send branch where the project is on GitHub', () => {
     ])
       orchestrators.dispatch('p', { ...event, at: new Date().toISOString() })
     const b = (): OrchestratorTask => byId(orchestrators.get('p').tasks, 'b', 'orchestratorTask')
+    // Finishing removes the worktree, so what it took in is read as its lock is taken.
+    let tookIn = false
+    const { sessions } = deps()
+    setWork(
+      newWork({
+        pullRequests: async () => gh,
+        sessions: {
+          ...sessions,
+          lockTask: (taskId, reason) => {
+            if (taskId === molyTask.id)
+              tookIn = existsSync(join(molyTask.worktreePath, 'hello.txt'))
+            return sessions.lockTask(taskId, reason)
+          }
+        }
+      })
+    )
 
     await work.accept('p', a.id)
     expect(task().merge?.target).toBe(READY_BRANCH)
-    await vi.waitFor(() => expect(b()).toMatchObject({ step: 'ready', status: 'idle' }), GIT_STEP)
-    expect(existsSync(join(molyTask.worktreePath, 'hello.txt'))).toBe(true)
-    await work.checkSources(['p'])
-    expect(b()).toMatchObject({ step: 'merged', noChange: true })
+    await vi.waitFor(() => expect(b()).toMatchObject({ step: 'merged', noChange: true }), GIT_STEP)
+    expect(tookIn).toBe(true)
     expect(gh.open).not.toHaveBeenCalled()
   })
 

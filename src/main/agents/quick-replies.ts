@@ -264,6 +264,31 @@ export class QuickReplies {
     return this.states.get(sessionId)?.id === id
   }
 
+  // Whether the agent waits for one answer that can also reach it later as a message; a form of
+  // several questions cannot, since a message answers only the question on screen, and a secret
+  // must not become a message.
+  detachable(sessionId: string): boolean {
+    const pending = this.pending.get(sessionId)
+    return (
+      pending?.blocking === true &&
+      pending.questions.length === 1 &&
+      !pending.questions[0].secret &&
+      Object.keys(pending.content).length === 0 &&
+      this.states.has(sessionId)
+    )
+  }
+
+  // The process that asked is going away: the question stays on screen, and its answer goes to the
+  // session as a message.
+  detach(sessionId: string): void {
+    const state = this.states.get(sessionId)
+    const pending = this.pending.get(sessionId)
+    if (!state || !pending) return
+    this.pending.delete(sessionId)
+    pending.resolve({ action: 'cancel' })
+    this.publish(sessionId, { ...state, restored: true })
+  }
+
   dismiss(sessionId: string, id?: string): void {
     if (id !== undefined && !this.current(sessionId, id)) return
     if (this.pending.has(sessionId)) return

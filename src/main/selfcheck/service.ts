@@ -36,6 +36,11 @@ export class CliCheckService {
     return this.running !== null
   }
 
+  /** Settles once no self-check runs; its failure is reported to whoever started it. */
+  async settled(): Promise<void> {
+    await this.running?.catch(() => undefined)
+  }
+
   // Re-reads one CLI on a PATH read just now, e.g. after it was installed; starts no sessions.
   // `folders` are the ones that read searched.
   async refresh(kind: AgentKind): Promise<{ check: CliCheck; folders: string[] }> {
@@ -43,7 +48,9 @@ export class CliCheckService {
     const reading = await readOneCli(kind, pathValue)
     if (this.running) this.refreshedDuringRun.set(kind, reading)
     // Chained on the cache synchronously, so concurrent refreshes of different CLIs all land.
-    const check = await this.remember(this.get().then((base) => withReading(base, kind, reading)))
+    const check = await this.remember(
+      this.get().then((base) => withReading(forVersion(base, kind, reading), kind, reading))
+    )
     this.deps.emit({ type: 'cli-check', check })
     return { check, folders: cliFolders(pathValue) }
   }
@@ -128,4 +135,11 @@ function withReading(base: CliCheck, kind: AgentKind, reading: OneCliReading): C
     readErrors,
     state: kept ? base.state : cliCheckState(current, base.verified, readErrors)
   }
+}
+
+// What an ended self-check found on another version says nothing about this one.
+function forVersion(base: CliCheck, kind: AgentKind, reading: OneCliReading): CliCheck {
+  return base.state === 'running' || reading.version === base.current[kind]
+    ? base
+    : { ...base, results: [] }
 }

@@ -238,8 +238,6 @@ export const rest: Pick<Translation<'uk'>, KeysOf<'rest'>> = {
       few: '{count} повідомлення в черзі',
       many: '{count} повідомлень у черзі'
     },
-    installed: 'Встановлено нову версію',
-    restartNow: 'Перезапустити зараз',
     checkFailed: 'Не вдалося перевірити встановлену версію Moly.'
   },
   tray: {
@@ -249,6 +247,54 @@ export const rest: Pick<Translation<'uk'>, KeysOf<'rest'>> = {
       one: 'Moly · {count} сесія чекає на вас',
       few: 'Moly · {count} сесії чекають на вас',
       many: 'Moly · {count} сесій чекають на вас'
+    }
+  },
+  star: {
+    give: 'Поставити зірку',
+    given: 'Зірку поставлено',
+    send: 'Надіслати',
+    sent: 'Надіслано',
+    later: 'Не зараз',
+    close: 'Закрити',
+    from: 'від @{login}',
+    accounts: 'Від якого акаунта',
+    unexpected: 'Не вдалося виконати дію. Спробуйте ще раз.',
+    failed: 'GitHub не прийняв зірку від @{login}. Перевірте вхід в акаунт і спробуйте ще раз.',
+    medal: {
+      title: 'Хто тут хороша собака?',
+      body: 'Відзначте Moly зіркою на GitHub: так її знайдуть інші.',
+      thanks: 'Moly хороша собака!',
+      thanksBody: 'Дякуємо, зірка вже на GitHub.'
+    },
+    catch: {
+      title: 'Moly не дістає до зірки',
+      body: 'Допоможіть їй: поставте Moly зірку на GitHub.',
+      thanks: 'Спіймала!',
+      thanksBody: 'Дякуємо, зірка вже на GitHub.'
+    },
+    sky: {
+      title: 'Тут бракує однієї зірки',
+      body: 'Поставте її на GitHub, і іншим буде легше знайти Moly.',
+      thanks: 'Тепер усі зірки на місці',
+      thanksBody: 'Дякуємо, ваша вже на GitHub.'
+    },
+    peek: {
+      title: 'Подобається Moly?',
+      body: 'Зірка на GitHub допомагає іншим її знайти.',
+      thanks: 'Дякуємо!',
+      thanksBody: 'Зірка вже на GitHub.'
+    },
+    fall: {
+      title: 'Спіймали зірку для Moly',
+      body: 'Надіслати її на GitHub?',
+      thanks: 'Полетіла на GitHub!',
+      thanksBody: 'Дякуємо за зірку.'
+    },
+    corner: {
+      title: 'Гав! Поставите мені зірку?',
+      body: 'На GitHub, один клік.',
+      thanks: 'Гав! Дякую!',
+      thanksBody: 'Зірка вже на GitHub.'
     }
   },
   quitOffer: {

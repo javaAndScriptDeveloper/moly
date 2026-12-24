@@ -3,6 +3,7 @@
 @import './markdown.css';
 @import './skills.css';
 @import './settings.css';
+@import './star.css';
 @config '../../../tailwind.config.js';
 
 /* Registered as a color so the window frame can transition between spaces. */
@@ -597,6 +598,156 @@
     box-shadow: var(--pop-shadow);
     animation: fadein 120ms var(--ease);
   }
+  .chat-foot {
+    anchor-name: --chat-foot;
+  }
+  .pick-bar {
+    anchor-name: --pick-bar;
+  }
+  .preview-beside {
+    anchor-name: --preview-beside;
+  }
+  /* The cards in the corner stay above the composer and the board's reply bar, and left of the
+     preview, whose page is a native view drawn over everything here. */
+  .update-card,
+  .star-card {
+    --card-floor: max(anchor(--chat-foot top, 0px), anchor(--pick-bar top, 0px));
+    --card-side: anchor(--preview-beside left, 0px);
+  }
+  .update-card {
+    anchor-name: --update-card;
+    position: fixed;
+    z-index: 30;
+    right: calc(var(--card-side) + 16px);
+    bottom: calc(var(--card-floor) + 16px);
+    /* Narrower beside a preview, so it covers less of the sidebar. */
+    width: clamp(320px, anchor-size(--chat-foot width, 404px) - 32px, 372px);
+    /* Rows that do not fit below the title bar scroll. */
+    top: 60px;
+    max-height: stretch;
+    align-self: end;
+    display: flex;
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    border-radius: 14px;
+    background: var(--bg);
+    box-shadow: var(--pop-shadow);
+    animation: update-rise 220ms var(--ease);
+  }
+  /* Scrolls inside the card, so a classic scrollbar does not square off its corners. */
+  .update-card > ul {
+    flex: 1;
+    min-width: 0;
+    overflow: auto;
+  }
+  .update-card .btn,
+  .whats-new .btn {
+    height: 30px;
+    padding: 0 13px;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+  /* The app icon's colours, the same in every theme. */
+  .update-scene {
+    --moly-ink: #1e2330;
+    position: relative;
+    height: 88px;
+    overflow: hidden;
+    background: linear-gradient(105deg, #061f54 0%, #0b3f8f 45%, #3b63d6 74%, #8a63e6 100%);
+  }
+  .moly-peek {
+    position: absolute;
+    left: 18px;
+    bottom: -20px;
+    width: 104px;
+    height: 104px;
+    animation: moly-peek 520ms var(--ease) 120ms backwards;
+  }
+  .moly-peek-face {
+    fill: var(--moly-ink);
+  }
+  .moly-peek-line {
+    fill: none;
+    stroke: var(--moly-ink);
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+  .update-say {
+    --st-run: var(--moly-ink);
+    --st-done: var(--moly-ink);
+    --st-error: var(--moly-ink);
+    --on-accent: #fff;
+    position: absolute;
+    left: 128px;
+    top: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    height: 34px;
+    padding: 0 13px;
+    border-radius: 17px 17px 17px 4px;
+    background: #fff;
+    color: var(--moly-ink);
+    font-size: 15px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .update-say svg {
+    scale: 1.4;
+  }
+  .update-mark {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--bg-well);
+  }
+  .update-mark .agent-logo {
+    width: 22px;
+    height: 22px;
+  }
+  .update-badge {
+    position: absolute;
+    right: -6px;
+    bottom: -6px;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    background: var(--bg);
+  }
+  .update-progress {
+    height: 4px;
+    margin-top: 12px;
+    border-radius: 2px;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--fg) 12%, transparent);
+  }
+  .update-progress::before {
+    content: '';
+    display: block;
+    width: 38%;
+    height: 100%;
+    border-radius: 2px;
+    background: var(--fg-2);
+    animation: update-progress 1.5s var(--ease) infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .update-progress::before {
+      width: 60%;
+    }
+  }
+  /* The library's bar is sticky in a scrolling list, where anchor() reads its place before the scroll. */
+  .window-frame:has(.skills-batch) :is(.update-card, .star-card) {
+    --card-floor: 84px;
+  }
   .new-session-anchor {
     anchor-name: --new-session;
     anchor-scope: --new-session;
@@ -1098,6 +1249,31 @@
 @keyframes fadein {
   from {
     opacity: 0;
+  }
+}
+
+@keyframes update-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes moly-peek {
+  from {
+    transform: translateY(84px);
+  }
+  60% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes update-progress {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(265%);
   }
 }
 

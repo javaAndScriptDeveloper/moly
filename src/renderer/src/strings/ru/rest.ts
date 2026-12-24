@@ -240,8 +240,6 @@ export const rest: Pick<Translation<'ru'>, KeysOf<'rest'>> = {
       few: '{count} промпта в очереди',
       many: '{count} промптов в очереди'
     },
-    installed: 'Установлена новая версия',
-    restartNow: 'Перезапустить сейчас',
     checkFailed: 'Не удалось проверить установленную версию Moly.'
   },
   tray: {
@@ -251,6 +249,54 @@ export const rest: Pick<Translation<'ru'>, KeysOf<'rest'>> = {
       one: 'Moly · {count} сессия ждёт вас',
       few: 'Moly · {count} сессии ждут вас',
       many: 'Moly · {count} сессий ждут вас'
+    }
+  },
+  star: {
+    give: 'Поставить звезду',
+    given: 'Звезда поставлена',
+    send: 'Отправить',
+    sent: 'Отправлена',
+    later: 'Не сейчас',
+    close: 'Закрыть',
+    from: 'от @{login}',
+    accounts: 'От какого аккаунта',
+    unexpected: 'Не удалось выполнить действие. Попробуйте снова.',
+    failed: 'GitHub не принял звезду от @{login}. Проверьте вход в аккаунт и попробуйте ещё раз.',
+    medal: {
+      title: 'Кто тут хорошая собака?',
+      body: 'Отметьте Moly звездой на GitHub: так её найдут другие.',
+      thanks: 'Moly хорошая собака!',
+      thanksBody: 'Спасибо, звезда уже на GitHub.'
+    },
+    catch: {
+      title: 'Moly не достаёт до звезды',
+      body: 'Помогите ей: поставьте Moly звезду на GitHub.',
+      thanks: 'Поймала!',
+      thanksBody: 'Спасибо, звезда уже на GitHub.'
+    },
+    sky: {
+      title: 'Здесь не хватает одной звезды',
+      body: 'Поставьте её на GitHub, и другим будет проще найти Moly.',
+      thanks: 'Теперь все звёзды на месте',
+      thanksBody: 'Спасибо, ваша уже на GitHub.'
+    },
+    peek: {
+      title: 'Нравится Moly?',
+      body: 'Звезда на GitHub помогает другим её найти.',
+      thanks: 'Спасибо!',
+      thanksBody: 'Звезда уже на GitHub.'
+    },
+    fall: {
+      title: 'Поймали звезду для Moly',
+      body: 'Отправить её на GitHub?',
+      thanks: 'Полетела на GitHub!',
+      thanksBody: 'Спасибо за звезду.'
+    },
+    corner: {
+      title: 'Гав! Поставите мне звезду?',
+      body: 'На GitHub, один клик.',
+      thanks: 'Гав! Спасибо!',
+      thanksBody: 'Звезда уже на GitHub.'
     }
   },
   quitOffer: {
@@ -266,8 +312,7 @@ export const rest: Pick<Translation<'ru'>, KeysOf<'rest'>> = {
   },
   restart: {
     problems: 'Перезапуск Moly прошёл с проблемами',
-    problemsSaveFailed:
-      'Moly не удалось сохранить эти проблемы перезапуска до следующего запуска',
+    problemsSaveFailed: 'Moly не удалось сохранить эти проблемы перезапуска до следующего запуска',
     problemsReadFailed: 'Moly не удалось прочитать или очистить проблемы прошлого перезапуска',
     title: 'Перезапуск Moly',
     quitTitle: 'Выход из Moly',

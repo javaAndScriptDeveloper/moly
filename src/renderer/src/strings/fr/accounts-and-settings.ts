@@ -600,12 +600,13 @@ export const accountsAndSettings: Pick<Translation<'fr'>, KeysOf<'accounts-and-s
     idleReaperInvalid: 'Saisissez un nombre entier de minutes supérieur à zéro.',
     keepAgentsUpdated: 'Garder Claude Code et Codex à jour',
     keepAgentsUpdatedHelp:
-      'Moly vérifie une fois par jour et met à jour une CLI tant qu’aucune de ses sessions ne travaille. Les sessions en cours redémarrent sur la nouvelle version dès qu’elles sont inactives.',
+      'Moly vérifie une fois par jour. Si l’option est activée, elle met aussi à jour une CLI d’elle-même tant qu’aucune de ses sessions ne travaille. Sinon, une carte en bas à droite propose la mise à jour : les sessions qui travaillent redémarrent sur la nouvelle version et continuent.',
     cliUpdates: {
       versions: 'Installée : {installed} · Dernière : {latest}',
       notFound: 'introuvable',
       unreadable: 'version illisible',
       notChecked: 'pas encore vérifiée',
+      notReported: 'non indiquée par son installateur',
       checking: 'Vérification…',
       updated: 'Mise à jour : {time}',
       neverUpdated: 'Pas encore mise à jour par Moly',
@@ -722,6 +723,33 @@ export const accountsAndSettings: Pick<Translation<'fr'>, KeysOf<'accounts-and-s
       'Les résumés d’objectifs, les notes « terminé » et les réponses de l’orchestrateur sont rédigés dans cette langue.',
     about: 'À propos',
     build: 'Moly {version} · compilé le {builtAt}',
+    updatesFromReleases: 'Les mises à jour viennent des versions de Moly publiées sur GitHub.',
+    releaseUpdate: {
+      checkNow: 'Vérifier maintenant',
+      checking: 'Recherche de mises à jour…',
+      upToDate: 'Moly est à jour.',
+      downloading: 'Téléchargement de Moly {version}…',
+      downloaded: 'Moly {version} est téléchargé.',
+      checkFailed: 'Impossible de rechercher les mises à jour : {reason}',
+      downloadFailed: 'Impossible de télécharger Moly {version} : {reason}',
+      installFailed: 'Impossible d’installer Moly {version} : {reason}',
+      log: 'Moly n’a pas pu rechercher, télécharger ou installer une version : {detail}',
+      reason: {
+        badAnswer: 'le serveur de mises à jour a donné une réponse inattendue.',
+        unexpected: 'une erreur inattendue ({code}).',
+        unreachable: 'le serveur de mises à jour est injoignable ({code}).',
+        noFile: 'la dernière version n’a pas de fichier de mise à jour pour ce système.',
+        damaged: 'le fichier téléchargé est endommagé.',
+        foreignSignature: 'le fichier téléchargé n’est pas signé par l’éditeur de Moly.',
+        signatureUnread: 'la signature du fichier téléchargé n’a pas pu être vérifiée.',
+        systemRefused: 'macOS ne l’a pas acceptée. {detail}',
+        systemSilent: 'macOS n’a pas répondu à temps.',
+        notFinished: 'l’installation ne s’est pas terminée.',
+        installerNotStarted: 'l’installateur n’a pas pu démarrer ({code}).',
+        notThisComputer:
+          'MOLY_UPDATE_FEED doit être une adresse http avec un port sur cet ordinateur.'
+      }
+    },
     changelog: 'Nouveautés',
     help: 'Aide',
     accounts: 'Comptes',
@@ -745,7 +773,8 @@ export const accountsAndSettings: Pick<Translation<'fr'>, KeysOf<'accounts-and-s
     version: 'v{version}',
     aboutVersion: 'À propos de Moly {version}',
     cliMissing: 'non installé',
-    openChangelog: 'Ouvrir'
+    openChangelog: 'Ouvrir',
+    changeGroups: { new: 'Nouveautés', improved: 'Améliorations', fixed: 'Corrections' }
   },
   accounts: {
     lead: 'Ajouter un compte ouvre la connexion officielle dans votre navigateur.',

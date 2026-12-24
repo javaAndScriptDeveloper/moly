@@ -50,7 +50,8 @@ const TASK_STOPPED_TITLE = 'Task stopped by user'
 const TASKS_STOPPED = {
   operator: 'chat.tasksStopped',
   restart: 'chat.tasksStoppedByRestart',
-  'account-switch': 'chat.tasksStoppedByAccountSwitch'
+  'account-switch': 'chat.tasksStoppedByAccountSwitch',
+  update: 'chat.tasksStoppedByUpdate'
 } as const
 type TaskStopCause = keyof typeof TASKS_STOPPED
 

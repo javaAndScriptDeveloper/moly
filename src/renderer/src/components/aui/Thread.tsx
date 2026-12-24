@@ -212,7 +212,8 @@ const CONTINUE_LINES: Record<ContinueReason, StringKey> = {
   quit: 'chat.reopenedLine',
   switch: 'chat.switchedLine',
   limit: 'chat.limitResetLine',
-  wait: 'chat.waitMovedOnLine'
+  wait: 'chat.waitMovedOnLine',
+  update: 'chat.updatedLine'
 }
 
 function ContinuationMessage({

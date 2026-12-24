@@ -366,6 +366,7 @@ export const chat: Pick<Translation<'fr'>, KeysOf<'chat'>> = {
     restartedLine: 'Moly a redémarré et demandé de continuer',
     reopenedLine: 'Moly a été rouverte et a demandé de continuer',
     switchedLine: 'Moly a changé de compte et demandé de continuer',
+    updatedLine: 'Moly a arrêté l’agent pour une mise à jour et demandé de continuer',
     limitResetLine: 'La limite s’est réinitialisée et Moly a demandé de continuer',
     askedToContinueLine: 'Moly a demandé de continuer',
     waitMovedOnLine: 'Un élément vous attend, Moly a donc demandé de passer à la suite',
@@ -384,6 +385,11 @@ export const chat: Pick<Translation<'fr'>, KeysOf<'chat'>> = {
       one: 'Moly a redémarré et arrêté {count} tâche en arrière-plan',
       many: 'Moly a redémarré et arrêté {count} tâches en arrière-plan'
     },
+    tasksStoppedByUpdate: {
+      one: 'Moly a arrêté {count} tâche en arrière-plan pour une mise à jour',
+      many: 'Moly a arrêté {count} tâches en arrière-plan pour une mise à jour'
+    },
+    movedToUpdate: 'Cette session utilise maintenant {agent} {version}',
     backgroundStopped: 'Travail arrêté : {work}',
     stoppedFromSession: 'Arrêt demandé depuis la session « {name} »',
     viewHandover: 'Voir la passation',

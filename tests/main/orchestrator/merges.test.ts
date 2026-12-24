@@ -571,7 +571,7 @@ describe('merging into main', () => {
     await runGit(env, worktree(), 'add', 'package.json')
     await builderCommits()
     await work.onTurnEnd(turn())
-    await vi.waitFor(() => expect(['ready', 'merged']).toContain(task().step))
+    await vi.waitFor(() => expect(['ready', 'merged']).toContain(task().step), GIT_STEP)
   }
 
   function mergeOnItsOwn(): void {
@@ -646,7 +646,7 @@ describe('merging into main', () => {
     expect(task().step).toBe('merged')
     expect(b()).toMatchObject({ step: 'checking', check: { phase: 'tests' } })
     release()
-    await vi.waitFor(() => expect(b()).toMatchObject({ step: 'ready', status: 'idle' }))
+    await vi.waitFor(() => expect(b()).toMatchObject({ step: 'ready', status: 'idle' }), GIT_STEP)
     await work.accept('p', 'b')
     const merged = orchestrators
       .get('p')
@@ -754,12 +754,22 @@ describe('merging into main', () => {
       title: 'Add hello',
       files: ['hello.txt']
     })
+    await work.accept('p', 'b', a.id)
+    expect(task().step).toBe('merged')
+    // The merge sends b to take main in and test again, which may outlast that Accept.
+    await vi.waitFor(
+      () =>
+        expect(byId(orchestrators.get('p').tasks, 'b', 'orchestratorTask')).toMatchObject({
+          step: 'ready',
+          status: 'idle'
+        }),
+      GIT_STEP
+    )
     expect(await work.accept('p', 'b', a.id)).toEqual({
       taskId: 'b',
       title: 'Add bye',
       files: ['bye.txt']
     })
-    expect(task().step).toBe('merged')
     expect(await readFile(join(repo, 'hello.txt'), 'utf8')).toBe('hello\n')
     expect(await readFile(join(repo, 'bye.txt'), 'utf8')).toBe('mine\n')
   })
@@ -805,16 +815,14 @@ describe('merging into main', () => {
     }
   )
 
-  it('merges the queue one task at a time, then a task the last merge freed, in the same pass', async () => {
+  it('merges the queue one task at a time, then a task the last merge freed, once it is tested again', async () => {
     await testedReady()
-    const b = await dependentReady()
+    await dependentReady()
+    const b = (): OrchestratorTask => byId(orchestrators.get('p').tasks, 'b', 'orchestratorTask')
     mergeOnItsOwn()
     await work.checkSources(['p'])
-    const merges = [task(), byId(orchestrators.get('p').tasks, b.id, 'orchestratorTask')].map(
-      ({ step, merge }) => ({ step, before: merge?.before, commit: merge?.commit })
-    )
-    expect(merges[0].step).toBe('merged')
-    expect(merges[1]).toMatchObject({ step: 'merged', before: merges[0].commit })
+    await vi.waitFor(() => expect([task().step, b().step]).toEqual(['merged', 'merged']), GIT_STEP)
+    expect(b().merge?.before).toBe(task().merge?.commit)
   })
 
   it('never moves files outside git on its own: it names them and waits for Accept', async () => {
@@ -862,11 +870,16 @@ describe('merging into main', () => {
     expect(task().step).toBe('ready')
   })
 
-  // A task whose builder changed nothing, ready once its turn ends.
+  // A task whose builder changed nothing. A real turn end would also settle it in the background;
+  // dispatched, it stays ready until the test checks the sources.
   async function unchangedReady(): Promise<void> {
     await goal()
-    await work.onTurnEnd(turn())
-    await vi.waitFor(() => expect(['ready', 'merged']).toContain(task().step), GIT_STEP)
+    orchestrators.dispatch('p', {
+      type: 'task-step-reached',
+      taskId: task().id,
+      step: 'ready',
+      at: new Date().toISOString()
+    })
   }
 
   it('finishes a ready task with no new commits as done without Accept where merges wait for a person, and removes its worktree and branch', async () => {

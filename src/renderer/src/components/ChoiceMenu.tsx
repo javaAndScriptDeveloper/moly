@@ -60,7 +60,11 @@ export function ChoiceMenu<T extends string | number | null>({
         )}
       </button>
       {open && (
-        <div ref={menu} className="pop overflow-y-auto" style={style}>
+        <div
+          ref={menu}
+          className="pop overflow-x-hidden overflow-y-auto break-words whitespace-normal"
+          style={style}
+        >
           {note && (
             <div className="px-2 pt-1 pb-1.5">
               <b className="block text-[13px] font-semibold">{label}</b>
@@ -107,7 +111,7 @@ export function ChoiceMenu<T extends string | number | null>({
                   {choice.line && (
                     <span
                       id={`${id}-${index}`}
-                      className={`block text-[11px] leading-[15px] break-words ${choice.warning ? 'text-fg-2' : 'text-muted'}`}
+                      className={`block text-[11px] leading-[15px] ${choice.warning ? 'text-fg-2' : 'text-muted'}`}
                     >
                       {choice.warning && <WarningGlyph />}
                       {choice.line}

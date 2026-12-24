@@ -35,3 +35,21 @@ it('shows why the export failed', async () => {
   await flush()
   expect(container.querySelector('[role=alert]')?.textContent).toBe('Downloads is read-only')
 })
+
+it('says a release updates from Moly’s releases, and nothing of the kind otherwise', async () => {
+  for (const release of [true, false]) {
+    mockMoly({
+      getAbout: async () => ({
+        version: '0.1.3',
+        canGoBack: false,
+        release,
+        builtAt: '2026-12-23',
+        changelog: ''
+      })
+    })
+    const { container, unmount } = render(createElement(AboutPage))
+    await flush()
+    expect(container.textContent?.includes(t('settings.updatesFromReleases'))).toBe(release)
+    unmount()
+  }
+})

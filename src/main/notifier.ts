@@ -72,7 +72,10 @@ export class Notifier {
     const context = this.sessionContext(event.sessionId)
     if (!context) return
     const { session, task } = context
-    if (session.limitHit || (session.spawnedBySessionId && event.status === 'idle')) return
+    // The process that asked was replaced, so its turn is over while the question still waits.
+    const stillAsks = session.pendingQuestion?.restored === true
+    if (session.limitHit || (event.status === 'idle' && (session.spawnedBySessionId || stillAsks)))
+      return
     this.notify({
       type: 'finished',
       sessionId: session.id,

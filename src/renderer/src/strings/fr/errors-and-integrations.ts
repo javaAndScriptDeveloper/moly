@@ -341,12 +341,34 @@ export const errorsAndIntegrations: Pick<Translation<'fr'>, KeysOf<'errors-and-i
       codexSessions: 'Conversations Codex'
     }
   },
-  cliBanner: {
-    claude: 'Claude Code a été mis à jour. Vérifiez qu’il fonctionne toujours avec Moly.',
-    codex: 'Codex a été mis à jour. Vérifiez qu’il fonctionne toujours avec Moly.',
-    both: 'Claude Code et Codex ont été mis à jour. Vérifiez qu’ils fonctionnent toujours avec Moly.',
+  updateCard: {
+    title: 'Mises à jour',
+    available: '{name} {version} est disponible',
+    sessionsLine: 'Ses sessions actives se mettent en pause, puis reprennent.',
+    maybeAvailable: 'Une version plus récente de {name} existe peut-être',
+    maybeAvailableLine:
+      'Son installateur ne le sait qu’en mettant à jour. Les sessions actives se mettent en pause, puis reprennent.',
+    update: 'Mettre à jour maintenant',
+    later: 'Plus tard',
+    updating: 'Mise à jour de {name}',
+    updatingLine: 'Ses sessions reprennent une fois la mise à jour terminée.',
+    installed: '{name} {version} est installé',
+    checkLine: 'Vérifiez qu’il fonctionne toujours avec Moly.',
     check: 'Vérifier',
-    failed: 'Voir ce qui a échoué'
+    checkFailedLine: 'L’autovérification avec Moly a échoué.',
+    checkFailed: 'Voir ce qui a échoué',
+    failed: '{name} n’a pas été mis à jour',
+    ready: 'Moly {version} est prête',
+    restartLine: 'Redémarrez pour mettre à jour. Vos sessions reprennent ensuite.',
+    restart: 'Redémarrer maintenant',
+    tryAgain: 'Réessayer',
+    savingLine: 'Vos sessions sont d’abord enregistrées.',
+    molyFailedLine: '{reason} Vous gardez la version précédente et rien n’est perdu.',
+    updated: 'Vous êtes sur Moly {version}',
+    updatedLine: 'Vos sessions sont là où vous les avez laissées.',
+    whatsNew: 'Nouveautés',
+    whatsNewIn: 'Nouveautés de Moly {version}',
+    allChanges: { one: 'Voir {count} changement', many: 'Voir les {count} changements' }
   },
   cliInstall: {
     network: 'Impossible de joindre le serveur de téléchargement ; vérifiez la connexion internet',
@@ -373,10 +395,16 @@ export const errorsAndIntegrations: Pick<Translation<'fr'>, KeysOf<'errors-and-i
     unreadableLatest: 'Le canal d’installation n’a indiqué aucune version lisible par Moly',
     belowMinimum:
       'La mise à jour a laissé la version {version} ; Moly demande {minimum} ou plus récente',
+    unchanged: 'La mise à jour est terminée, mais la version {version} est toujours installée',
     toolMissing: '{tool} est introuvable',
     timedOut: 'La mise à jour ne s’est pas terminée à temps',
     stopped: 'La mise à jour a été arrêtée avant la fin',
-    switchedOff: 'La mise à jour automatique de Claude Code et Codex est désactivée'
+    lockedOut:
+      'Une autre copie de Moly en cours d’exécution met à jour cette CLI. Réessayez quand elle aura terminé',
+    unsupported:
+      'Moly ne peut pas mettre à jour {agent} tel qu’il est installé. Mettez-le à jour avec l’outil qui l’a installé',
+    nothingNewer:
+      '{agent} {version} est antérieur à la version {minimum} requise par Moly, et son installateur ne propose encore rien de plus récent'
   },
   cliCheck: {
     grokUnchecked: 'Grok {version} n’a pas été vérifié avec Moly (versions vérifiées : {checked}).'

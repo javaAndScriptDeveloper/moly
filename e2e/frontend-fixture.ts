@@ -1,9 +1,10 @@
 import { cp, symlink } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import type { NativeImage, WebContents } from 'electron'
-import { expect } from '@playwright/test'
+import { expect, type ElectronApplication, type Locator } from '@playwright/test'
 import { createServer, type ViteDevServer } from 'vite'
 import { fixtureGitEnv, runGit } from '../tests/fixtures/git'
+import type { MolyEvent } from '../src/shared/types'
 import { runInPage } from '../src/main/preview/page-script'
 import { launch, close, openSpace, type Launched } from './launch'
 
@@ -47,6 +48,28 @@ function previewHandle(launched: Launched, contentsId: number): PreviewHandle {
       script,
       5000
     )) as T
+  // A mouse move sent while the app is still resizing the preview is lost: hover state resets with
+  // the view. So a move waits until the view has the size of its panel (no device preset applied).
+  const viewFollowsPanel = (): Promise<void> =>
+    expect
+      .poll(
+        async () => {
+          const body = await launched.page
+            .getByRole('region', { name: 'Preview', exact: true })
+            .locator('[aria-busy]')
+            .boundingBox()
+          const view = await evaluate<{ width: number; height: number }>(
+            '({ width: innerWidth, height: innerHeight })'
+          )
+          return (
+            body !== null &&
+            Math.abs(body.width - view.width) <= 1 &&
+            Math.abs(body.height - view.height) <= 1
+          )
+        },
+        { message: 'The preview view never took the size of its panel' }
+      )
+      .toBe(true)
   const input = (event: Parameters<WebContents['sendInputEvent']>[0]): Promise<void> =>
     launched.app.evaluate(
       ({ webContents }, { id, event }) => {
@@ -56,18 +79,23 @@ function previewHandle(launched: Launched, contentsId: number): PreviewHandle {
       },
       { id: contentsId, event }
     )
-  const centerOf = (selector: string): Promise<Point> =>
-    evaluate(`(() => {
+  const centerOf = async (selector: string): Promise<Point> => {
+    await viewFollowsPanel()
+    return evaluate(`(() => {
     const element = document.querySelector(${JSON.stringify(selector)});
     if (!element) throw new Error('Fixture element missing');
     element.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
     const box = element.getBoundingClientRect();
     return { x: Math.round(box.x + box.width / 2), y: Math.round(box.y + box.height / 2) };
   })()`)
+  }
   return {
     eval: evaluate,
     centerOf,
-    move: (x, y) => input({ type: 'mouseMove', x, y }),
+    async move(x, y) {
+      await viewFollowsPanel()
+      await input({ type: 'mouseMove', x, y })
+    },
     async click(selector, modifiers = []) {
       const point = await centerOf(selector)
       await input({ type: 'mouseMove', ...point, modifiers })
@@ -75,6 +103,7 @@ function previewHandle(launched: Launched, contentsId: number): PreviewHandle {
       await input({ type: 'mouseUp', ...point, button: 'left', clickCount: 1, modifiers })
     },
     async drag(from, to, modifiers = []) {
+      await viewFollowsPanel()
       await input({ type: 'mouseMove', ...from, modifiers })
       await input({ type: 'mouseDown', ...from, button: 'left', clickCount: 1, modifiers })
       for (let step = 1; step <= 10; step++) {
@@ -96,8 +125,23 @@ function previewHandle(launched: Launched, contentsId: number): PreviewHandle {
   }
 }
 
-export async function openFixture(): Promise<FixtureRun> {
-  const launched = await launch()
+export type Sides = Pick<DOMRect, 'left' | 'right' | 'top' | 'bottom'>
+
+export function sides(element: Locator): Promise<Sides> {
+  return element.evaluate((node) => {
+    const { left, right, top, bottom } = node.getBoundingClientRect()
+    return { left, right, top, bottom }
+  })
+}
+
+export function sendEvent(app: ElectronApplication, event: MolyEvent): Promise<void> {
+  return app.evaluate(({ BrowserWindow }, sent) => {
+    BrowserWindow.getAllWindows()[0].webContents.send('moly:event', sent)
+  }, event)
+}
+
+export async function openFixture(seed?: Parameters<typeof launch>[0]): Promise<FixtureRun> {
+  const launched = await launch(seed)
   let server: ViteDevServer | undefined
   const cleanup = async (): Promise<void> => {
     try {

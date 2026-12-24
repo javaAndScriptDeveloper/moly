@@ -3,13 +3,14 @@ import type {
   OrchestratorSettings,
   OrchestratorSettingsChange
 } from '../../../shared/orchestrator/state'
+import { useAbout } from '../hooks'
 import { currentPlatform } from '../platform'
 import { t } from '../strings/t'
 import { Section } from './Section'
 import { SettingRow } from './SettingRows'
 import { useLoaded } from './skills/hooks'
 
-// Shown only in Moly Lab's own source; every other project has nothing about updates.
+// Shown only in Moly Lab's own source, and never in a release copy, which does not update from it.
 export function SelfUpdate({
   projectId,
   settings,
@@ -24,9 +25,10 @@ export function SelfUpdate({
     [projectId],
     'orchestrator.setup.detectFailed'
   )
+  const about = useAbout()
   // An unreadable package.json cannot show the project is Moly Lab's own, so nothing about updates
   // appears, as in any other project.
-  if (ownSource.value !== true) return null
+  if (ownSource.value !== true || !about || about.release) return null
   if (!platformSupport(currentPlatform()).selfUpdate) {
     return (
       <Section title={t('orchestrator.selfUpdate.title')}>

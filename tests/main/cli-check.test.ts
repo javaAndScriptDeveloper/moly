@@ -294,6 +294,10 @@ it(
     const expected = { ...ended, current: { ...ended.current, claude: '2.1.230' } }
     expect(await service.get()).toEqual(expected)
     expect(events.at(-1)).toEqual({ type: 'cli-check', check: expected })
+
+    expect((await service.refresh('claude')).check.results).toEqual(ended.results)
+    await fakeVersion('claude', '2.1.231 (Claude Code)')
+    expect((await service.refresh('claude')).check.results).toEqual([])
   },
   SHELL_TEST_TIMEOUT_MS
 )

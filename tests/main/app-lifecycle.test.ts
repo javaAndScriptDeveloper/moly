@@ -185,8 +185,11 @@ vi.mock('../../src/main/selfcheck/service', () => ({
 }))
 // The real updater would look up and run the machine's own Claude Code and Codex.
 vi.mock('../../src/main/agents/cli-updater', () => ({
+  pausedAgent: () => null,
   CliUpdater: class {
     start = vi.fn(async () => {})
+    sessionsChanged = vi.fn()
+    lookAtInstalled = vi.fn(async () => {})
     dispose = vi.fn(async () => {})
   }
 }))

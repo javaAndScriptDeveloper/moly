@@ -7,7 +7,7 @@ import {
 } from '../../src/main/agents/cli-update-policy'
 
 const facts: UpdateFacts = {
-  enabled: true,
+  auto: true,
   updatable: true,
   installed: '2.1.321',
   latest: { kind: 'known', version: '2.1.352' },
@@ -22,13 +22,15 @@ it('updates an idle agent that has a newer version', () => {
   expect(decide({})).toBe('update')
 })
 
-it('waits while a session of the agent is mid-turn', () => {
-  expect(decide({ busy: true })).toBe('wait')
+it('only offers a newer version while a session is mid-turn or auto-update is off', () => {
+  expect(decide({ busy: true })).toBe('offer')
+  expect(decide({ auto: false })).toBe('offer')
+  expect(decide({ auto: false, busy: true })).toBe('offer')
 })
 
-it('leaves everything alone when the switch is off, whatever else is true', () => {
-  expect(decide({ enabled: false })).toBe('off')
-  expect(decide({ enabled: false, updatable: false, busy: true })).toBe('off')
+it('offers nothing with auto-update off when there is nothing newer or no updater', () => {
+  expect(decide({ auto: false, installed: '2.1.352' })).toBe('current')
+  expect(decide({ auto: false, updatable: false })).toBe('unsupported')
 })
 
 it('says unsupported when the channel has no updater', () => {
@@ -48,9 +50,9 @@ it('compares numbers, not text', () => {
   expect(decide({ installed: '2.1.10', latest: latest('2.1.9'), minimum: '2.1.0' })).toBe('current')
 })
 
-it('updates, or waits when busy, an installed version below the minimum that has a newer one', () => {
+it('updates, or offers when busy, an installed version below the minimum that has a newer one', () => {
   expect(decide({ installed: '2.1.300' })).toBe('update')
-  expect(decide({ installed: '2.1.300', busy: true })).toBe('wait')
+  expect(decide({ installed: '2.1.300', busy: true })).toBe('offer')
   expect(decide({ installed: '2.1.300', latest: latest('2.1.310') })).toBe('update')
 })
 
@@ -58,10 +60,11 @@ it('leaves it to the person when the channel offers nothing newer than a version
   expect(decide({ installed: '2.1.310', latest: latest('2.1.310') })).toBe('unsupported')
 })
 
-it('updates an idle agent whose channel only the update itself can check', () => {
+it('never offers what only the update itself can check: it runs when idle, or not at all with auto off', () => {
   const unreported = { latest: { kind: 'unreported' } } as const
   expect(decide(unreported)).toBe('update')
-  expect(decide({ ...unreported, busy: true })).toBe('wait')
+  expect(decide({ ...unreported, busy: true })).toBe('off')
+  expect(decide({ ...unreported, auto: false })).toBe('off')
 })
 
 it('checks a CLI never checked, or last checked a day ago or at an unreadable time', () => {

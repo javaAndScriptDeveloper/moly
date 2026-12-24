@@ -989,6 +989,7 @@ export const orchestrator: Pick<Translation<'fr'>, KeysOf<'orchestrator'>> = {
           'restore-app': 'Remise en place de la version précédente',
           clean: 'Suppression de ce que la mise à jour a laissé'
         },
+        noReason: 'La raison n’a pas été enregistrée.',
         stepFailed: 'Échec de l’étape « {step} » : {reason}',
         noWindow: 'La nouvelle version n’a pas ouvert sa fenêtre en {seconds} secondes.',
         quit: 'La nouvelle version s’est fermée avant d’ouvrir sa fenêtre ({detail}).',
@@ -1485,12 +1486,12 @@ export const orchestrator: Pick<Translation<'fr'>, KeysOf<'orchestrator'>> = {
     selfUpdate: {
       title: 'Mises à jour',
       ready: {
-        one: 'Mise à jour prête · {count} tâche',
-        many: 'Mise à jour prête · {count} tâches'
+        one: 'Moly {version} est prête · {count} tâche',
+        many: 'Moly {version} est prête · {count} tâches'
       },
       update: 'Mettre à jour Moly depuis son propre projet',
       updateLine: {
-        on: 'Moly s’installe et redémarre avec le travail qu’elle fusionne ici.',
+        on: 'Moly prépare une mise à jour avec le travail qu’elle fusionne ici et propose de redémarrer dessus. Sauf si vous choisissez « Plus tard », elle redémarre d’elle-même après 15 minutes de calme.',
         off: 'Moly reste telle qu’installée ; vous la mettez à jour vous-même.'
       },
       manualOnWindows:

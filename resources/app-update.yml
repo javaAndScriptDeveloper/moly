@@ -1,0 +1,5 @@
+provider: github
+owner: molylab
+repo: moly
+# The folder the Windows uninstaller removes, named by electron-builder after package.json's name.
+updaterCacheDirName: molylab-updater

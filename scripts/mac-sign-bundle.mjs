@@ -1,9 +1,10 @@
 // @ts-check
-// Signs a Moly.app built on another machine with Developer ID, packs it into a .dmg, then
-// signs, notarizes and staples that. Only Apple's tools touch the app: nothing in it is started
-// or loaded. Everything imported here is Node or this folder, so it runs without npm.
+// Signs a Moly.app built on another machine with Developer ID, packs it into a .dmg, signs,
+// notarizes and staples that, then packs the stapled app into the .zip updates install. Only
+// Apple's tools touch the app: nothing in it is started or loaded. Everything imported here is Node
+// or this folder, so it runs without npm.
 // Everything printed once the identity is known goes through redact().
-// Usage: node scripts/mac-sign-bundle.mjs <path to Moly.app> <folder for the .dmg>
+// Usage: node scripts/mac-sign-bundle.mjs <path to Moly.app> <folder for the .dmg and .zip>
 import { mkdir, mkdtemp, readFile, rm, stat, symlink } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, join, relative, resolve } from 'node:path'
@@ -21,7 +22,8 @@ import {
   leftUnsigned,
   signingOrder,
   teamIdOf,
-  volumeName
+  volumeName,
+  zipName
 } from './mac-sign-core.mjs'
 import {
   checkGatekeeper,
@@ -36,18 +38,16 @@ import { run, stepsOf } from './mac-steps.mjs'
 const [appArgument, outArgument] = process.argv.slice(2)
 if (process.platform !== 'darwin' || !appArgument || !outArgument) {
   console.error(
-    'mac-sign-bundle failed: run it on a Mac as `node scripts/mac-sign-bundle.mjs <path to Moly.app> <folder for the .dmg>`.'
+    'mac-sign-bundle failed: run it on a Mac as `node scripts/mac-sign-bundle.mjs <path to Moly.app> <folder for the .dmg and .zip>`.'
   )
   process.exit(1)
 }
 const app = resolve(appArgument)
 const outDir = resolve(outArgument)
 
-/** @type {string | null} */
-let staging = null
-const step = stepsOf('mac-sign-bundle', async () => {
-  if (staging) await rm(staging, { recursive: true, force: true })
-})
+const temporary = await mkdtemp(join(tmpdir(), 'moly-sign-'))
+const removeTemporary = () => rm(temporary, { recursive: true, force: true })
+const step = stepsOf('mac-sign-bundle', removeTemporary)
 
 const identity = await step('find the Developer ID certificate', [], developerIdentity)
 const secrets = secretsOf(identity)
@@ -99,7 +99,7 @@ await step('check the signature, entitlements and designated requirement', secre
 })
 
 const dmg = await step('pack the signed app into a .dmg and sign it', secrets, async () => {
-  staging = await mkdtemp(join(tmpdir(), 'moly-dmg-'))
+  const staging = join(temporary, 'dmg')
   await tool('ditto', [app, join(staging, `${PRODUCT}.app`)])
   await symlink('/Applications', join(staging, 'Applications'))
   await mkdir(outDir, { recursive: true })
@@ -113,11 +113,26 @@ await step('notarize the .dmg', secrets, () => notarize(dmg, notary))
 
 await step('staple the notarization ticket to the .dmg', secrets, () => staple(dmg, secrets))
 
-await step('check Gatekeeper accepts the app and the .dmg', secrets, async () => {
-  await checkGatekeeper(app, dmg, secrets)
-  if (staging) await rm(staging, { recursive: true, force: true })
-  const megabytes = ((await stat(dmg)).size / 1024 / 1024).toFixed(1)
-  console.log(`\nRelease: ${relative('.', dmg)} (${megabytes} MB)`)
+// Notarizing the .dmg covered the app in it, so Apple has a ticket for the same app outside it.
+await step('staple the notarization ticket to the app', secrets, () => staple(app, secrets))
+
+const zip = await step('pack the stapled app into a .zip', secrets, async () => {
+  const archive = join(outDir, zipName(info.version, process.arch))
+  await tool('ditto', ['-c', '-k', '--sequesterRsrc', '--keepParent', app, archive])
+  return archive
+})
+
+await step('check Gatekeeper accepts the app in the .zip and the .dmg', secrets, async () => {
+  const unpacked = join(temporary, 'zip')
+  await tool('ditto', ['-x', '-k', zip, unpacked])
+  const updated = join(unpacked, `${PRODUCT}.app`)
+  await verifySigned(updated, secrets)
+  await checkGatekeeper(updated, dmg, secrets)
+  await removeTemporary()
+  for (const file of [dmg, zip]) {
+    const megabytes = ((await stat(file)).size / 1024 / 1024).toFixed(1)
+    console.log(`Release: ${relative('.', file)} (${megabytes} MB)`)
+  }
 })
 
 /** @param {string} key */

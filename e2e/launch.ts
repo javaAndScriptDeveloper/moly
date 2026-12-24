@@ -124,13 +124,37 @@ export async function quitCopy(app: ElectronApplication): Promise<void> {
   await app.close()
 }
 
+// Ends a copy whose Moly has already shut down and saved its state, leaving its folder for the next
+// launch. Electron can wait on its helpers past any test wait, so the copy's process group is killed
+// once Moly logs a clean exit line, or once the wait for that line fails. The close event says the
+// process is gone, and its lock on the profile with it. On Windows there is no group to kill, so
+// there Electron ends by itself.
+export async function exitCopy({
+  app,
+  pid,
+  dir
+}: Pick<Launched, 'app' | 'pid' | 'dir'>): Promise<void> {
+  const userData = join(dir, 'user-data')
+  const cleanExits = (): number => exitLines(userData, `${processExitLine} 0`)
+  const before = cleanExits()
+  const closed = app.waitForEvent('close', { timeout: 0 })
+  await app.evaluate(({ app }) => {
+    setImmediate(() => app.exit(0))
+  })
+  try {
+    await expect.poll(cleanExits, { timeout: 30_000 }).toBeGreaterThan(before)
+  } finally {
+    killGroup(pid)
+    await closed
+  }
+}
+
 // On a busy machine Electron's GPU and network helpers take many seconds to stop after Moly's
 // process has exited, and app.close() waits for them. Moly's exit line is the end of the app, so
-// the copy's process group is killed then. Only for the last copy: its folder is deleted next, so
-// nothing Chromium still writes there is read again. A copy the test already quit or ended has
-// written its last exit line, so its group is killed at once; one ended with app.exit() skipped
-// Moly's own shutdown, so a CLI it started, such as the sign-in check, may still be writing into the
-// folder's home. On Windows Playwright does not start the copy as a group leader, so there it still
+// the copy's process group is killed then. A copy the test already quit or ended has written its
+// last exit line, so its group is killed at once; one ended with app.exit() skipped Moly's own
+// shutdown, so a CLI it started, such as the sign-in check, may still be writing into the folder's
+// home. On Windows Playwright does not start the copy as a group leader, so there it still
 // waits for app.close().
 async function quitLastCopy(
   app: ElectronApplication,
@@ -150,7 +174,7 @@ async function quitLastCopy(
       .toBe(true)
   }
   const ended = exited ? pid !== undefined && processGone(pid) : !closed
-  if (ended && pid !== undefined && hostPlatform !== 'windows') killGroup(pid)
+  if (ended) killGroup(pid)
   await closing
 }
 
@@ -166,15 +190,16 @@ function processGone(pid: number): boolean {
   }
 }
 
-function exitLines(userData: string): number {
+function exitLines(userData: string, text = processExitLine): number {
   return readExitLog(userData)
     .split('\n')
-    .filter((line) => line.includes(processExitLine)).length
+    .filter((line) => line.includes(text)).length
 }
 
 // A group already gone answers ESRCH; on macOS a group whose only member is Moly's exited process,
 // not yet reaped by Playwright, answers EPERM. Either way nothing is left to stop.
-function killGroup(pid: number): void {
+function killGroup(pid: number | undefined): void {
+  if (pid === undefined || hostPlatform === 'windows') return
   try {
     process.kill(-pid, 'SIGKILL')
   } catch (error) {

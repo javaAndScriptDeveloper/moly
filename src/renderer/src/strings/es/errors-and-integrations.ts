@@ -335,12 +335,34 @@ export const errorsAndIntegrations: Pick<Translation<'es'>, KeysOf<'errors-and-i
       codexSessions: 'Chats de Codex'
     }
   },
-  cliBanner: {
-    claude: 'Claude Code se actualizó. Comprueba que sigue funcionando con Moly.',
-    codex: 'Codex se actualizó. Comprueba que sigue funcionando con Moly.',
-    both: 'Claude Code y Codex se actualizaron. Comprueba que siguen funcionando con Moly.',
+  updateCard: {
+    title: 'Actualizaciones',
+    available: '{name} {version} está disponible',
+    sessionsLine: 'Sus sesiones activas se pausan durante la actualización y luego continúan.',
+    maybeAvailable: 'Puede que haya una versión nueva de {name}',
+    maybeAvailableLine:
+      'Su instalador solo lo sabe al actualizar. Las sesiones activas se pausan y luego continúan.',
+    update: 'Actualizar ahora',
+    later: 'Más tarde',
+    updating: 'Actualizando {name}',
+    updatingLine: 'Sus sesiones continúan cuando termine.',
+    installed: '{name} {version} está instalado',
+    checkLine: 'Comprueba que sigue funcionando con Moly.',
     check: 'Comprobar ahora',
-    failed: 'Ver qué falló'
+    checkFailedLine: 'La autocomprobación con Moly no se superó.',
+    checkFailed: 'Ver qué falló',
+    failed: 'No se pudo actualizar {name}',
+    ready: 'Moly {version} está lista',
+    restartLine: 'Reinicia para actualizar. Tus sesiones continúan después.',
+    restart: 'Reiniciar ahora',
+    tryAgain: 'Reintentar',
+    savingLine: 'Primero se guardan tus sesiones.',
+    molyFailedLine: '{reason} Sigues en la versión anterior y no se ha perdido nada.',
+    updated: 'Ya tienes Moly {version}',
+    updatedLine: 'Tus sesiones están donde las dejaste.',
+    whatsNew: 'Novedades',
+    whatsNewIn: 'Novedades de Moly {version}',
+    allChanges: { one: 'Ver {count} cambio', many: 'Ver los {count} cambios' }
   },
   cliInstall: {
     network: 'No se pudo conectar con el servidor de descarga; comprueba la conexión a internet',
@@ -366,10 +388,16 @@ export const errorsAndIntegrations: Pick<Translation<'es'>, KeysOf<'errors-and-i
     lookupExitCode: 'La consulta de la última versión se detuvo con el código de salida {code}',
     unreadableLatest: 'El canal de instalación no indicó ninguna versión que Moly pueda leer',
     belowMinimum: 'La actualización dejó la versión {version}; Moly necesita {minimum} o posterior',
+    unchanged: 'La actualización terminó, pero sigue instalada la versión {version}',
     toolMissing: 'No se encontró {tool}',
     timedOut: 'La actualización no terminó a tiempo',
     stopped: 'La actualización se detuvo antes de terminar',
-    switchedOff: 'La actualización automática de Claude Code y Codex está desactivada'
+    lockedOut:
+      'Otra copia de Moly en ejecución está actualizando esta CLI. Inténtalo de nuevo cuando termine',
+    unsupported:
+      'Moly no puede actualizar {agent} tal como está instalado. Actualízalo con la herramienta que lo instaló',
+    nothingNewer:
+      '{agent} {version} es anterior a la {minimum} que Moly necesita, y su instalador aún no ofrece nada más reciente'
   },
   cliCheck: {
     grokUnchecked: 'Grok {version} no se ha comprobado con Moly (comprobadas: {checked}).'

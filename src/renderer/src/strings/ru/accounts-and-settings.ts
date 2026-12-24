@@ -363,12 +363,13 @@ export const accountsAndSettings: Pick<Translation<'ru'>, KeysOf<'accounts-and-s
     idleReaperInvalid: 'Введите целое число минут больше нуля.',
     keepAgentsUpdated: 'Держать Claude Code и Codex в актуальной версии',
     keepAgentsUpdatedHelp:
-      'Moly проверяет версии раз в день и обновляет CLI, пока ни одна её сессия не работает. Запущенные сессии переходят на новую версию, как только освобождаются.',
+      'Moly проверяет версии раз в день. Если включено, она ещё и сама обновляет CLI, пока ни одна её сессия не работает. В остальных случаях обновление предлагает карточка справа внизу: работающие сессии перезапустятся на новой версии и продолжат.',
     cliUpdates: {
       versions: 'Установлена: {installed} · Последняя: {latest}',
       notFound: 'не найдена',
       unreadable: 'версию не удалось прочитать',
       notChecked: 'ещё не проверена',
+      notReported: 'установщик не сообщает',
       checking: 'Проверка…',
       updated: 'Обновлено: {time}',
       neverUpdated: 'Moly её ещё не обновляла',
@@ -481,6 +482,32 @@ export const accountsAndSettings: Pick<Translation<'ru'>, KeysOf<'accounts-and-s
       'На этом языке пишутся сводки целей, заметки «готово» и ответы оркестратора.',
     about: 'О программе',
     build: 'Moly {version} · сборка {builtAt}',
+    updatesFromReleases: 'Обновления приходят из релизов Moly на GitHub.',
+    releaseUpdate: {
+      checkNow: 'Проверить сейчас',
+      checking: 'Проверяю обновления…',
+      upToDate: 'У вас последняя версия Moly.',
+      downloading: 'Скачиваю Moly {version}…',
+      downloaded: 'Moly {version} скачана.',
+      checkFailed: 'Не удалось проверить обновления: {reason}',
+      downloadFailed: 'Не удалось скачать Moly {version}: {reason}',
+      installFailed: 'Не удалось установить Moly {version}: {reason}',
+      log: 'Moly не удалось проверить, скачать или установить релиз: {detail}',
+      reason: {
+        badAnswer: 'сервер обновлений ответил не так, как ожидалось.',
+        unexpected: 'непредвиденная ошибка ({code}).',
+        unreachable: 'сервер обновлений недоступен ({code}).',
+        noFile: 'в последнем релизе нет файла обновления для этой системы.',
+        damaged: 'скачанный файл повреждён.',
+        foreignSignature: 'скачанный файл подписан не издателем Moly.',
+        signatureUnread: 'не удалось проверить подпись скачанного файла.',
+        systemRefused: 'macOS не приняла обновление. {detail}',
+        systemSilent: 'macOS не ответила вовремя.',
+        notFinished: 'установка не завершилась.',
+        installerNotStarted: 'не удалось запустить установщик ({code}).',
+        notThisComputer: 'MOLY_UPDATE_FEED должен быть http-адресом с портом на этом компьютере.'
+      }
+    },
     changelog: 'Список изменений',
     help: 'Справка',
     accounts: 'Аккаунты',
@@ -506,7 +533,8 @@ export const accountsAndSettings: Pick<Translation<'ru'>, KeysOf<'accounts-and-s
     version: 'v{version}',
     aboutVersion: 'О Moly {version}',
     cliMissing: 'не установлен',
-    openChangelog: 'Открыть'
+    openChangelog: 'Открыть',
+    changeGroups: { new: 'Новое', improved: 'Улучшено', fixed: 'Исправлено' }
   },
   accounts: {
     lead: 'При добавлении аккаунта в браузере открывается официальная страница входа.',

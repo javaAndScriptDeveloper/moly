@@ -142,8 +142,7 @@ export const errorsAndIntegrations: Pick<Translation<'ru'>, KeysOf<'errors-and-i
       },
       importing: 'Импортируем…',
       empty: 'Серверы не найдены',
-      emptyHint:
-        'Moly посмотрела в ваших файлах Claude Code и Codex и в .mcp.json ваших проектов.',
+      emptyHint: 'Moly посмотрела в ваших файлах Claude Code и Codex и в .mcp.json ваших проектов.',
       rescan: 'Искать снова',
       unreadable: 'Не удалось прочитать {file}: {reason}',
       done: {
@@ -186,12 +185,38 @@ export const errorsAndIntegrations: Pick<Translation<'ru'>, KeysOf<'errors-and-i
     forbidden: 'Хост не разрешён',
     notFound: 'Не найдено'
   },
-  cliBanner: {
-    claude: 'Claude Code обновился. Проверьте, что он по-прежнему работает с Moly.',
-    codex: 'Codex обновился. Проверьте, что он по-прежнему работает с Moly.',
-    both: 'Claude Code и Codex обновились. Проверьте, что они по-прежнему работают с Moly.',
+  updateCard: {
+    title: 'Обновления',
+    available: 'Доступна версия {name} {version}',
+    sessionsLine: 'Работающие сессии встанут на паузу и потом продолжат.',
+    maybeAvailable: 'Возможно, вышла новая версия {name}',
+    maybeAvailableLine:
+      'Установщик узнаёт об этом только при обновлении. Работающие сессии встанут на паузу и потом продолжат.',
+    update: 'Обновить сейчас',
+    later: 'Позже',
+    updating: '{name} обновляется',
+    updatingLine: 'Когда обновление закончится, сессии продолжат работу.',
+    installed: 'Установлена версия {name} {version}',
+    checkLine: 'Проверьте, что она по-прежнему работает с Moly.',
     check: 'Проверить',
-    failed: 'Что не прошло'
+    checkFailedLine: 'Самопроверка с Moly не пройдена.',
+    checkFailed: 'Что не прошло',
+    failed: 'Не удалось обновить {name}',
+    ready: 'Версия Moly {version} готова',
+    restartLine: 'Перезапустите, чтобы обновить. После этого сессии продолжат работу.',
+    restart: 'Перезапустить сейчас',
+    tryAgain: 'Попробовать ещё раз',
+    savingLine: 'Сначала сохраняем сессии.',
+    molyFailedLine: '{reason} У вас осталась прежняя версия, ничего не потеряно.',
+    updated: 'У вас Moly {version}',
+    updatedLine: 'Сессии остались там же, где были.',
+    whatsNew: 'Что нового',
+    whatsNewIn: 'Что нового в Moly {version}',
+    allChanges: {
+      one: 'Все изменения: {count}',
+      few: 'Все изменения: {count}',
+      many: 'Все изменения: {count}'
+    }
   },
   cliInstall: {
     network: 'Не удалось связаться с сервером загрузки; проверьте подключение к интернету',
@@ -217,10 +242,15 @@ export const errorsAndIntegrations: Pick<Translation<'ru'>, KeysOf<'errors-and-i
     lookupExitCode: 'Запрос последней версии остановился с кодом выхода {code}',
     unreadableLatest: 'Канал установки не сообщил версию, которую Moly может прочитать',
     belowMinimum: 'После обновления стоит версия {version}; Moly нужна {minimum} или новее',
+    unchanged: 'Обновление завершилось, но по-прежнему стоит версия {version}',
     toolMissing: '{tool} не найден',
     timedOut: 'Обновление не успело завершиться',
     stopped: 'Обновление остановили до завершения',
-    switchedOff: 'Автообновление Claude Code и Codex выключено'
+    lockedOut: 'Эту CLI обновляет другая запущенная копия Moly. Повторите, когда она закончит',
+    unsupported:
+      'Moly не может обновить {agent} при таком способе установки. Обновите его тем же инструментом, которым устанавливали',
+    nothingNewer:
+      'Установлен {agent} {version}, а Moly нужна версия {minimum} или новее; установщик пока не предлагает ничего новее'
   },
   cliCheck: {
     grokUnchecked: 'Grok {version} ещё не проверен с Moly (проверены: {checked}).'
@@ -698,8 +728,7 @@ export const errorsAndIntegrations: Pick<Translation<'ru'>, KeysOf<'errors-and-i
     macSleepPermissionFailed: 'macOS не изменила разрешение Moly переключать сон: {detail}',
     macSleepPermissionUnreadable:
       'Moly не удалось спросить у sudo, можно ли ей переключать сон Mac ({code}).',
-    macSleepCommandFailed:
-      'Moly не удалось прочитать или переключить сон Mac ({command} {code}).',
+    macSleepCommandFailed: 'Moly не удалось прочитать или переключить сон Mac ({command} {code}).',
     macSleepNotSwitchedOn:
       'sudo не разрешил Moly снова включить сон Mac. Чтобы включить его, выполните в Терминале «sudo pmset -a disablesleep 0».',
     macSleepWatchdogStopped:
@@ -920,8 +949,7 @@ export const errorsAndIntegrations: Pick<Translation<'ru'>, KeysOf<'errors-and-i
         rule: 'нарушает правило своей схемы'
       },
       projectId: 'Moly не может вести оркестратор для проекта {id}',
-      olderThanData:
-        'Эта Moly старше ваших данных. Закройте её и откройте установленную версию.',
+      olderThanData: 'Эта Moly старше ваших данных. Закройте её и откройте установленную версию.',
       nothingSetAside: 'У этого оркестратора нет отложенной доски для восстановления',
       restoreBusy:
         'На доске уже идёт работа. Восстановление заменило бы её, поэтому лучше начать заново.',

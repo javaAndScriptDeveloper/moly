@@ -56,6 +56,11 @@ export class CliInstallService {
     return this.running.has(agent)
   }
 
+  /** Settles once no installer of `agent` runs; its failure is reported to whoever started it. */
+  async settled(agent: AgentKind): Promise<void> {
+    await this.running.get(agent)?.catch(() => undefined)
+  }
+
   async dispose(): Promise<void> {
     this.disposed = true
     await this.processes.dispose()

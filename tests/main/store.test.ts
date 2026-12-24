@@ -201,6 +201,76 @@ describe('StateStore', () => {
     expect(parseState(JSON.stringify({ ...older, cliUpdates: { claude: {} } }))).toBeNull()
   })
 
+  it('loads a star offer without shown scenes, and drops only the scenes it does not know', () => {
+    const load = (shown?: unknown): unknown =>
+      parseState(
+        JSON.stringify({
+          ...defaultState(),
+          githubStar: { starred: false, nextOfferAt: null, shown }
+        })
+      )?.githubStar.shown
+    expect(load()).toEqual([])
+    expect(load(['peek', 'from-a-newer-build', 'medal'])).toEqual(['peek', 'medal'])
+    expect(load([1])).toBeUndefined()
+  })
+
+  it('saves Later for a Moly update until Moly starts again', async () => {
+    const store = createStore(filePath)
+    store.update((state) => {
+      state.molyUpdateLater = 'bbbbbbb'
+    })
+    await store.flush()
+    expect(JSON.parse(readFileSync(filePath, 'utf8'))).toMatchObject({
+      molyUpdateLater: 'bbbbbbb'
+    })
+    const next = createStore(filePath)
+    expect(next.get().molyUpdateLater).toBeNull()
+    await next.flush()
+    expect(JSON.parse(readFileSync(filePath, 'utf8'))).toMatchObject({ molyUpdateLater: null })
+  })
+
+  it('reads a state saved before Later for Moly was kept', () => {
+    const older: Partial<AppState> = defaultState()
+    delete older.molyUpdateLater
+    expect(parseState(JSON.stringify(older))?.molyUpdateLater).toBeNull()
+  })
+
+  it('keeps the release that ran, and reads a state saved before it was kept', () => {
+    const load = (ranRelease?: unknown): AppState | null =>
+      parseState(JSON.stringify({ ...defaultState(), ranRelease }))
+    expect(load()?.ranRelease).toBeNull()
+    const saved = { version: '0.1.4', updatedFrom: '0.1.3' }
+    expect(load(saved)?.ranRelease).toEqual(saved)
+    expect(load({ version: '0.1.4' })).toBeNull()
+  })
+
+  it('reads CLI updates saved before the installed version, Later and untried were kept', () => {
+    const saved = {
+      checkedAt: '2026-12-23T07:37:00.000Z',
+      latest: '2.1.357',
+      updatedAt: null,
+      failure: null
+    }
+    const older = { ...defaultState(), cliUpdates: { claude: saved, codex: saved } }
+    const read = { ...saved, installed: null, later: null, untried: false }
+    expect(parseState(JSON.stringify(older))?.cliUpdates).toEqual({ claude: read, codex: read })
+    const broken = { claude: { ...saved, later: 1 }, codex: saved }
+    expect(parseState(JSON.stringify({ ...older, cliUpdates: broken }))).toBeNull()
+  })
+
+  it('reads a CLI failure saved before it told an update from a check as one of a check', () => {
+    const state = defaultState()
+    const failure = { at: '2026-12-23T07:37:00.000Z', reason: 'offline' }
+    const older = {
+      ...state,
+      cliUpdates: { ...state.cliUpdates, claude: { ...state.cliUpdates.claude, failure } }
+    }
+    expect(parseState(JSON.stringify(older))?.cliUpdates.claude.failure).toEqual({
+      ...failure,
+      duringUpdate: false
+    })
+  })
+
   it('persists a schedule and its runs across restarts', async () => {
     const store = createStore(filePath)
     const schedule: Schedule = {

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 const { execFileSync } = require('node:child_process')
-const { appendFileSync, copyFileSync, existsSync, readFileSync } = require('node:fs')
+const { appendFileSync, copyFileSync, existsSync, readFileSync, writeFileSync } = require('node:fs')
 const { join } = require('node:path')
 
 const env = process.env
@@ -50,6 +50,13 @@ if (argv[0] === '--version') {
   process.stdout.write(`${token}\n`)
 } else if (command === 'api graphql' && env.STUB_GH_PULLS) {
   process.stdout.write(readFileSync(env.STUB_GH_PULLS, 'utf8'))
+} else if (command === 'api --include' && fromConfigDir('.stub-star', null) !== null) {
+  // The file holds the status GitHub answers with; a star given moves 404 to 204.
+  const file = join(env.GH_CONFIG_DIR, '.stub-star')
+  if (argv.includes('PUT') && fromConfigDir('.stub-star') === '404') writeFileSync(file, '204')
+  const status = readFileSync(file, 'utf8')
+  process.stdout.write(`HTTP/2.0 ${status} Stub\r\n\r\n`)
+  if (status !== '204') process.exit(1)
 } else if (command === 'pr create') {
   if (env.STUB_GH_OPENED && env.STUB_GH_PULLS && existsSync(env.STUB_GH_OPENED)) {
     copyFileSync(env.STUB_GH_OPENED, env.STUB_GH_PULLS)

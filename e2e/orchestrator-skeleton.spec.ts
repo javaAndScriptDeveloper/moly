@@ -8,6 +8,7 @@ import { fixtureGitEnv, runGit } from '../tests/fixtures/git'
 import {
   TURN,
   close,
+  exitCopy,
   launch,
   launchApp,
   openOrchestrator,
@@ -159,11 +160,7 @@ test('quitting Moly while a task builds, then starting it again, carries the tas
         { timeout: 30_000 }
       )
       .toBe(1)
-    const child = app.process()
-    await app.evaluate(({ app }) => {
-      setImmediate(() => app.exit(0))
-    })
-    await expect.poll(() => child.exitCode, { timeout: 30_000 }).toBe(0)
+    await exitCopy(launched)
 
     relaunched = await launchApp({
       MOLY_USER_DATA: join(dir, 'user-data'),

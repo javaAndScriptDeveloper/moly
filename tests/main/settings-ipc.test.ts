@@ -86,6 +86,7 @@ function setup(): {
   notice: ReturnType<typeof vi.fn>
   snapshot: ReturnType<typeof vi.fn>
   softRestart: ReturnType<typeof vi.fn>
+  retryMolyUpdate: ReturnType<typeof vi.fn>
 } {
   const dir = mkdtempSync(join(tmpdir(), 'settings-ipc-'))
   dirs.push(dir)
@@ -111,11 +112,13 @@ function setup(): {
   const notice = vi.fn()
   const snapshot = vi.fn(() => null)
   const softRestart = vi.fn(async () => {})
+  const retryMolyUpdate = vi.fn(async () => {})
   registerIpc({
     softRestart,
+    retryMolyUpdate,
     commandStats: { today: mocks.commandCounts },
-    installedVersion: () => true,
-    readyUpdateTasks: () => null,
+    installedVersion: () => 'bbbbbbb',
+    readyUpdate: () => null,
     skills: {
       api: { saveSkillFlow: async () => {}, deleteSkillFlow: mocks.deleteSkillFlow },
       setScopeSkills: mocks.scopeSkills
@@ -170,7 +173,8 @@ function setup(): {
     createSession,
     notice,
     snapshot,
-    softRestart
+    softRestart,
+    retryMolyUpdate
   }
 }
 it('updates identity, drops inherited overrides and refreshes running identity views', async () => {
@@ -771,11 +775,33 @@ it('reports a localized browser error when opening an external link fails', asyn
 
 it('routes the installed-version banner to the shared restart action through validated IPC', async () => {
   const { call, softRestart } = setup()
-  expect(await call('installedVersion')).toBe(true)
+  expect(await call('installedVersion')).toBe('bbbbbbb')
   await call('softRestart')
   expect(softRestart).toHaveBeenCalledOnce()
   await expect(call('softRestart', 'unexpected')).rejects.toThrow()
   expect(softRestart).toHaveBeenCalledOnce()
+})
+
+it('saves Later for a Moly update and retries a failed install through validated IPC', async () => {
+  const { call, store, retryMolyUpdate } = setup()
+  await call('postponeMolyUpdate', 'bbbbbbb')
+  expect(store.get().molyUpdateLater).toBe('bbbbbbb')
+  await expect(call('postponeMolyUpdate', '')).rejects.toThrow()
+  await call('retryMolyUpdate')
+  expect(retryMolyUpdate).toHaveBeenCalledOnce()
+  await expect(call('retryMolyUpdate', 'unexpected')).rejects.toThrow()
+  expect(retryMolyUpdate).toHaveBeenCalledOnce()
+})
+
+it('closes the updated card for good and keeps the release that ran', async () => {
+  const { call, store } = setup()
+  await call('closeMolyUpdatedCard')
+  expect(store.get().ranRelease).toBeNull()
+  store.update((state) => {
+    state.ranRelease = { version: '0.1.4', updatedFrom: '0.1.3' }
+  })
+  await call('closeMolyUpdatedCard')
+  expect(store.get().ranRelease).toEqual({ version: '0.1.4', updatedFrom: null })
 })
 
 it('saves plugin choices against the set the space launches with', async () => {

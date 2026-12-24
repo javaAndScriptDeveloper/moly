@@ -159,3 +159,35 @@ export async function ghAuthToken(
   const token = stdout.trim()
   return code === 0 && token ? token : null
 }
+
+const starArgs = (method: 'GET' | 'PUT', repo: string): string[] => [
+  'api',
+  '--include',
+  '--hostname',
+  GITHUB_HOST,
+  '--method',
+  method,
+  `user/starred/${repo}`
+]
+
+// GitHub answers 204 for a starred repository and 404 for one that is not; null is any other answer.
+export async function ghHasStarred(
+  cli: CliCommand,
+  ghConfigDir: string,
+  repo: string,
+  baseEnv?: NodeJS.ProcessEnv
+): Promise<boolean | null> {
+  const { stdout } = await runCli('gh', cli, starArgs('GET', repo), ghEnv(ghConfigDir, baseEnv))
+  const status = /^HTTP\/\S+ (\d{3})/.exec(stdout)?.[1]
+  if (status === '204') return true
+  return status === '404' ? false : null
+}
+
+export async function ghStar(
+  cli: CliCommand,
+  ghConfigDir: string,
+  repo: string,
+  baseEnv?: NodeJS.ProcessEnv
+): Promise<boolean> {
+  return (await runCli('gh', cli, starArgs('PUT', repo), ghEnv(ghConfigDir, baseEnv))).code === 0
+}

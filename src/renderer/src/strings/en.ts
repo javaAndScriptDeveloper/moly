@@ -1710,7 +1710,7 @@ export const en = {
       'Moly diagnostics',
       '',
       'This ZIP file helps diagnose problems with Moly on this computer. It contains:',
-      '- build.json: the Moly build and the Electron, Chrome and Node versions inside it',
+      '- build.json: which build of Moly this is and the Electron, Chrome and Node versions inside it',
       '- system.json: the system version, processor, language, memory, displays and Moly’s own folders',
       '- environment.json: folders on PATH, selected environment variables used to locate programs and the names of all other variables without their values',
       '- programs.json: paths and versions for claude, codex, grok, gh, git and Git Bash, or why Moly could not find them',
@@ -1960,12 +1960,13 @@ export const en = {
     idleReaperInvalid: 'Enter a whole number of minutes greater than zero.',
     keepAgentsUpdated: 'Keep Claude Code and Codex up to date',
     keepAgentsUpdatedHelp:
-      'Moly checks once a day and updates a CLI while none of its sessions is working. Running sessions restart on the new version when they next go idle.',
+      'Moly checks once a day. When this is on, it also updates a CLI by itself while none of its sessions is working. Otherwise a card at the bottom right offers the update: working sessions restart on the new version and continue.',
     cliUpdates: {
       versions: 'Installed: {installed} · Latest: {latest}',
       notFound: 'not found',
       unreadable: 'version could not be read',
       notChecked: 'not checked yet',
+      notReported: 'not reported by its installer',
       checking: 'Checking…',
       updated: 'Updated {time}',
       neverUpdated: 'Not updated by Moly yet',
@@ -2074,6 +2075,32 @@ export const en = {
       'Goal summaries, “done” notes and the orchestrator’s replies are written in this language.',
     about: 'About',
     build: 'Moly {version} · built {builtAt}',
+    updatesFromReleases: 'Updates come from Moly’s releases on GitHub.',
+    releaseUpdate: {
+      checkNow: 'Check now',
+      checking: 'Checking for updates…',
+      upToDate: 'Moly is up to date.',
+      downloading: 'Downloading Moly {version}…',
+      downloaded: 'Moly {version} is downloaded.',
+      checkFailed: 'Could not check for updates: {reason}',
+      downloadFailed: 'Could not download Moly {version}: {reason}',
+      installFailed: 'Could not install Moly {version}: {reason}',
+      log: 'Moly could not check for, download or install a release: {detail}',
+      reason: {
+        badAnswer: 'the update server gave an unexpected answer.',
+        unexpected: 'an unexpected error ({code}).',
+        unreachable: 'the update server could not be reached ({code}).',
+        noFile: 'the latest release has no update file for this system.',
+        damaged: 'the downloaded file is damaged.',
+        foreignSignature: 'the downloaded file is not signed by Moly’s publisher.',
+        signatureUnread: 'the signature of the downloaded file could not be checked.',
+        systemRefused: 'macOS did not accept it. {detail}',
+        systemSilent: 'macOS did not answer in time.',
+        notFinished: 'the installation did not finish.',
+        installerNotStarted: 'the installer could not be started ({code}).',
+        notThisComputer: 'MOLY_UPDATE_FEED must be an http address with a port on this computer.'
+      }
+    },
     changelog: 'Changelog',
     help: 'Help',
     accounts: 'Accounts',
@@ -2097,7 +2124,8 @@ export const en = {
     version: 'v{version}',
     aboutVersion: 'About Moly {version}',
     cliMissing: 'not installed',
-    openChangelog: 'Open'
+    openChangelog: 'Open',
+    changeGroups: { new: 'New', improved: 'Improved', fixed: 'Fixed' }
   },
   accounts: {
     lead: 'Adding an account opens the official sign-in page in your browser.',
@@ -2770,12 +2798,34 @@ export const en = {
     settings: 'Rename, remove, choose spaces and GitHub or Linear accounts:',
     openSettings: 'Settings'
   },
-  cliBanner: {
-    claude: 'Claude Code was updated. Check that it still works with Moly.',
-    codex: 'Codex was updated. Check that it still works with Moly.',
-    both: 'Claude Code and Codex were updated. Check that they still work with Moly.',
+  updateCard: {
+    title: 'Updates',
+    available: '{name} {version} is available',
+    sessionsLine: 'Its working sessions pause for the update, then carry on.',
+    maybeAvailable: 'A newer {name} may be available',
+    maybeAvailableLine:
+      'Its installer finds out only by updating. Working sessions pause, then carry on.',
+    update: 'Update now',
+    later: 'Later',
+    updating: 'Updating {name}',
+    updatingLine: 'Its sessions carry on when it’s done.',
+    installed: '{name} {version} is installed',
+    checkLine: 'Check that it still works with Moly.',
     check: 'Check now',
-    failed: 'See what failed'
+    checkFailedLine: 'The self-check with Moly did not pass.',
+    checkFailed: 'See what failed',
+    failed: '{name} wasn’t updated',
+    ready: 'Moly {version} is ready',
+    restartLine: 'Restart to update. Your sessions carry on.',
+    restart: 'Restart now',
+    tryAgain: 'Try again',
+    savingLine: 'Saving your sessions first.',
+    molyFailedLine: '{reason} You’re still on the version you had, and nothing is lost.',
+    updated: 'You’re on Moly {version}',
+    updatedLine: 'Your sessions are where you left them.',
+    whatsNew: 'What’s new',
+    whatsNewIn: 'What’s new in Moly {version}',
+    allChanges: { one: 'See 1 change', many: 'All {count} changes' }
   },
   date: {
     months: 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec',
@@ -2996,6 +3046,7 @@ export const en = {
     restartedLine: 'Moly restarted and asked to continue',
     reopenedLine: 'Moly reopened and asked to continue',
     switchedLine: 'Moly switched the account and asked to continue',
+    updatedLine: 'Moly stopped the agent for an update and asked to continue',
     limitResetLine: 'The limit reset and Moly asked to continue',
     askedToContinueLine: 'Moly asked to continue',
     waitMovedOnLine: 'An item waits on you, so Moly asked to move on',
@@ -3014,6 +3065,11 @@ export const en = {
       one: 'Moly restarted and stopped 1 background task',
       many: 'Moly restarted and stopped {count} background tasks'
     },
+    tasksStoppedByUpdate: {
+      one: 'Moly stopped 1 background task for an update',
+      many: 'Moly stopped {count} background tasks for an update'
+    },
+    movedToUpdate: 'This session now runs on {agent} {version}',
     backgroundStopped: 'Stopped: {work}',
     stoppedFromSession: 'Stopped from session “{name}”',
     viewHandover: 'View handover',
@@ -3154,8 +3210,6 @@ export const en = {
     turn: 'Running turn',
     background: 'Background work',
     queued: { one: '1 queued prompt', many: '{count} queued prompts' },
-    installed: 'A new version is installed',
-    restartNow: 'Restart now',
     checkFailed: 'Could not check the installed version of Moly.'
   },
   tray: {
@@ -3164,6 +3218,55 @@ export const en = {
     waiting: {
       one: 'Moly · {count} session needs you',
       many: 'Moly · {count} sessions need you'
+    }
+  },
+  star: {
+    give: 'Give a star',
+    given: 'Star given',
+    send: 'Send',
+    sent: 'Sent',
+    later: 'Not now',
+    close: 'Close',
+    from: 'from @{login}',
+    accounts: 'Which account gives it',
+    unexpected: 'Could not complete the action. Try again.',
+    failed:
+      'GitHub did not take the star from @{login}. Check that the account is signed in and try again.',
+    medal: {
+      title: 'Who’s a good dog?',
+      body: 'Give Moly a star on GitHub so others can find her.',
+      thanks: 'Moly is a good dog!',
+      thanksBody: 'Thank you, the star is on GitHub.'
+    },
+    catch: {
+      title: 'Moly can’t reach the star',
+      body: 'Help her: give Moly a star on GitHub.',
+      thanks: 'Caught it!',
+      thanksBody: 'Thank you, the star is on GitHub.'
+    },
+    sky: {
+      title: 'One star is missing',
+      body: 'Put it up on GitHub and more people will find Moly.',
+      thanks: 'Every star is in place',
+      thanksBody: 'Thank you, yours is on GitHub.'
+    },
+    peek: {
+      title: 'Do you like Moly?',
+      body: 'A star on GitHub helps others find her.',
+      thanks: 'Thank you!',
+      thanksBody: 'The star is on GitHub.'
+    },
+    fall: {
+      title: 'We caught a star for Moly',
+      body: 'Send it to GitHub?',
+      thanks: 'Off to GitHub!',
+      thanksBody: 'Thank you for the star.'
+    },
+    corner: {
+      title: 'Woof! Will you give me a star?',
+      body: 'On GitHub, one click.',
+      thanks: 'Woof! Thank you!',
+      thanksBody: 'The star is on GitHub.'
     }
   },
   quitOffer: {
@@ -3275,10 +3378,15 @@ export const en = {
     lookupExitCode: 'Asking for the latest version stopped with exit code {code}',
     unreadableLatest: 'The install channel reported no version Moly can read',
     belowMinimum: 'The update left version {version}; Moly needs {minimum} or newer',
+    unchanged: 'The update finished, but version {version} is still installed',
     toolMissing: '{tool} was not found',
     timedOut: 'The update did not finish in time',
     stopped: 'The update was stopped before it finished',
-    switchedOff: 'Keeping Claude Code and Codex up to date is switched off'
+    lockedOut: 'Another running copy of Moly is updating this CLI. Try again when it finishes',
+    unsupported:
+      'Moly cannot update {agent} the way it is installed. Update it with the tool that installed it',
+    nothingNewer:
+      '{agent} {version} is older than the {minimum} Moly needs, and its installer offers nothing newer yet'
   },
   cliCheck: {
     grokUnchecked: 'Grok {version} has not been checked with Moly (checked: {checked}).'
@@ -4127,6 +4235,7 @@ export const en = {
           'restore-app': 'Putting the previous version back',
           clean: 'Removing what the update left behind'
         },
+        noReason: 'No reason was saved.',
         stepFailed: '{step} failed: {reason}',
         noWindow: 'The new version did not open its window within {seconds} seconds.',
         quit: 'The new version quit before it opened its window ({detail}).',
@@ -4638,10 +4747,13 @@ export const en = {
     },
     selfUpdate: {
       title: 'Updates',
-      ready: { one: 'Update ready · 1 task', many: 'Update ready · {count} tasks' },
+      ready: {
+        one: 'Moly {version} is ready · 1 task',
+        many: 'Moly {version} is ready · {count} tasks'
+      },
       update: 'Update Moly from its own project',
       updateLine: {
-        on: 'Moly installs and restarts itself with the work it merges here.',
+        on: 'Moly prepares an update from the work it merges here and offers a restart into it. Unless you choose Later, it restarts by itself after 15 quiet minutes.',
         off: 'Moly stays as installed; you update it yourself.'
       },
       manualOnWindows:
@@ -4907,7 +5019,7 @@ export const en = {
         changeSetting:
           "Change one of this orchestrator's settings, as the settings page does: who builds (whoBuilds: levels, each with agent, model, effort and upTo, in order up to complexity 10, and planner with agent, model, effort), run all tests (runAllTests: stops-and-every-10, stops or off), tests per task (testsPerTask: own or all), tasks at once (tasksAtOnce: auto, a number, or null for no cap), merge on its own (mergeOnItsOwn), decide questions after (decideQuestionsAfterMinutes: minutes, or null to wait for the author), always ask before (alwaysAskBefore: the full list of reasons), or fast mode for every builder, checker and planner of the work, running ones included (fastMode: on, off, or until-reset, which turns it off by itself at the nearest weekly reset). Only when the author asks for it in their own message; refused in any other turn. Returns the setting with its value before and after; tell the author both. For fast mode it also returns until, when it turns off by itself, and withoutFastMode, the running sessions whose agent has none and go on as usual; tell the author both. No other setting can be changed from here.",
         updateMoly:
-          'Install the last verified Moly update, as Restart now on the update notice does. Only when the author asks in their own message; refused in any other turn or when no verified update is ready. Returns the verified commit before starting the soft restart.',
+          'Install the last verified Moly update, as Restart on the update card does. Only when the author asks in their own message; refused in any other turn or when no verified update is ready. Returns the verified commit before starting the soft restart.',
         fixPull:
           "Send what an opened pull request needs (failed checks, a conflict or remarks) to the builder of one of its tasks, by the pull request's number and the task's id. Use it when the author says which task should fix it."
       },

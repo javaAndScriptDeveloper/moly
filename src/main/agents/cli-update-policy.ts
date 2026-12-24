@@ -1,10 +1,18 @@
-export type UpdateDecision = 'off' | 'unsupported' | 'current' | 'wait' | 'update'
+import { compareVersions } from '../../shared/cli-versions'
+
+/**
+ * `offer`: a newer version is known but may not be installed now: auto-update is off, the author put
+ * that version off or the agent is busy.
+ * `off`: the same for a channel that names no version, so there is nothing to offer.
+ */
+export type UpdateDecision = 'off' | 'unsupported' | 'current' | 'offer' | 'update'
 
 /** `unreported`: the channel has no way to ask, so only running its update tells. A failed lookup is neither. */
 export type LatestVersion = { kind: 'known'; version: string } | { kind: 'unreported' }
 
 export interface UpdateFacts {
-  enabled: boolean
+  /** Moly may install without a click: the setting is on and the author has not put this version off. */
+  auto: boolean
   updatable: boolean
   installed: string
   latest: LatestVersion
@@ -13,19 +21,14 @@ export interface UpdateFacts {
 }
 
 export function decideUpdate(facts: UpdateFacts): UpdateDecision {
-  const { enabled, updatable, installed, latest, minimum, busy } = facts
-  if (!enabled) return 'off'
+  const { auto, updatable, installed, latest, minimum, busy } = facts
   if (!updatable) return 'unsupported'
-  if (latest.kind === 'known' && compareVersions(installed, latest.version) >= 0) {
+  if (latest.kind === 'unreported') return auto && !busy ? 'update' : 'off'
+  if (compareVersions(installed, latest.version) >= 0) {
     // A channel that offers nothing newer cannot lift an install Moly refuses to start.
     return compareVersions(installed, minimum) >= 0 ? 'current' : 'unsupported'
   }
-  return busy ? 'wait' : 'update'
-}
-
-/** Both are x.y.z. */
-export function compareVersions(a: string, b: string): number {
-  return a.localeCompare(b, undefined, { numeric: true })
+  return auto && !busy ? 'update' : 'offer'
 }
 
 export const CHECK_INTERVAL_MS = 24 * 60 * 60_000

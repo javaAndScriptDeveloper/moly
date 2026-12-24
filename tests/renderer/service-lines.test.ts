@@ -46,7 +46,8 @@ it('folds the restart continue prompt into one line that opens on click', async 
 it.each([
   { reason: 'switch', line: 'chat.switchedLine' },
   { reason: 'limit', line: 'chat.limitResetLine' },
-  { reason: 'wait', line: 'chat.waitMovedOnLine' }
+  { reason: 'wait', line: 'chat.waitMovedOnLine' },
+  { reason: 'update', line: 'chat.updatedLine' }
 ] as const)(
   'folds the $reason continue prompt into a line that names why',
   async ({ reason, line }) => {

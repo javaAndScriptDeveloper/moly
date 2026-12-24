@@ -30,6 +30,7 @@ import { TOKEN_CATEGORIES, type ThemeToken } from '../shared/theme'
 import { DEVICE_IDS } from '../shared/preview-device'
 import { isPositiveInteger } from '../shared/numbers'
 import { RESTORE_POINTS } from '../shared/checkpoint'
+import { STAR_SCENES } from '../shared/star-scenes'
 import { SCHEDULE_TIME, validDays } from '../shared/schedule-time'
 import { validLevels, type Level, type Run, type WhoBuilds } from '../shared/orchestrator/builders'
 import type { PlanEdit } from '../shared/orchestrator/plan'
@@ -46,6 +47,7 @@ import {
   type QuietHours
 } from '../shared/orchestrator/state'
 import {
+  UPDATABLE_AGENTS,
   AGENT_KINDS,
   SKILL_AGENT_ACCESS,
   SKILL_UPDATE_MODES,
@@ -200,6 +202,7 @@ const higgsfieldMedia: Check<HiggsfieldMedia> = (value, name) => {
   return isHiggsfieldMedia(fields) ? fields : invalid(name)
 }
 const agent = oneOf(AGENT_KINDS)
+const updatableAgent = oneOf(UPDATABLE_AGENTS)
 const configVendor = oneOf(CONFIG_VENDORS)
 const accountKind = oneOf<AccountKind>([...AGENT_KINDS, 'github'])
 const policy = oneOf(PERMISSION_POLICIES)
@@ -1213,7 +1216,12 @@ const PAYLOADS: { [M in MolyMethod]: Params<Parameters<MolyApi[M]>> } = {
   showDiagnostics: [['path', absolutePath]],
   goBackToPrevious: [],
   installedVersion: [],
-  readyUpdateTasks: [],
+  releaseUpdate: [],
+  checkReleaseUpdate: [],
+  readyUpdate: [],
+  retryMolyUpdate: [],
+  postponeMolyUpdate: [['offer', id]],
+  closeMolyUpdatedCard: [],
   setUnsentDraft: [['present', flag]],
   getState: [],
   getLimits: [],
@@ -1589,6 +1597,8 @@ const PAYLOADS: { [M in MolyMethod]: Params<Parameters<MolyApi[M]>> } = {
   runSelfCheck: [],
   getCliUpdates: [],
   checkCliUpdates: [],
+  updateCli: [['agent', updatableAgent]],
+  postponeCliUpdate: [['agent', updatableAgent]],
   installCli: [['agent', agent]],
   rememberSelection: [['selection', rememberedSelection]],
   forgetOpenedChat: [['sessionId', id]],
@@ -1651,6 +1661,9 @@ const PAYLOADS: { [M in MolyMethod]: Params<Parameters<MolyApi[M]>> } = {
     ['id', id]
   ],
   checkAccounts: [],
+  offerStar: [],
+  starShown: [['scene', oneOf(STAR_SCENES)]],
+  giveStar: [['accountId', id]],
   getPins: [['sessionId', id]],
   setFrontendOpen: [
     ['sessionId', id],

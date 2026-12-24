@@ -1,11 +1,14 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { scheduleSkillChecks } from '../../../src/main/skills/update-schedule'
+import { scheduleChecks } from '../../src/main/check-schedule'
+
+const DAY_MS = 24 * 60 * 60 * 1000
+
 afterEach(() => vi.useRealTimers())
-it('checks on startup and each 24 hours, re-arms after wake, skips automatic checks when off and cleans up', async () => {
+it('checks on startup and each 24 hours, re-arms after wake, skips turns that are not allowed and cleans up', async () => {
   vi.useFakeTimers()
   const check = vi.fn(async () => {}),
-    mode = vi.fn(async () => 'notify' as const)
-  const schedule = scheduleSkillChecks(mode, check, vi.fn())
+    allowed = vi.fn(async () => true)
+  const schedule = scheduleChecks({ everyMs: DAY_MS, allowed, check, onError: vi.fn() })
   await vi.advanceTimersByTimeAsync(0)
   expect(check).toHaveBeenCalledTimes(1)
   await vi.advanceTimersByTimeAsync(24 * 60 * 60 * 1000)
@@ -17,7 +20,12 @@ it('checks on startup and each 24 hours, re-arms after wake, skips automatic che
   schedule.stop()
   await vi.advanceTimersByTimeAsync(48 * 60 * 60 * 1000)
   expect(check).toHaveBeenCalledTimes(3)
-  const off = scheduleSkillChecks(async () => 'off', check, vi.fn())
+  const off = scheduleChecks({
+    everyMs: DAY_MS,
+    allowed: async () => false,
+    check,
+    onError: vi.fn()
+  })
   await vi.advanceTimersByTimeAsync(48 * 60 * 60 * 1000)
   expect(check).toHaveBeenCalledTimes(3)
   off.stop()
@@ -26,8 +34,8 @@ it('re-arms after scheduler errors and prevents overlap or checks after disposal
   vi.useFakeTimers()
   const error = vi.fn(),
     check = vi.fn(async () => {})
-  const mode = vi.fn(async () => 'notify' as const).mockRejectedValueOnce(new Error('bad index'))
-  const schedule = scheduleSkillChecks(mode, check, error)
+  const allowed = vi.fn(async () => true).mockRejectedValueOnce(new Error('bad index'))
+  const schedule = scheduleChecks({ everyMs: DAY_MS, allowed, check, onError: error })
   await vi.advanceTimersByTimeAsync(0)
   expect(error).toHaveBeenCalledOnce()
   await vi.advanceTimersByTimeAsync(86400000)
@@ -39,4 +47,16 @@ it('re-arms after scheduler errors and prevents overlap or checks after disposal
   schedule.stop()
   schedule.wake()
   expect(vi.getTimerCount()).toBe(0)
+})
+it('waking during a check starts no second chain of checks', async () => {
+  vi.useFakeTimers()
+  let finish = (): void => {}
+  const check = vi.fn(() => new Promise<void>((resolve) => (finish = resolve)))
+  const schedule = scheduleChecks({ everyMs: DAY_MS, check, onError: vi.fn() })
+  await vi.advanceTimersByTimeAsync(0)
+  schedule.wake()
+  finish()
+  await vi.advanceTimersByTimeAsync(0)
+  expect(vi.getTimerCount()).toBe(1)
+  schedule.stop()
 })

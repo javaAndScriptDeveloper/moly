@@ -397,3 +397,26 @@ it('ignores retrying turn ends when collecting completion replies', () => {
   notifier.observe({ type: 'session-status', sessionId: 'child', status: 'idle' })
   expect(show.mock.calls[0][0].body).toBe('Add notes')
 })
+
+it('does not call a session finished while its question still waits for an answer', () => {
+  store.update((state) => {
+    state.sessions.push(
+      sessionOf('task', {
+        id: 'asking',
+        pendingQuestion: {
+          restored: true,
+          kind: 'native',
+          multiple: false,
+          secret: false,
+          id: 'q',
+          question: 'File it?',
+          loading: false,
+          replies: []
+        }
+      })
+    )
+  })
+  notifier.observe({ type: 'session-status', sessionId: 'asking', status: 'running' })
+  notifier.observe({ type: 'session-status', sessionId: 'asking', status: 'idle' })
+  expect(show).not.toHaveBeenCalled()
+})

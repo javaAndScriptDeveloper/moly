@@ -50,16 +50,14 @@ function CliUpdatesRow({ enabled }: { enabled: boolean }): React.JSX.Element {
         </>
       }
     >
-      {enabled && (
-        <button
-          type="button"
-          className="btn"
-          disabled={!view || view.checking}
-          onClick={() => run(window.moly.checkCliUpdates())}
-        >
-          {t('settings.cliUpdates.checkNow')}
-        </button>
-      )}
+      <button
+        type="button"
+        className="btn"
+        disabled={!view || view.checking}
+        onClick={() => run(window.moly.checkCliUpdates())}
+      >
+        {t('settings.cliUpdates.checkNow')}
+      </button>
       <button
         type="button"
         role="switch"

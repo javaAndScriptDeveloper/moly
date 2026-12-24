@@ -6,7 +6,6 @@ import { BoardAccounts } from './BoardAccounts'
 import { BoardIdle } from './BoardIdle'
 import { BoardNow } from './BoardNow'
 import { BoardStorage } from './BoardStorage'
-import { CliUpdateBanner } from './CliUpdateBanner'
 import { PickBar } from './PickBar'
 
 export function Board({ state }: { state: AppState }): React.JSX.Element {
@@ -20,7 +19,6 @@ export function Board({ state }: { state: AppState }): React.JSX.Element {
   const pulls = useBoardPulls(state)
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-      <CliUpdateBanner state={state} />
       <div className="min-h-0 flex-1 overflow-auto">
         {view.page === 'accounts' ? (
           <BoardAccounts state={state} />

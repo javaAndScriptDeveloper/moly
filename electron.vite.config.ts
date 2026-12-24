@@ -5,10 +5,14 @@ import tailwindcss from '@tailwindcss/vite'
 import { sourceCommit } from './scripts/source-commit.mjs'
 
 const builtAt = new Date()
+const { version } = JSON.parse(readFileSync('package.json', 'utf8'))
 const buildIdentity = {
   builtAt: builtAt.toISOString(),
   // Self-update compares it with the commit of the last green batch run.
-  commit: sourceCommit('.')
+  commit: sourceCommit('.'),
+  version,
+  // Such a copy updates from GitHub releases, never from the project's source.
+  release: process.env['MOLY_RELEASE_BUILD'] === '1'
 }
 
 export default defineConfig({

@@ -97,6 +97,7 @@ const REPLY_CHARS: Partial<Record<PickerCommand['type'], number>> = {
 
 const PAGE_OPTIONS: PickerPageOptions = {
   idleMs: PICKER_IDLE_MS,
+  captureMs: PICKER_COMMAND_MS / 2,
   events: PAGE_LIMITS.events,
   servedFrom: PAGE_LIMITS.servedFrom,
   describe: PAGE_LIMITS,

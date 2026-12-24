@@ -44,6 +44,7 @@ import type { AgentTurn, RestorePoint, RestorePreview } from './checkpoint'
 import type { EditState, Inspector, StyleEdit } from './direct-edit'
 import type { DeviceId } from './preview-device'
 import type { MachineHold, MachineStatus } from './core-budget'
+import type { StarScene } from './star-scenes'
 
 export type { DeviceId }
 
@@ -339,7 +340,7 @@ export const TURN_ORIGINS = [
 export type TurnOrigin = (typeof TURN_ORIGINS)[number]
 
 // Why Moly Lab asked a session to continue; the chat names it on the folded prompt.
-export const CONTINUE_REASONS = ['restart', 'quit', 'switch', 'limit', 'wait'] as const
+export const CONTINUE_REASONS = ['restart', 'quit', 'switch', 'limit', 'wait', 'update'] as const
 export type ContinueReason = (typeof CONTINUE_REASONS)[number]
 
 export const COMPACT_MODES = ['smart', 'fresh', 'native'] as const
@@ -474,6 +475,19 @@ export interface GithubAccount {
   // Stored verbatim and never recomputed
   ghConfigDir: string
   createdAt: string
+}
+
+export interface GithubStarState {
+  starred: boolean
+  // null until the first offer, which comes as soon as a GitHub account is connected.
+  nextOfferAt: string | null
+  // The scenes of the current round, the latest last.
+  shown: StarScene[]
+}
+
+export interface StarOffer {
+  accountIds: string[]
+  scene: StarScene
 }
 
 export interface SpaceIdentity extends Identity {
@@ -1055,7 +1069,7 @@ export interface Settings {
   keepAwake: (typeof KEEP_AWAKE_MODES)[number]
   lidClosed: LidClosed
   strictHomeLinks: string[] // Paths relative to the real home, shared into strict homes
-  // The CLI versions the Board's update notice was closed on.
+  // The version of each CLI whose installed notice on the update card was closed; null when not closed.
   cliNoticeClosed: VerifiedCliVersions | null
   autoCleanup: AutoCleanup
   // The language of agent-written summaries; null follows the system language.
@@ -1106,10 +1120,18 @@ export type VerifiedCliVersions = Pick<CliVersions, 'claude' | 'codex'>
 /** What Moly's updater last learned about one CLI. Times are ISO strings; null until it happened. */
 export interface CliUpdate {
   checkedAt: string | null
+  // The version the last check or update found on this machine; null when it is not installed.
+  installed: string | null
   // The newest version its install channel reported; null when it reports none.
   latest: string | null
+  // The version the author answered Later for; cleared when Moly starts.
+  later: string | null
+  // No install has ended since the last check of a CLI Moly can update. It does not mean there is an
+  // update: installed and latest tell that.
+  untried: boolean
   updatedAt: string | null
-  failure: { at: string; reason: string } | null
+  // duringUpdate: an update failed, not only the check for one.
+  failure: { at: string; reason: string; duringUpdate: boolean } | null
 }
 
 /** The agents Moly keeps up to date; Grok has no stable install channel yet. */
@@ -1118,10 +1140,11 @@ export const UPDATABLE_AGENTS = ['claude', 'codex'] as const satisfies readonly 
 
 export type CliUpdates = Record<UpdatableAgent, CliUpdate>
 
-/** What the updater has saved, and which agents it is checking or updating right now. */
+/** What the updater has saved, the agents it is checking or updating right now, and those of them it is updating. */
 export interface CliUpdateStatus {
   updates: CliUpdates
   running: UpdatableAgent[]
+  updating: UpdatableAgent[]
 }
 
 // Why a CLI found on PATH gave no version; null when it gave one or is not installed.
@@ -1221,6 +1244,13 @@ export interface Schedule {
 
 export type ScheduleInput = Pick<Schedule, 'taskId' | 'agent' | 'prompt' | 'days' | 'time'>
 
+// The last release that ran, and the one it was updated from until the author closes the card
+// that says so.
+export interface RanRelease {
+  version: string
+  updatedFrom: string | null
+}
+
 export interface AppState {
   // Written by Soft quit and Quit now, read once by the next launch.
   closedByQuit?: boolean
@@ -1243,6 +1273,12 @@ export interface AppState {
   // The versions that last passed the self-check.
   cliVerified: VerifiedCliVersions
   cliUpdates: CliUpdates
+  // The card's offer the author answered Later for: a Moly version or commit, or
+  // '<version> failed'; cleared when Moly starts.
+  molyUpdateLater: string | null
+  // Null until a release build runs.
+  ranRelease: RanRelease | null
+  githubStar: GithubStarState
   agentTurns: AgentTurn[]
   grokUsage: GrokTurnUsage[]
   cleanupRuns: CleanupRun[]
@@ -1360,10 +1396,38 @@ export interface SessionsContinuedEvent {
 
 export type SkillRequestStatus = 'allowed' | 'denied' | 'failed'
 
+// An update of Moly Lab from its own project, installed at the next restart.
+export interface ReadyUpdate {
+  shortCommit: string
+  tasks: number
+  // Why installing it last failed; no restart tries it again until a retry.
+  failure: string | null
+}
+
+export interface OfferedRelease {
+  version: string
+  // The new version's whole CHANGELOG.md; null when the release came without one.
+  changelog: string | null
+}
+
+// What a release copy knows of newer releases. A failed check keeps an update found earlier.
+export interface ReleaseUpdate {
+  check: { state: 'none' | 'running' | 'done' } | { state: 'failed'; reason: string }
+  found:
+    // downloaded: its signature is accepted, and it installs on a restart or a quit.
+    | (OfferedRelease & { state: 'downloading' | 'downloaded' })
+    // lasting: the hourly check does not try the download again.
+    | { version: string; state: 'failed'; reason: string; lasting: boolean }
+    // Not tried again until the author asks.
+    | { version: string; state: 'install-failed'; reason: string }
+    | null
+}
+
 export type MolyEvent =
-  | { type: 'installed-build'; available: boolean }
-  // tasks: null while no update of Moly Lab from its own project is ready.
-  | { type: 'update-ready'; tasks: number | null }
+  // A newer build installed over the running one, or null.
+  | { type: 'installed-build'; version: string | null }
+  | { type: 'update-ready'; update: ReadyUpdate | null }
+  | { type: 'release-update'; update: ReleaseUpdate }
   | { type: 'restart-state'; running: 'restart' | 'quit' | null }
   | { type: 'space-switch-offer'; sessionId: string; offer: SpaceSwitchOffer | null }
   | { type: 'skill-requests'; requests: SkillRequest[] }
@@ -1472,6 +1536,7 @@ export interface PendingAttention {
 export interface About {
   version: string
   canGoBack: boolean
+  release: boolean
   builtAt: string
   changelog: string
 }
@@ -1583,8 +1648,14 @@ export interface MolyApi {
   /** Reveals a zip exportDiagnostics saved in this run. */
   showDiagnostics(path: string): Promise<void>
   goBackToPrevious(): Promise<void>
-  installedVersion(): Promise<boolean>
-  readyUpdateTasks(): Promise<number | null>
+  installedVersion(): Promise<string | null>
+  readyUpdate(): Promise<ReadyUpdate | null>
+  /** Null in a copy that does not update from releases. */
+  releaseUpdate(): Promise<ReleaseUpdate | null>
+  checkReleaseUpdate(): Promise<void>
+  retryMolyUpdate(): Promise<void>
+  postponeMolyUpdate(offer: string): Promise<void>
+  closeMolyUpdatedCard(): Promise<void>
   setUnsentDraft(present: boolean): Promise<void>
   listConfigScopes(): Promise<{ scope: ConfigScope; label: string }[]>
   readConfig(scope: ConfigScope, vendor: ConfigVendor): Promise<ConfigItem[]>
@@ -1897,6 +1968,10 @@ export interface MolyApi {
   getCliUpdates(): Promise<CliUpdateStatus>
   /** Checks both CLIs now, whatever the day's last check found; settles when the checks and any update end. */
   checkCliUpdates(): Promise<CliUpdateStatus>
+  /** Updates the CLI now and restarts its sessions around it; settles when it ends, a failure is in the status. */
+  updateCli(agent: UpdatableAgent): Promise<CliUpdateStatus>
+  /** Puts off the version now offered until Moly's next launch. */
+  postponeCliUpdate(agent: UpdatableAgent): Promise<void>
   installCli(agent: AgentKind): Promise<void>
   rememberSelection(selection: RememberedSelection): Promise<void>
   forgetOpenedChat(sessionId: string): Promise<void>
@@ -1925,6 +2000,11 @@ export interface MolyApi {
   renameAccount(vendor: Vendor, id: string, name: string): Promise<AppState>
   removeAccount(kind: AccountKind, id: string): Promise<AppState>
   checkAccounts(): Promise<AccountHealth[]>
+  /** Which accounts to ask for a GitHub star now, and in which scene; null when it is not time. */
+  offerStar(): Promise<StarOffer | null>
+  /** The question is on screen: its scene counts as shown, and the next one is days away. */
+  starShown(scene: StarScene): Promise<void>
+  giveStar(accountId: string): Promise<void>
   getPins(sessionId: string): Promise<PinsState>
   setFrontendOpen(sessionId: string, open: boolean): Promise<PinsState>
   setPickerMode(sessionId: string, mode: PickerMode | null): Promise<PinsState>

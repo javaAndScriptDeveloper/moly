@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.1.3 · 2026-12-23
+
+### New
+
+- **Moly updates itself: it looks for a new release every hour, downloads it and installs it when you restart or quit.**
+- **One card at the bottom right offers Moly, Claude Code and Codex updates, each with a Later button, and shows what’s new in Moly.**
+- **Update Claude Code or Codex while agents work: their sessions restart on the new version and continue.**
+- A new app icon.
+- After you connect a GitHub account, Moly asks for a GitHub star, and asks again every few days until one is given.
+
+### Improved
+
+- Long text in choice menus wraps onto the next line instead of scrolling sideways.
+
+### Fixed
+
+- A Claude Code or Codex update that Moly found is no longer forgotten when Moly restarts.
+- A pin on the preview takes its picture only after the page has finished drawing.
+- `git init` works inside a session.
+
 ## 0.1.0 · 2026-12-18
 
 - First public release.

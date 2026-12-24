@@ -3,7 +3,15 @@ import { cliUpdatesView } from '../../src/renderer/src/cli-updates-view'
 import type { CliCheck, CliUpdate, CliUpdateStatus } from '../../src/shared/types'
 import { NO_READ_ERRORS } from '../fixtures/cli-check'
 
-const NONE: CliUpdate = { checkedAt: null, latest: null, updatedAt: null, failure: null }
+const NONE: CliUpdate = {
+  checkedAt: null,
+  installed: null,
+  latest: null,
+  later: null,
+  untried: false,
+  updatedAt: null,
+  failure: null
+}
 const NOW = new Date('2026-12-19T12:00:00')
 const checkOf = (
   claude: string | null,
@@ -19,7 +27,8 @@ const status = (
   running: CliUpdateStatus['running'] = []
 ): CliUpdateStatus => ({
   updates: { claude: { ...NONE, ...claude }, codex: { ...NONE } },
-  running
+  running,
+  updating: []
 })
 
 it('says each agent, its installed and latest version and that it was never updated', () => {
@@ -34,6 +43,12 @@ it('says each agent, its installed and latest version and that it was never upda
   expect(lines[1]?.versions).toBe('Installed: 0.165.0 · Latest: not checked yet')
 })
 
+it('says the latest version is not reported when a check found the CLI but its channel names none', () => {
+  expect(cliUpdatesView(status({ installed: '2.1.321' }), installed).lines[0]?.versions).toBe(
+    'Installed: 2.1.321 · Latest: not reported by its installer'
+  )
+})
+
 it('says when a CLI was last updated', () => {
   const at = new Date('2026-12-19T09:30:00').toISOString()
   const outcome = cliUpdatesView(status({ updatedAt: at }), installed).lines[0]?.outcome
@@ -44,7 +59,7 @@ it('says when a CLI was last updated', () => {
 it('shows a failure with the error glyph and cuts a long multi-line reason to one line', () => {
   const reason = `${'x'.repeat(300)}\nnpm ERR! second line`
   const { outcome } = cliUpdatesView(
-    status({ failure: { at: NOW.toISOString(), reason } }),
+    status({ failure: { at: NOW.toISOString(), reason, duringUpdate: true } }),
     installed
   ).lines[0] ?? { outcome: null }
   expect(outcome?.glyph).toBe('error')
@@ -55,7 +70,8 @@ it('shows a failure with the error glyph and cuts a long multi-line reason to on
 it('keeps a short failure reason whole', () => {
   const failure = {
     at: NOW.toISOString(),
-    reason: '\n npm could not write to /opt/homebrew/lib: permission denied\n'
+    reason: '\n npm could not write to /opt/homebrew/lib: permission denied\n',
+    duringUpdate: true
   }
   expect(cliUpdatesView(status({ failure }), installed).lines[0]?.outcome.text).toBe(
     'Update failed: npm could not write to /opt/homebrew/lib: permission denied'
@@ -63,7 +79,7 @@ it('keeps a short failure reason whole', () => {
 })
 
 it('shows checking for a running agent, ahead of an old failure', () => {
-  const failure = { at: NOW.toISOString(), reason: 'offline' }
+  const failure = { at: NOW.toISOString(), reason: 'offline', duringUpdate: false }
   const view = cliUpdatesView(status({ failure }, ['claude']), installed)
   expect(view.checking).toBe(true)
   expect(view.lines[0]?.outcome).toEqual({ glyph: 'running', text: 'Checking…' })

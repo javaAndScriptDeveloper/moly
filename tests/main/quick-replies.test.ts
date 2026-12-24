@@ -110,6 +110,19 @@ it('does not mark an option recommended when it says not recommended', () => {
   ])
 })
 
+it('leaves on screen a question whose process goes away, unless its answer is a secret', async () => {
+  const replies = new QuickReplies(vi.fn(), vi.fn())
+  const secret = { properties: { key: { type: 'string', format: 'password' } } }
+  void replies.ask('secret', secret, 'Paste the key')
+  expect(replies.isSecret('secret')).toBe(true)
+  expect(replies.detachable('secret')).toBe(false)
+  const response = replies.ask('plain', schema, 'File the issue?')
+  expect(replies.detachable('plain')).toBe(true)
+  replies.detach('plain')
+  expect(await response).toEqual({ action: 'cancel' })
+  expect(replies.snapshot().plain).toMatchObject({ question: 'File the issue?', restored: true })
+})
+
 it('only explicit Other hides a native question and permits a custom answer', async () => {
   const replies = new QuickReplies(vi.fn(), vi.fn())
   const response = replies.ask('s', schema, 'File it?')

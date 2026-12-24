@@ -235,8 +235,6 @@ export const rest: Pick<Translation<'es'>, KeysOf<'rest'>> = {
       one: '{count} mensaje en cola',
       many: '{count} mensajes en cola'
     },
-    installed: 'Hay una versión nueva instalada',
-    restartNow: 'Reiniciar ahora',
     checkFailed: 'No se pudo comprobar la versión instalada de Moly.'
   },
   tray: {
@@ -245,6 +243,55 @@ export const rest: Pick<Translation<'es'>, KeysOf<'rest'>> = {
     waiting: {
       one: 'Moly · {count} sesión te necesita',
       many: 'Moly · {count} sesiones te necesitan'
+    }
+  },
+  star: {
+    give: 'Dar una estrella',
+    given: 'Estrella dada',
+    send: 'Enviar',
+    sent: 'Enviada',
+    later: 'Ahora no',
+    close: 'Cerrar',
+    from: 'de @{login}',
+    accounts: 'Qué cuenta la da',
+    unexpected: 'No se pudo completar la acción. Inténtalo de nuevo.',
+    failed:
+      'GitHub no aceptó la estrella de @{login}. Comprueba que la cuenta tenga la sesión iniciada e inténtalo de nuevo.',
+    medal: {
+      title: '¿Quién es una buena perrita?',
+      body: 'Dale a Moly una estrella en GitHub para que otros la encuentren.',
+      thanks: '¡Moly es una buena perrita!',
+      thanksBody: 'Gracias, la estrella ya está en GitHub.'
+    },
+    catch: {
+      title: 'Moly no alcanza la estrella',
+      body: 'Ayúdala: dale a Moly una estrella en GitHub.',
+      thanks: '¡La atrapó!',
+      thanksBody: 'Gracias, la estrella ya está en GitHub.'
+    },
+    sky: {
+      title: 'Falta una estrella',
+      body: 'Ponla en GitHub y más gente encontrará a Moly.',
+      thanks: 'Ya están todas las estrellas',
+      thanksBody: 'Gracias, la tuya ya está en GitHub.'
+    },
+    peek: {
+      title: '¿Te gusta Moly?',
+      body: 'Una estrella en GitHub ayuda a que otros la encuentren.',
+      thanks: '¡Gracias!',
+      thanksBody: 'La estrella ya está en GitHub.'
+    },
+    fall: {
+      title: 'Atrapamos una estrella para Moly',
+      body: '¿La enviamos a GitHub?',
+      thanks: '¡Va camino a GitHub!',
+      thanksBody: 'Gracias por la estrella.'
+    },
+    corner: {
+      title: '¡Guau! ¿Me das una estrella?',
+      body: 'En GitHub, con un clic.',
+      thanks: '¡Guau! ¡Gracias!',
+      thanksBody: 'La estrella ya está en GitHub.'
     }
   },
   quitOffer: {

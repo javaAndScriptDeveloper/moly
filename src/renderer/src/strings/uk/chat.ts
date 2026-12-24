@@ -371,6 +371,7 @@ export const chat: Pick<Translation<'uk'>, KeysOf<'chat'>> = {
     restartedLine: 'Moly перезапустилася й попросила продовжити',
     reopenedLine: 'Moly відкрилася знову й попросила продовжити',
     switchedLine: 'Moly перемкнула акаунт і попросила продовжити',
+    updatedLine: 'Moly зупинила агента для оновлення й попросила продовжити',
     limitResetLine: 'Ліміт оновився, і Moly попросила продовжити',
     askedToContinueLine: 'Moly попросила продовжити',
     waitMovedOnLine: 'Робочий пункт чекає на вас, тож Moly попросила рухатися далі',
@@ -392,6 +393,12 @@ export const chat: Pick<Translation<'uk'>, KeysOf<'chat'>> = {
       few: 'Moly перезапустилася й зупинила {count} фонові завдання',
       many: 'Moly перезапустилася й зупинила {count} фонових завдань'
     },
+    tasksStoppedByUpdate: {
+      one: 'Moly зупинила {count} фонове завдання для оновлення',
+      few: 'Moly зупинила {count} фонові завдання для оновлення',
+      many: 'Moly зупинила {count} фонових завдань для оновлення'
+    },
+    movedToUpdate: 'Ця сесія тепер працює на {agent} {version}',
     backgroundStopped: 'Зупинено: {work}',
     stoppedFromSession: 'Зупинено із сесії «{name}»',
     viewHandover: 'Переглянути передачу',

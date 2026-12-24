@@ -32,7 +32,8 @@ const secrets = secretsOf(identity)
 const notary = await step('check the notary sign-in', secrets, notarySignIn)
 
 await step('build the app', secrets, async () => {
-  const built = await run('npm', ['run', 'build'], { echo: secrets })
+  const env = { ...process.env, MOLY_RELEASE_BUILD: '1' }
+  const built = await run('npm', ['run', 'build'], { env, echo: secrets })
   if (built.code !== 0) throw new Error(`npm run build exited with code ${built.code}.`)
 })
 

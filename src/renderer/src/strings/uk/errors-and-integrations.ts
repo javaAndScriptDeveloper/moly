@@ -364,12 +364,34 @@ export const errorsAndIntegrations: Pick<Translation<'uk'>, KeysOf<'errors-and-i
       codexSessions: 'Чати Codex'
     }
   },
-  cliBanner: {
-    claude: 'Claude Code оновився. Перевірте, чи він досі працює з Moly.',
-    codex: 'Codex оновився. Перевірте, чи він досі працює з Moly.',
-    both: 'Claude Code і Codex оновилися. Перевірте, чи вони досі працюють з Moly.',
-    check: 'Перевірити зараз',
-    failed: 'Що не спрацювало'
+  updateCard: {
+    title: 'Оновлення',
+    available: 'Доступна версія {name} {version}',
+    sessionsLine: 'Активні сесії стануть на паузу, а потім продовжать роботу.',
+    maybeAvailable: 'Можливо, вийшла нова версія {name}',
+    maybeAvailableLine:
+      'Інсталятор дізнається про це лише під час оновлення. Активні сесії стануть на паузу, а потім продовжать роботу.',
+    update: 'Оновити зараз',
+    later: 'Пізніше',
+    updating: '{name} оновлюється',
+    updatingLine: 'Коли оновлення завершиться, сесії продовжать роботу.',
+    installed: 'Встановлено версію {name} {version}',
+    checkLine: 'Перевірте, чи вона досі працює з Moly.',
+    check: 'Перевірити',
+    checkFailedLine: 'Самоперевірку з Moly не пройдено.',
+    checkFailed: 'Що не спрацювало',
+    failed: 'Не вдалося оновити {name}',
+    ready: 'Версія Moly {version} готова',
+    restartLine: 'Перезапустіть, щоб оновити. Після цього сесії продовжать роботу.',
+    restart: 'Перезапустити зараз',
+    tryAgain: 'Спробувати ще раз',
+    savingLine: 'Спочатку зберігаємо сесії.',
+    molyFailedLine: '{reason} У вас залишилася попередня версія, нічого не втрачено.',
+    updated: 'У вас Moly {version}',
+    updatedLine: 'Сесії залишилися там, де були.',
+    whatsNew: 'Що нового',
+    whatsNewIn: 'Що нового в Moly {version}',
+    allChanges: { one: 'Усі зміни: {count}', few: 'Усі зміни: {count}', many: 'Усі зміни: {count}' }
   },
   cliInstall: {
     network: 'Не вдалося зв’язатися із сервером завантаження; перевірте підключення до інтернету',
@@ -395,10 +417,15 @@ export const errorsAndIntegrations: Pick<Translation<'uk'>, KeysOf<'errors-and-i
     lookupExitCode: 'Запит останньої версії зупинився з кодом виходу {code}',
     unreadableLatest: 'Канал встановлення не повідомив версію, яку Moly може прочитати',
     belowMinimum: 'Після оновлення стоїть версія {version}; Moly потрібна {minimum} або новіша',
+    unchanged: 'Оновлення завершилося, але досі стоїть версія {version}',
     toolMissing: '{tool} не знайдено',
     timedOut: 'Оновлення не встигло завершитися',
     stopped: 'Оновлення зупинили до завершення',
-    switchedOff: 'Автооновлення Claude Code і Codex вимкнено'
+    lockedOut: 'Цю CLI оновлює інша запущена копія Moly. Повторіть, коли вона закінчить',
+    unsupported:
+      'Moly не може оновити {agent} за такого способу встановлення. Оновіть його тим самим інструментом, яким встановлювали',
+    nothingNewer:
+      'Встановлено {agent} {version}, а Moly потрібна версія {minimum} або новіша; інсталятор поки не пропонує нічого новішого'
   },
   cliCheck: {
     grokUnchecked: 'Grok {version} ще не перевірено з Moly (перевірено: {checked}).'

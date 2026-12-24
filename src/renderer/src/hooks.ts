@@ -12,6 +12,7 @@ import type {
   AppState,
   FilesInTheWay,
   PendingPrompt,
+  ReleaseUpdate,
   Session,
   SessionWork,
   TicketSourceSetup,
@@ -197,6 +198,19 @@ export function useAbout(): About | null {
     run(window.moly.getAbout().then(setAbout))
   }, [])
   return about
+}
+
+// An event that lands before the first read is newer, so the read never replaces it.
+export function useReleaseUpdate(): ReleaseUpdate | null {
+  const [update, setUpdate] = useState<ReleaseUpdate | null>(null)
+  useEffect(() => {
+    const off = window.moly.onEvent((event) => {
+      if (event.type === 'release-update') setUpdate(event.update)
+    })
+    run(window.moly.releaseUpdate().then((read) => setUpdate((known) => known ?? read)))
+    return off
+  }, [])
+  return update
 }
 
 // Checks a space's ticket source again whenever `key` changes; loading lasts until the reply for

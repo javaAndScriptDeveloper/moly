@@ -171,8 +171,9 @@ export function PreviewPanel({
   return (
     <section
       ref={section}
+      data-preview-full={full || undefined}
       aria-label={t('preview.title')}
-      className={`${full ? 'absolute inset-0 z-10' : 'relative shrink-0'} flex min-h-0 flex-col border-l border-line bg-bg`}
+      className={`${full ? 'absolute inset-0 z-10' : 'preview-beside relative shrink-0'} flex min-h-0 flex-col border-l border-line bg-bg`}
       style={
         full
           ? undefined

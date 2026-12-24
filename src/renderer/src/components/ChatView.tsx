@@ -338,7 +338,7 @@ function Chat(props: ChatViewProps): React.JSX.Element | null {
             </Thread>
           </MediaSession.Provider>
           {session.removing ? (
-            <div className="mx-auto w-full max-w-[720px] flex-none px-6 pb-4">
+            <div className="chat-foot mx-auto w-full max-w-[720px] flex-none px-6 pb-4">
               <div
                 role="status"
                 className="flex h-[30px] items-center gap-2 rounded-md border border-line px-2.5 text-xs text-muted"
@@ -348,7 +348,7 @@ function Chat(props: ChatViewProps): React.JSX.Element | null {
               </div>
             </div>
           ) : session.supersededBy || session.archivedAt ? (
-            <div className="mx-auto w-full max-w-[720px] flex-none px-6 pb-4">
+            <div className="chat-foot mx-auto w-full max-w-[720px] flex-none px-6 pb-4">
               <div
                 role="status"
                 className="flex h-[30px] items-center gap-2 rounded-md border border-line px-2.5 text-xs text-muted"
@@ -369,7 +369,7 @@ function Chat(props: ChatViewProps): React.JSX.Element | null {
               </div>
             </div>
           ) : (
-            <div className="mx-auto w-full max-w-[720px] flex-none px-6 pb-4">
+            <div className="chat-foot mx-auto w-full max-w-[720px] flex-none px-6 pb-4">
               <SwitchBanner state={state} session={session} />
               <LocalMergeBar state={state} session={session} task={task} />
               <LocalMergeFixLine session={session} task={task} />

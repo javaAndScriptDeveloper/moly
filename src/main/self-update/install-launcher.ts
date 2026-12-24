@@ -3,13 +3,13 @@ import { once } from 'node:events'
 import { mkdir, rm } from 'node:fs/promises'
 import { t } from '../../renderer/src/strings/t'
 import { messageOf } from '../../shared/errors'
-import type { OrchestratorEvent } from '../../shared/orchestrator/state'
 import { exists } from '../errno'
 import { helperRunning, installOps, readJournal } from './install-ops'
 import {
   INSTALL_STEPS,
   installLayout,
   installReport,
+  type InstallReport,
   journalFile,
   recovery,
   rollBack,
@@ -65,7 +65,7 @@ export async function beginInstall(
 export async function installOutcome(
   done: Extract<Recovery, { kind: 'rolled-back' | 'stuck' }>,
   at: string
-): Promise<{ message: string; event: OrchestratorEvent }> {
+): Promise<InstallReport> {
   const { work } = done.journal.paths
   if (done.kind === 'stuck') await rm(journalFile(work), { force: true })
   else await rm(work, { recursive: true, force: true })

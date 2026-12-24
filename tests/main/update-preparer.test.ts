@@ -165,6 +165,15 @@ it('logs no green run when the switch turns on before any run finished', async (
   expect(log).toEqual([{ type: 'update-no-green-run', at: expect.any(String) }])
 })
 
+it('keeps the record of a failed install while preparing the same update again', async () => {
+  writeFileSync(join(updatesDir, 'install-failed'), NEWER)
+  mkdirSync(join(updatesDir, OLD))
+  const { updates } = preparer()
+  updates.changed(finishRun('green', NEWER))
+  await logged()
+  expect(readdirSync(updatesDir).sort()).toEqual([NEWER, 'install-failed'])
+})
+
 it('removes a build whose start check failed and logs the reason', async () => {
   const { updates } = preparer({
     prepare: preparing((commit) => ({ kind: 'failed', commit, step: 'start', output: 'no window' }))
@@ -266,11 +275,10 @@ it('does nothing for another project or with the switch off', async () => {
 it('offers the prepared update with the count of tasks merged since the running app', async () => {
   state.tasks = [mergedAt('t1', OLD), mergedAt('t2', NEWER), mergedAt('t3', NEWEST)]
   const { updates, offered } = preparer()
-  expect(updates.readyTasks).toBeNull()
+  expect(updates.ready).toBeNull()
   updates.changed(finishRun('green', NEWEST))
   await vi.waitFor(() => expect(offered).toHaveBeenCalledOnce())
-  expect(offered).toHaveBeenCalledWith(2)
-  expect(updates.readyTasks).toBe(2)
+  expect(updates.ready).toEqual({ commit: NEWEST, tasks: 2 })
 })
 
 it('on start, offers the newest update prepared before the restart without logging, until the switch goes off', async () => {
@@ -280,13 +288,13 @@ it('on start, offers the newest update prepared before the restart without loggi
   state.tasks = [mergedAt('t1', NEWER), mergedAt('t2', NEWEST)]
   finishRun('red', NEWEST)
   const { updates, offered, prepare } = preparer()
-  await vi.waitFor(() => expect(offered).toHaveBeenCalledWith(2))
+  await vi.waitFor(() => expect(updates.ready).toEqual({ commit: NEWEST, tasks: 2 }))
   expect(prepare).not.toHaveBeenCalled()
   expect(log).toEqual([])
   state.settings.selfUpdate = false
   updates.changed(state)
-  expect(offered).toHaveBeenLastCalledWith(null)
-  expect(updates.readyTasks).toBeNull()
+  expect(offered).toHaveBeenCalledTimes(2)
+  expect(updates.ready).toBeNull()
 })
 
 it('offers nothing prepared that the running app already has or comes after', async () => {
@@ -304,13 +312,13 @@ it('counts the offered update again as task records change, and withdraws it wit
   state.tasks = [mergedAt('t1', NEWER)]
   const { updates, offered } = preparer()
   updates.changed(finishRun('green', NEWEST))
-  await vi.waitFor(() => expect(offered).toHaveBeenCalledWith(1))
+  await vi.waitFor(() => expect(updates.ready).toEqual({ commit: NEWEST, tasks: 1 }))
   state = { ...state, tasks: [...state.tasks, mergedAt('t2', NEWEST)] }
   updates.changed(state)
-  expect(offered).toHaveBeenLastCalledWith(2)
+  expect(updates.ready).toEqual({ commit: NEWEST, tasks: 2 })
   updates.projectsAre(['p'])
   expect(offered).toHaveBeenCalledTimes(2)
   updates.projectsAre([])
-  expect(offered).toHaveBeenLastCalledWith(null)
-  expect(updates.readyTasks).toBeNull()
+  expect(offered).toHaveBeenCalledTimes(3)
+  expect(updates.ready).toBeNull()
 })

@@ -25,7 +25,7 @@ it.each([
   ['Moly by its path', '/Applications/Moly Lab.app', browser, 'moly'],
   [
     'a dev Electron under node_modules',
-    '/Users/a/orca/projects/x/node_modules/electron/dist/Electron.app',
+    '/Users/a/projects/x/node_modules/electron/dist/Electron.app',
     browser,
     'dev-build'
   ],

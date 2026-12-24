@@ -1,7 +1,9 @@
 import { useState } from 'react'
-import { AGENT_KINDS } from '../../../../shared/types'
+import { mayCheckReleases } from '../../../../shared/release-update'
+import { AGENT_KINDS, type About } from '../../../../shared/types'
 import { errorMessage, formatDay } from '../../format'
-import { useAbout } from '../../hooks'
+import { useAbout, useReleaseUpdate } from '../../hooks'
+import { releaseUpdateLines } from '../../release-update-view'
 import { openSettings, run } from '../../store'
 import { t } from '../../strings/t'
 import { CliInstallControl } from '../CliInstallControl'
@@ -9,20 +11,14 @@ import { Page } from '../Page'
 import { SelfCheckSection } from '../SelfCheckSection'
 import { CommandCounts } from './CommandCounts'
 import { Row, RowGroup } from '../SettingRows'
+import { StatusGlyph } from '../StatusGlyph'
 
 export function AboutPage(): React.JSX.Element {
   const about = useAbout()
   return (
     <Page title={t('settings.about')}>
       <RowGroup>
-        {about && (
-          <Row
-            name={t('settings.build', {
-              version: about.version,
-              builtAt: formatDay(about.builtAt)
-            })}
-          />
-        )}
+        {about && <BuildRow about={about} />}
         <DiagnosticsRow />
         <CommandCounts />
         {AGENT_KINDS.map((agent) => (
@@ -45,6 +41,45 @@ export function AboutPage(): React.JSX.Element {
         </Row>
       </RowGroup>
     </Page>
+  )
+}
+
+function BuildRow({ about }: { about: About }): React.JSX.Element {
+  const update = useReleaseUpdate()
+  const lines = update ? releaseUpdateLines(update) : []
+  return (
+    <Row
+      name={t('settings.build', {
+        version: about.version,
+        builtAt: formatDay(about.builtAt)
+      })}
+      line={
+        about.release && (
+          <>
+            {t('settings.updatesFromReleases')}
+            <span role="status" className="mt-1 block text-fg-2 empty:hidden">
+              {lines.map(({ glyph, text }) => (
+                <span key={text} className="flex items-center gap-1.5 [overflow-wrap:anywhere]">
+                  <StatusGlyph state={glyph} />
+                  {text}
+                </span>
+              ))}
+            </span>
+          </>
+        )
+      }
+    >
+      {update && (
+        <button
+          type="button"
+          className="btn"
+          disabled={!mayCheckReleases(update)}
+          onClick={() => run(window.moly.checkReleaseUpdate())}
+        >
+          {t('settings.releaseUpdate.checkNow')}
+        </button>
+      )}
+    </Row>
   )
 }
 

@@ -526,12 +526,13 @@ export const accountsAndSettings: Pick<Translation<'uk'>, KeysOf<'accounts-and-s
     idleReaperInvalid: 'Введіть ціле число хвилин, більше за нуль.',
     keepAgentsUpdated: 'Тримати Claude Code і Codex в актуальній версії',
     keepAgentsUpdatedHelp:
-      'Moly перевіряє версії раз на день і оновлює CLI, поки жодна її сесія не працює. Запущені сесії переходять на нову версію, щойно звільняються.',
+      'Moly перевіряє версії раз на день. Якщо ввімкнено, вона ще й сама оновлює CLI, поки жодна її сесія не працює. В інших випадках оновлення пропонує картка праворуч унизу: сесії, що працюють, перезапустяться на новій версії й продовжать.',
     cliUpdates: {
       versions: 'Встановлена: {installed} · Остання: {latest}',
       notFound: 'не знайдена',
       unreadable: 'версію не вдалося прочитати',
       notChecked: 'ще не перевірена',
+      notReported: 'інсталятор не повідомляє',
       checking: 'Перевірка…',
       updated: 'Оновлено: {time}',
       neverUpdated: 'Moly її ще не оновлювала',
@@ -644,6 +645,32 @@ export const accountsAndSettings: Pick<Translation<'uk'>, KeysOf<'accounts-and-s
       'Підсумки цілей, нотатки «готово» та відповіді оркестратора пишуться цією мовою.',
     about: 'Про програму',
     build: 'Moly {version} · зібрано {builtAt}',
+    updatesFromReleases: 'Оновлення надходять із релізів Moly на GitHub.',
+    releaseUpdate: {
+      checkNow: 'Перевірити зараз',
+      checking: 'Перевіряю оновлення…',
+      upToDate: 'У вас остання версія Moly.',
+      downloading: 'Завантажую Moly {version}…',
+      downloaded: 'Moly {version} завантажено.',
+      checkFailed: 'Не вдалося перевірити оновлення: {reason}',
+      downloadFailed: 'Не вдалося завантажити Moly {version}: {reason}',
+      installFailed: 'Не вдалося встановити Moly {version}: {reason}',
+      log: 'Moly не вдалося перевірити, завантажити або встановити реліз: {detail}',
+      reason: {
+        badAnswer: 'сервер оновлень відповів не так, як очікувалося.',
+        unexpected: 'неочікувана помилка ({code}).',
+        unreachable: 'сервер оновлень недоступний ({code}).',
+        noFile: 'в останньому релізі немає файлу оновлення для цієї системи.',
+        damaged: 'завантажений файл пошкоджено.',
+        foreignSignature: 'завантажений файл підписано не видавцем Moly.',
+        signatureUnread: 'не вдалося перевірити підпис завантаженого файлу.',
+        systemRefused: 'macOS не прийняла оновлення. {detail}',
+        systemSilent: 'macOS не відповіла вчасно.',
+        notFinished: 'встановлення не завершилося.',
+        installerNotStarted: 'не вдалося запустити інсталятор ({code}).',
+        notThisComputer: 'MOLY_UPDATE_FEED має бути http-адресою з портом на цьому комп’ютері.'
+      }
+    },
     changelog: 'Список змін',
     help: 'Довідка',
     accounts: 'Акаунти',
@@ -669,7 +696,8 @@ export const accountsAndSettings: Pick<Translation<'uk'>, KeysOf<'accounts-and-s
     version: 'v{version}',
     aboutVersion: 'Про Moly {version}',
     cliMissing: 'не встановлено',
-    openChangelog: 'Відкрити'
+    openChangelog: 'Відкрити',
+    changeGroups: { new: 'Нове', improved: 'Поліпшено', fixed: 'Виправлено' }
   },
   accounts: {
     lead: 'Додавання акаунта відкриває офіційну сторінку входу у вашому браузері.',

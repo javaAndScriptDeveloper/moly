@@ -4,7 +4,15 @@ import { expect, test, type ElectronApplication } from '@playwright/test'
 import type { BaseWindow, MessageBoxOptions } from 'electron'
 import { plural, t } from '../src/renderer/src/strings/t'
 import type { AppState } from '../src/shared/types'
-import { close, launch, launchApp, quitCopy, waitForAgentStart, watchReplies } from './launch'
+import {
+  close,
+  exitCopy,
+  launch,
+  launchApp,
+  quitCopy,
+  waitForAgentStart,
+  watchReplies
+} from './launch'
 
 test('soft restart closes an unfinished progress render without an error dialog', async () => {
   const launched = await launch()
@@ -62,12 +70,11 @@ test('soft restart closes an unfinished progress render without an error dialog'
       code: 'ENOENT'
     })
   } finally {
-    const child = app.process()
-    await app.evaluate(({ app }) => {
-      setImmediate(() => app.exit(0))
-    })
-    await expect.poll(() => child.exitCode, { timeout: 30_000 }).toBe(0)
-    await close(launched)
+    try {
+      await exitCopy(launched)
+    } finally {
+      await close(launched)
+    }
   }
 })
 
@@ -146,11 +153,7 @@ test('soft quit stops the work without relaunching, and the next launch offers i
       quits: 1,
       buttons: [t('quit.soft'), t('quit.now'), t('quit.cancel')]
     })
-    const child = app.process()
-    await app.evaluate(({ app }) => {
-      setImmediate(() => app.exit(0))
-    })
-    await expect.poll(() => child.exitCode, { timeout: 30_000 }).toBe(0)
+    await exitCopy(launched)
     const saved: AppState = JSON.parse(await readFile(join(dir, 'user-data/state.json'), 'utf8'))
     expect(saved.closedByQuit).toBe(true)
     expect(saved.sessions.find(({ id }) => id === sessionId)?.restartWork).toEqual([])

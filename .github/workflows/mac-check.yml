@@ -94,7 +94,7 @@ jobs:
           sudo -u "$BUILD_USER" /usr/bin/env -i \
             HOME="$BUILD_ROOT/home" \
             PATH="$BUILD_ROOT/node/bin:/usr/bin:/bin:/usr/sbin:/sbin" \
-            NODE_OPTIONS="$NODE_OPTIONS" CI=true \
+            NODE_OPTIONS="$NODE_OPTIONS" CI=true MOLY_RELEASE_BUILD=1 \
             /bin/sh -c "cd '$BUILD_ROOT/src' && npm ci && npm run package"
 
       # Nothing of the build may still run when the keys arrive: its launchd domain and crontab go,

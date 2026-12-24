@@ -648,7 +648,11 @@ it('the initial getState reply cannot overwrite a newer state event', async () =
         quickReplies: {}
       }),
       getCliCheck: async () => null,
-      getCliUpdates: async () => ({ updates: defaultState().cliUpdates, running: [] }),
+      getCliUpdates: async () => ({
+        updates: defaultState().cliUpdates,
+        running: [],
+        updating: []
+      }),
       getPreviews: async () => [],
       getTestProgress: async () => NO_TEST_PROGRESS,
       getState: () => initial.promise
@@ -679,7 +683,11 @@ it('a late session snapshot restores permissions without reviving resolved reque
       getTestProgress: async () => NO_TEST_PROGRESS,
       getState: async () => state,
       getCliCheck: async () => null,
-      getCliUpdates: async () => ({ updates: defaultState().cliUpdates, running: [] }),
+      getCliUpdates: async () => ({
+        updates: defaultState().cliUpdates,
+        running: [],
+        updating: []
+      }),
       getLimits: async () => [],
       getPendingAttention: () => snapshot.promise
     }
@@ -747,7 +755,11 @@ it('a failed CLI version read stays beside the self-check notice after another s
         quickReplies: {}
       }),
       getCliCheck: () => read.promise,
-      getCliUpdates: async () => ({ updates: defaultState().cliUpdates, running: [] }),
+      getCliUpdates: async () => ({
+        updates: defaultState().cliUpdates,
+        running: [],
+        updating: []
+      }),
       rememberSelection: async () => {},
       openSession: async () => {},
       getOptions: async () => []
@@ -973,7 +985,7 @@ it('retries a failed first state load without reconnecting subscriptions', async
       }),
       getTheme: async () => 'dark',
       getCliCheck: async () => null,
-      getCliUpdates: async () => ({ updates: defaultState().cliUpdates, running: [] })
+      getCliUpdates: async () => ({ updates: defaultState().cliUpdates, running: [], updating: [] })
     }
   })
   connectStore()
@@ -1123,7 +1135,7 @@ it('late attention snapshots cannot restore a forgotten session', async () => {
       getPendingAttention: () => attention.promise,
       getTheme: async () => 'dark',
       getCliCheck: async () => null,
-      getCliUpdates: async () => ({ updates: defaultState().cliUpdates, running: [] })
+      getCliUpdates: async () => ({ updates: defaultState().cliUpdates, running: [], updating: [] })
     }
   })
   connectStore()
@@ -1264,7 +1276,11 @@ it('does not let an initial usage fetch replace newer limit events', async () =>
       },
       getTheme: async () => 'dark',
       getCliCheck: async () => null,
-      getCliUpdates: async () => ({ updates: defaultState().cliUpdates, running: [] }),
+      getCliUpdates: async () => ({
+        updates: defaultState().cliUpdates,
+        running: [],
+        updating: []
+      }),
       getPreviews: async () => [],
       getTestProgress: async () => NO_TEST_PROGRESS,
       getState: async () => defaultState(),
@@ -1984,7 +2000,11 @@ it.each(['snapshot', 'event'] as const)(
         getTheme: async () => 'dark',
         getLimits: async () => [],
         getCliCheck: async () => null,
-        getCliUpdates: async () => ({ updates: defaultState().cliUpdates, running: [] }),
+        getCliUpdates: async () => ({
+          updates: defaultState().cliUpdates,
+          running: [],
+          updating: []
+        }),
         getPreviews: async () => [],
         getPendingAttention: async () => ({
           requests: [],
@@ -2747,7 +2767,11 @@ it('takes the test progress main holds at connect, unless a newer one came meanw
         getTestProgress: () => answer,
         getState: async () => defaultState(),
         getCliCheck: async () => null,
-        getCliUpdates: async () => ({ updates: defaultState().cliUpdates, running: [] }),
+        getCliUpdates: async () => ({
+          updates: defaultState().cliUpdates,
+          running: [],
+          updating: []
+        }),
         getLimits: async () => [],
         getPendingAttention: async () => ({
           requests: [],

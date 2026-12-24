@@ -1,7 +1,7 @@
 import { isRecord } from '../shared/record'
-import { newerBuild, type BuildIdentity } from './installed-build'
+import { newerBuild, type BuildIdentity, type BuildWithCommit } from './installed-build'
 
-declare const __BUILD_ID__: BuildIdentity & { commit: string }
+declare const __BUILD_ID__: BuildWithCommit
 
 export const RUNNING_BUILD: BuildIdentity = __BUILD_ID__
 // The commit the running app was built from; self-update compares it with green batch runs.

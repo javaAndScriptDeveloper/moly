@@ -234,8 +234,6 @@ export const rest: Pick<Translation<'fr'>, KeysOf<'rest'>> = {
       one: '{count} message en file d’attente',
       many: '{count} messages en file d’attente'
     },
-    installed: 'Une nouvelle version est installée',
-    restartNow: 'Redémarrer maintenant',
     checkFailed: 'Impossible de vérifier la version installée de Moly.'
   },
   tray: {
@@ -244,6 +242,55 @@ export const rest: Pick<Translation<'fr'>, KeysOf<'rest'>> = {
     waiting: {
       one: 'Moly · {count} session a besoin de vous',
       many: 'Moly · {count} sessions ont besoin de vous'
+    }
+  },
+  star: {
+    give: 'Donner une étoile',
+    given: 'Étoile donnée',
+    send: 'Envoyer',
+    sent: 'Envoyée',
+    later: 'Pas maintenant',
+    close: 'Fermer',
+    from: 'de @{login}',
+    accounts: 'Quel compte la donne',
+    unexpected: 'Impossible de terminer l’action. Réessayez.',
+    failed:
+      'GitHub n’a pas accepté l’étoile de @{login}. Vérifiez que le compte est connecté et réessayez.',
+    medal: {
+      title: 'C’est qui, la bonne chienne ?',
+      body: 'Donnez une étoile à Moly sur GitHub pour que d’autres la trouvent.',
+      thanks: 'Moly est une bonne chienne !',
+      thanksBody: 'Merci, l’étoile est sur GitHub.'
+    },
+    catch: {
+      title: 'Moly n’arrive pas à attraper l’étoile',
+      body: 'Aidez-la : donnez une étoile à Moly sur GitHub.',
+      thanks: 'Attrapée !',
+      thanksBody: 'Merci, l’étoile est sur GitHub.'
+    },
+    sky: {
+      title: 'Il manque une étoile',
+      body: 'Ajoutez-la sur GitHub et plus de gens trouveront Moly.',
+      thanks: 'Toutes les étoiles sont là',
+      thanksBody: 'Merci, la vôtre est sur GitHub.'
+    },
+    peek: {
+      title: 'Moly vous plaît ?',
+      body: 'Une étoile sur GitHub aide les autres à la trouver.',
+      thanks: 'Merci !',
+      thanksBody: 'L’étoile est sur GitHub.'
+    },
+    fall: {
+      title: 'Une étoile attrapée pour Moly',
+      body: 'L’envoyer sur GitHub ?',
+      thanks: 'En route vers GitHub !',
+      thanksBody: 'Merci pour l’étoile.'
+    },
+    corner: {
+      title: 'Ouaf ! Vous me donnez une étoile ?',
+      body: 'Sur GitHub, en un clic.',
+      thanks: 'Ouaf ! Merci !',
+      thanksBody: 'L’étoile est sur GitHub.'
     }
   },
   quitOffer: {

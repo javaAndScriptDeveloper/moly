@@ -1,8 +1,10 @@
+import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
+import { readLibraryIndex, writeLibraryIndex } from '../src/main/skills/library-index'
 import { t } from '../src/renderer/src/strings/t'
 import { AGENT_KINDS } from '../src/shared/types'
 import { close, openOrchestrator } from './launch'
-import { launchOrchestrated } from './skill-flow-fixture'
+import { launchOrchestrated, launchWithSkillFlow } from './skill-flow-fixture'
 
 const WIDTH = 960
 
@@ -71,6 +73,59 @@ test(`every Who builds menu opens in full inside a ${WIDTH}px window`, async () 
         await page.keyboard.press('Escape')
         await expect(menu).toHaveCount(0)
       }
+  } finally {
+    await close(launched)
+  }
+})
+
+const LONG_SKILLS = [1, 2, 3, 4].map((n) => `long-fixture-review-of-the-whole-change-${n}`)
+
+// Whether the card around a ChoiceMenu line scrolls sideways, and whether every wrapped row of
+// that line lies inside the card and is the topmost element there.
+function lineShown(line: Element): { sideways: boolean; readable: boolean } {
+  const card = line.closest('.pop')
+  if (!card) throw new Error('The menu has no .pop card around it')
+  const range = document.createRange()
+  range.selectNodeContents(line)
+  const edge = card.getBoundingClientRect()
+  const boxes = [...range.getClientRects()]
+  const readable =
+    boxes.length > 0 &&
+    boxes.every((box) => {
+      const inside =
+        box.left >= edge.left &&
+        box.right <= edge.right &&
+        box.top >= edge.top &&
+        box.bottom <= edge.bottom
+      const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
+      return inside && line.contains(hit)
+    })
+  return { sideways: card.scrollWidth > card.clientWidth, readable }
+}
+
+test('a choice menu in a table wraps a long preset line instead of scrolling sideways', async () => {
+  const launched = await launchWithSkillFlow(async (dir) => {
+    const library = join(dir, 'moly', 'skills')
+    await writeLibraryIndex(library, {
+      ...(await readLibraryIndex(library)),
+      skillFlows: [{ id: 'flow', name: 'Build flow', skills: LONG_SKILLS }]
+    })
+  })
+  const { page } = launched
+  try {
+    await page.getByRole('button', { name: 'Skills', exact: true }).click()
+    await page
+      .getByRole('navigation', { name: t('skills.sidebar'), exact: true })
+      .getByRole('button', { name: t('skillFlows.title'), exact: true })
+      .click()
+    const label = t('skillFlows.places.allNew')
+    await page.getByRole('button', { name: label, exact: true }).click()
+    const menu = page.getByRole('menu', { name: label, exact: true })
+    await expect(menu).toBeVisible()
+    expect(await menu.getByText(LONG_SKILLS[3]).evaluate(lineShown)).toEqual({
+      sideways: false,
+      readable: true
+    })
   } finally {
     await close(launched)
   }

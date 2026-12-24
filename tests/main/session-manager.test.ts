@@ -11033,6 +11033,33 @@ describe('a CLI update', () => {
     expect(manager.agentBusy('claude')).toBe(true)
   })
 
+  it('no longer counts the agent busy when it announces the end of a turn or background work', async () => {
+    const busyAt: { type: string; busy: boolean }[] = []
+    const manager = newManager({
+      emit: (event) => {
+        emit(event)
+        if (
+          event.type === 'background' ||
+          (event.type === 'session-status' && event.status === 'idle')
+        )
+          busyAt.push({ type: event.type, busy: manager.agentBusy('claude') })
+      }
+    })
+    const { session } = await manager.createTask({ projectId, title: 'Ends', agent: 'claude' })
+    await promptUntilIdle(manager, session.id, 'hi')
+    expect(busyAt.at(-1)).toEqual({ type: 'session-status', busy: false })
+
+    const agent = latestAgent()
+    background(agent, session.acpSessionId ?? '', backgroundShell)
+    expect(busyAt.at(-1)).toEqual({ type: 'background', busy: true })
+    background(agent, session.acpSessionId ?? '', {
+      sessionUpdate: 'async_task_state_update',
+      asyncTaskId: 'shell',
+      state: 'completed'
+    })
+    expect(busyAt.at(-1)).toEqual({ type: 'background', busy: false })
+  })
+
   it('releases an idle session at once and starts its next message on a new process', async () => {
     const manager = newManager()
     const { session } = await manager.createTask({ projectId, title: 'Idle', agent: 'claude' })
@@ -11165,6 +11192,305 @@ describe('a CLI update', () => {
       expect.stringContaining('claude update still running at its deadline')
     )
     expect(startLog).toHaveBeenLastCalledWith(expect.stringContaining(' update=60000ms '))
+  })
+
+  describe('that restarts the sessions of its agent', () => {
+    const sentTexts = (): string[] => ControlledAgent.sent.map(({ text }) => text)
+    const continued = t('prompts.continue')
+    const shell: AirUpdate = {
+      ...asyncTurn,
+      asyncTaskId: 'shell',
+      taskType: 'shell',
+      name: 'npm run dev'
+    }
+
+    // The update waits for title requests in flight, which the default runner never settles.
+    const updatingManager = (patch: Partial<SessionManagerDeps> = {}): SessionManager =>
+      newManager({ runTitle: async () => 'Title', ...patch })
+
+    async function idleSession(manager: SessionManager, agent: Session['agent']): Promise<Session> {
+      const { session } = await manager.createTask({ projectId, title: 'Update', agent })
+      await promptUntilIdle(manager, session.id, 'hi')
+      return store.get().sessions.find(({ id }) => id === session.id) ?? session
+    }
+
+    const notices = (manager: SessionManager, id: string): string[] =>
+      manager.transcriptSnapshot(id).flatMap((item) => (item.kind === 'notice' ? [item.text] : []))
+
+    // Every process of the updated agent is gone while the install runs.
+    function installing(
+      disposed: { mock: { calls: unknown[] } },
+      stopped: number
+    ): () => Promise<string> {
+      return vi.fn(async () => {
+        expect(disposed.mock.calls).toHaveLength(stopped)
+        expect(sentTexts()).not.toContain(continued)
+        return '2.1.357'
+      })
+    }
+
+    it('stops the working and idle sessions, installs, then continues the cut answer', async () => {
+      const manager = updatingManager()
+      const working = await idleSession(manager, 'claude')
+      const idle = await idleSession(manager, 'claude')
+      const other = await idleSession(manager, 'codex')
+      await manager.sendPrompt(working.id, 'HOLD')
+      const ends: TurnEnd[] = []
+      manager.onTurnEnd((event) => void ends.push(event))
+      const install = installing(vi.spyOn(AcpSession.prototype, 'dispose'), 2)
+      const before = ControlledAgent.instances.length
+
+      const done = status(working.id, 'idle')
+      await manager.restartAgentForUpdate('claude', install, 60_000)
+      await done
+
+      expect(install).toHaveBeenCalledTimes(1)
+      expect(ends[0]).toMatchObject({ stopReason: 'cancelled', retrying: true })
+      expect(sentTexts().at(-1)).toBe(continued)
+      expect(ControlledAgent.instances).toHaveLength(before + 1)
+      const moved = t('chat.movedToUpdate', { agent: 'Claude Code', version: '2.1.357' })
+      expect(notices(manager, working.id)).toContain(moved)
+      expect(notices(manager, idle.id)).not.toContain(moved)
+      expect(manager.transcriptSnapshot(working.id)).toContainEqual(
+        expect.objectContaining({ kind: 'user', origin: 'continue', reason: 'update' })
+      )
+      expect(await reply(manager, idle.id, 'again')).toBe('echo: again')
+      expect(ControlledAgent.instances).toHaveLength(before + 2)
+      expect(await reply(manager, other.id, 'same')).toBe('echo: same')
+      expect(ControlledAgent.instances).toHaveLength(before + 2)
+    })
+
+    it('continues on the old CLI without a note when the install fails', async () => {
+      const manager = updatingManager()
+      const { id } = await idleSession(manager, 'codex')
+      await manager.sendPrompt(id, 'HOLD')
+      const done = status(id, 'idle')
+      const failed = manager.restartAgentForUpdate(
+        'codex',
+        () => Promise.reject(new Error('EPERM')),
+        60_000
+      )
+      await expect(failed).rejects.toThrow('EPERM')
+      await done
+      expect(sentTexts().at(-1)).toBe(continued)
+      expect(notices(manager, id)).toEqual([])
+      expect(manager.agentBusy('codex')).toBe(false)
+    })
+
+    it('stops an agent that ignores the request before the install', async () => {
+      const manager = updatingManager()
+      const { id } = await idleSession(manager, 'claude')
+      await manager.sendPrompt(id, 'LONGCMD')
+      const install = installing(vi.spyOn(AcpSession.prototype, 'dispose'), 1)
+      const done = status(id, 'idle')
+      const updated = manager.restartAgentForUpdate('claude', install, 60_000)
+      await vi.advanceTimersByTimeAsync(CANCEL_GRACE_MS)
+      await updated
+      await done
+      expect(install).toHaveBeenCalledTimes(1)
+      expect(sentTexts().at(-1)).toBe(continued)
+    })
+
+    it('names the background work it stopped, and nothing about accounts', async () => {
+      const manager = updatingManager()
+      const { id, acpSessionId } = await idleSession(manager, 'claude')
+      background(latestAgent(), acpSessionId ?? '', shell)
+      const done = status(id, 'idle')
+      await manager.restartAgentForUpdate('claude', async () => '2.1.357', 60_000)
+      await done
+      const prompt = sentTexts().at(-1) ?? ''
+      expect(prompt).toContain('- npm run dev')
+      expect(prompt).toContain(continued)
+      expect(prompt).not.toMatch(/account|switch|limit/i)
+    })
+
+    it('sends a prompt again when the agent had not shown it got it', async () => {
+      const manager = updatingManager()
+      const { id } = await idleSession(manager, 'claude')
+      const gate = ControlledAgent.hold('prompt')
+      await manager.sendPrompt(id, 'MESSAGE lost')
+      await gate.reached.promise
+      const done = status(id, 'idle')
+      await manager.restartAgentForUpdate('claude', async () => '2.1.357', 60_000)
+      await done
+      expect(sentTexts().slice(-2)).toEqual(['MESSAGE lost', 'MESSAGE lost'])
+      expect(lastAgentText(manager.transcriptSnapshot(id))).toBe('lost')
+      expect(store.get().pendingPrompts).toEqual([])
+    })
+
+    it('keeps an open question and sends its answer to the new process', async () => {
+      const manager = updatingManager()
+      const { id } = await idleSession(manager, 'claude')
+      const asked = waitFor(
+        (event): event is Extract<MolyEvent, { type: 'quick-replies' }> =>
+          event.type === 'quick-replies' && event.value !== null
+      )
+      await manager.sendPrompt(id, 'QUESTION')
+      const question = (await asked).value
+      await manager.restartAgentForUpdate('claude', async () => '2.1.357', 60_000)
+      expect(sentTexts().at(-1)).toBe('QUESTION')
+      expect(store.get().sessions.find((session) => session.id === id)).toMatchObject({
+        status: 'idle',
+        pendingQuestion: { id: question?.id }
+      })
+      const done = status(id, 'idle')
+      await manager.sendQuickReply(id, question?.id ?? '', [0])
+      await done
+      expect(sentTexts().at(-1)).toContain('File the issue?')
+    })
+
+    it('holds a prompt sent during the install until it ends, after the cut answer', async () => {
+      const manager = updatingManager()
+      const { id } = await idleSession(manager, 'claude')
+      await manager.sendPrompt(id, 'HOLD')
+      const installed = Promise.withResolvers<string>()
+      const reached = Promise.withResolvers<void>()
+      const updated = manager.restartAgentForUpdate(
+        'claude',
+        () => {
+          reached.resolve()
+          return installed.promise
+        },
+        60_000
+      )
+      await reached.promise
+      expect(await manager.sendPrompt(id, 'next')).toMatchObject({ queued: true })
+      expect(sentTexts().at(-1)).toBe('HOLD')
+      const done = status(id, 'idle')
+      installed.resolve('2.1.357')
+      await updated
+      await done
+      expect(sentTexts().slice(-2)).toEqual([continued, 'next'])
+    })
+
+    it('does not wait for a session whose restart is held by the update itself', async () => {
+      const manager = updatingManager()
+      const { id } = await idleSession(manager, 'claude')
+      const restarted = manager.restartSession(id)
+      await manager.restartAgentForUpdate('claude', async () => '2.1.357', 60_000)
+      await restarted
+      const replacement = latestAgent()
+      expect(await reply(manager, id, 'after')).toBe('echo: after')
+      expect(latestAgent()).toBe(replacement)
+    })
+
+    it('installs although a session is removed as its turn is cut', async () => {
+      const manager = updatingManager()
+      const removed = await idleSession(manager, 'claude')
+      const other = await idleSession(manager, 'claude')
+      await manager.sendPrompt(removed.id, 'HOLD')
+      await manager.sendPrompt(other.id, 'HOLD')
+      const removals: Promise<void>[] = []
+      manager.onTurnEnd(({ sessionId }) => {
+        if (sessionId === removed.id) removals.push(manager.removeAfterTurn(sessionId))
+      })
+      const install = vi.fn(async () => '2.1.357')
+      const done = status(other.id, 'idle')
+      await manager.restartAgentForUpdate('claude', install, 60_000)
+      await done
+      await Promise.all(removals)
+      expect(install).toHaveBeenCalledTimes(1)
+      expect(store.get().sessions.map(({ id }) => id)).toEqual([other.id])
+      expect(sentTexts().at(-1)).toBe(continued)
+    })
+
+    it('continues a cut turn whose chat is opened while its process stops', async () => {
+      const manager = updatingManager()
+      const { id } = await idleSession(manager, 'claude')
+      await manager.sendPrompt(id, 'LONGCMD')
+      const stopping = ControlledAgent.hold('dispose')
+      const done = status(id, 'idle')
+      const updated = manager.restartAgentForUpdate('claude', async () => '2.1.357', 60_000)
+      await vi.advanceTimersByTimeAsync(CANCEL_GRACE_MS)
+      await stopping.reached.promise
+      const opened = manager.openSession(id)
+      stopping.release.resolve()
+      await updated
+      await opened
+      await done
+      expect(sentTexts().at(-1)).toBe(continued)
+    })
+
+    it('does not wait for a compaction whose fresh session the update holds', async () => {
+      const summarised = Promise.withResolvers<void>()
+      const proceed = Promise.withResolvers<void>()
+      const manager = updatingManager()
+      const { id } = await idleSession(manager, 'claude')
+      manager.onTurnEnd(async ({ origins }) => {
+        if (!origins.includes('compact')) return
+        summarised.resolve()
+        await proceed.promise
+      })
+      // Handlers run in order, so this one parks the turn end before the compaction's own.
+      const compacting = manager.compact(id, { mode: 'fresh' })
+      await summarised.promise
+      const install = vi.fn(async () => '2.1.357')
+      const updated = manager.restartAgentForUpdate('claude', install, 60_000)
+      proceed.resolve()
+      await updated
+      expect(install).toHaveBeenCalledTimes(1)
+      expect(await compacting).toMatchObject({ mode: 'handover' })
+    })
+
+    it('gives a turn the agent runs on its own time to stop', async () => {
+      const manager = updatingManager()
+      const { id, acpSessionId } = await idleSession(manager, 'claude')
+      const agent = latestAgent()
+      background(agent, acpSessionId ?? '', asyncTurn)
+      const dispose = vi.spyOn(AcpSession.prototype, 'dispose')
+      const done = status(id, 'idle')
+      const updated = manager.restartAgentForUpdate('claude', async () => '2.1.357', 60_000)
+      await vi.advanceTimersByTimeAsync(CANCEL_GRACE_MS - 1)
+      expect(dispose).not.toHaveBeenCalled()
+      background(agent, acpSessionId ?? '', {
+        sessionUpdate: 'async_task_state_update',
+        asyncTaskId: 'turn',
+        state: 'cancelled'
+      })
+      await updated
+      await done
+      expect(sentTexts().at(-1)).toBe(continued)
+    })
+
+    it('asks a form of several questions again, since one message cannot answer it', async () => {
+      const manager = updatingManager()
+      const { id } = await idleSession(manager, 'claude')
+      const asked = waitFor(
+        (event): event is MolyEvent => event.type === 'quick-replies' && event.value !== null
+      )
+      await manager.sendPrompt(id, 'QUESTIONS')
+      await asked
+      const done = status(id, 'idle')
+      await manager.restartAgentForUpdate('claude', async () => '2.1.357', 60_000)
+      await done
+      expect(sentTexts().at(-1)).toBe(continued)
+      expect(store.get().sessions[0].pendingQuestion).toBeUndefined()
+    })
+
+    it('installs only after a title request in flight ends', async () => {
+      const title = Promise.withResolvers<string>()
+      const manager = updatingManager({ runTitle: () => title.promise })
+      const { id } = await idleSession(manager, 'claude')
+      await manager.transition(id, async () => {})
+      const install = vi.fn(async () => '2.1.357')
+      const updated = manager.restartAgentForUpdate('claude', install, 60_000)
+      await vi.advanceTimersByTimeAsync(1_000)
+      expect(install).not.toHaveBeenCalled()
+      title.resolve('Title')
+      await updated
+      expect(install).toHaveBeenCalledTimes(1)
+    })
+
+    it('leaves work the operator stopped at rest', async () => {
+      const manager = updatingManager()
+      const { id, acpSessionId } = await idleSession(manager, 'claude')
+      await manager.sendPrompt(id, 'HOLD')
+      background(latestAgent(), acpSessionId ?? '', shell)
+      await manager.cancel(id)
+      await manager.restartAgentForUpdate('claude', async () => '2.1.357', 60_000)
+      expect(sentTexts().at(-1)).toBe('HOLD')
+      expect(store.get().pendingPrompts).toEqual([])
+    })
   })
 
   it('does not hold starts of another agent', async () => {

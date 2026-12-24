@@ -1,5 +1,6 @@
 import { ArrowLeft, Settings, X } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
+import { reducedMotion } from '../dom'
 import type { OrchestratorPanelState, OrchestratorPanelView } from '../store'
 import { t } from '../strings/t'
 
@@ -34,7 +35,7 @@ export function OrchestratorPanel({
     )
     if (!(row instanceof HTMLElement)) return
     row.scrollIntoView({ block: 'nearest' })
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (reducedMotion()) return
     const flash = row.animate(
       [{ backgroundColor: 'var(--sel)' }, { backgroundColor: 'var(--sel)', offset: 0.4 }, {}],
       { duration: FLASH_MS, easing: 'ease-out' }

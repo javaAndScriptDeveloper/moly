@@ -1,8 +1,8 @@
 import type { ExitKind, StopProblem } from '../soft-restart'
 
-// The commit to install as the app leaves, or null. A system shutdown must not start an app; a
-// save that reported problems must not be copied as the state to go back to; a commit whose helper
-// did not start is not tried again in the same run.
+// The update to install as the app leaves, a commit or a release's version, or null. A system
+// shutdown must not start an app; a save that reported problems must not be copied as the state to
+// go back to; an update that failed to install is not tried again unasked.
 export function installOnExit(o: {
   kind: ExitKind
   ready: string | null

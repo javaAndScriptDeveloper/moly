@@ -362,6 +362,7 @@ export const chat: Pick<Translation<'es'>, KeysOf<'chat'>> = {
     restartedLine: 'Moly se reinició y pidió continuar',
     reopenedLine: 'Moly se volvió a abrir y pidió continuar',
     switchedLine: 'Moly cambió de cuenta y pidió continuar',
+    updatedLine: 'Moly detuvo el agente para una actualización y pidió continuar',
     limitResetLine: 'El límite se restableció y Moly pidió continuar',
     askedToContinueLine: 'Moly pidió continuar',
     waitMovedOnLine: 'Un elemento te espera, así que Moly pidió seguir adelante',
@@ -380,6 +381,11 @@ export const chat: Pick<Translation<'es'>, KeysOf<'chat'>> = {
       one: 'Moly se reinició y detuvo {count} tarea en segundo plano',
       many: 'Moly se reinició y detuvo {count} tareas en segundo plano'
     },
+    tasksStoppedByUpdate: {
+      one: 'Moly detuvo {count} tarea en segundo plano para una actualización',
+      many: 'Moly detuvo {count} tareas en segundo plano para una actualización'
+    },
+    movedToUpdate: 'Esta sesión ahora usa {agent} {version}',
     backgroundStopped: 'Se detuvo: {work}',
     stoppedFromSession: 'Se detuvo desde la sesión “{name}”',
     viewHandover: 'Ver traspaso',

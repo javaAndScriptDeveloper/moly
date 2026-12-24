@@ -160,6 +160,16 @@ export function dmgName(version, arch) {
 }
 
 /**
+ * The update .zip's file name, as electron-builder names it. electron-updater takes a
+ * file without arm64 in its name for an Intel build.
+ * @param {string} version
+ * @param {string} arch
+ */
+export function zipName(version, arch) {
+  return `${PRODUCT}-${version}-${arch}-mac.zip`
+}
+
+/**
  * The .dmg's volume name, as electron-builder names it: x64, its default architecture, has no
  * suffix.
  * @param {string} version

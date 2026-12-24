@@ -1,5 +1,5 @@
 import { t } from '../renderer/src/strings/t'
-import type { CliReadErrors, CliVersions, VerifiedCliVersions } from './types'
+import type { CliReadErrors, CliUpdate, CliVersions, VerifiedCliVersions } from './types'
 
 const VERIFIED_AGENTS = ['claude', 'codex'] as const
 
@@ -28,17 +28,20 @@ export function cliCheckState(
     : 'unverified'
 }
 
-// Only a version that changed after a check is an update; a first install or a removal is not.
-// Closing the notice holds for the versions it was closed on.
-export function updatedCli(
-  current: CliVersions,
-  verified: VerifiedCliVersions,
-  closedFor: VerifiedCliVersions | null
-): 'claude' | 'codex' | 'both' | null {
-  if (closedFor?.claude === current.claude && closedFor.codex === current.codex) return null
-  const changed = VERIFIED_AGENTS.filter(
-    (agent) =>
-      verified[agent] !== null && current[agent] !== null && current[agent] !== verified[agent]
-  )
-  return changed.length === 2 ? 'both' : (changed[0] ?? null)
+/** Both are x.y.z. */
+export function compareVersions(a: string, b: string): number {
+  return a.localeCompare(b, undefined, { numeric: true })
+}
+
+/** A newer version was found and is not installed. */
+export function newerFound({ installed, latest }: CliUpdate): boolean {
+  return installed !== null && latest !== null && compareVersions(installed, latest) < 0
+}
+
+/** The version Later is saved for: the newest known, or the installed one when the channel names none. */
+export function offeredVersion({
+  installed,
+  latest
+}: Pick<CliUpdate, 'installed' | 'latest'>): string | null {
+  return latest ?? installed
 }

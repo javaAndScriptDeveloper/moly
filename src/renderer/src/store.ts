@@ -68,6 +68,7 @@ import type {
   SettingsView,
   SwitchOffer,
   SpaceSwitchOffer,
+  StarOffer,
   Vendor
 } from '../../shared/types'
 import type { BatchInput, PinsState } from '../../shared/frontend-mode'
@@ -227,7 +228,27 @@ interface PendingReveal {
   loaded: boolean
 }
 
+// How the author answers the star question on screen. accountId is null until one is chosen.
+export interface StarAnswer {
+  accountId: string | null
+  busy: boolean
+  error: string | null
+  given: boolean
+}
+
+export const NO_STAR_ANSWER: StarAnswer = {
+  accountId: null,
+  busy: false,
+  error: null,
+  given: false
+}
+
 interface MolyStore {
+  // The GitHub star question not yet answered; here so it outlives a language remount.
+  starOffer: StarOffer | null
+  // The starOffer on screen, the same object; any other one still waits.
+  shownStarOffer: StarOffer | null
+  starAnswer: StarAnswer
   orchestrators: Record<string, OrchestratorState>
   orchestratorsLoaded: boolean
   // What on this Mac, full memory or load, kept each project's queued tasks from starting at its
@@ -354,6 +375,9 @@ interface MolyStore {
 }
 
 export const useMoly = create<MolyStore>(() => ({
+  starOffer: null,
+  shownStarOffer: null,
+  starAnswer: NO_STAR_ANSWER,
   skillsPage: 'overview',
   skillsSection: null,
   resumeNotices: [],

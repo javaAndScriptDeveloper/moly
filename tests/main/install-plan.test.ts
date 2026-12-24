@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   advance,
   installReport,
+  stuck,
   installed,
   installLayout,
   journalSchema,
@@ -92,7 +93,8 @@ describe('installReport', () => {
     ).toEqual({
       message:
         'Moly did not install the update to c1 and put back the previous version and its state. It did not open.',
-      event: { type: 'update-rolled-back', commit: 'c1', reason: 'It did not open.', at: AT }
+      event: { type: 'update-rolled-back', commit: 'c1', reason: 'It did not open.', at: AT },
+      failed: { commit: 'c1', reason: 'It did not open.' }
     })
   })
 
@@ -100,18 +102,25 @@ describe('installReport', () => {
     expect(installReport({ kind: 'rolled-back', journal: ended('rolled-back') }, AT)).toEqual({
       message:
         'Moly went back to the version before the update to c1, with the state from before that update.',
-      event: { type: 'update-rolled-back', commit: 'c1', at: AT }
+      event: { type: 'update-rolled-back', commit: 'c1', at: AT },
+      failed: null
     })
   })
 
+  it('counts no failed install when going back the author asked for gets stuck', () => {
+    const journal = stuck(rollBack({ ...fresh(), phase: 'installed', pending: [] }), 'disk full')
+    expect(installReport({ kind: 'stuck', journal }, AT).failed).toBeNull()
+  })
+
   it('tells where a stuck install left the previous app and logs it', () => {
-    const { message, event } = installReport(
+    const { message, event, failed } = installReport(
       { kind: 'stuck', journal: ended('stuck', 'disk full') },
       AT
     )
     expect(message).toContain('/Applications/Moly Lab (previous).app')
     expect(message).toContain('/Applications/.Moly Lab.previous.app')
     expect(event).toEqual({ type: 'update-stuck', commit: 'c1', reason: 'disk full', at: AT })
+    expect(failed).toEqual({ commit: 'c1', reason: 'disk full' })
   })
 })
 

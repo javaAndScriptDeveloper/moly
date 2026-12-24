@@ -227,3 +227,11 @@ export function limitHitWindow({
     ? t('limits.modelWeeklyLimit', { model: t(`limits.model.${family}`) })
     : t(`limits.window.${window ?? 'usage'}`)
 }
+
+const REASON_MAX = 120
+
+// An installer's or updater's error can run to many lines; a row shows the first, cut at REASON_MAX.
+export function oneLine(reason: string): string {
+  const first = reason.trim().split(/\r?\n/, 1)[0]?.trim() ?? ''
+  return first.length > REASON_MAX ? `${first.slice(0, REASON_MAX - 1).trimEnd()}…` : first
+}

@@ -1,6 +1,6 @@
 // @ts-check
 // The Developer ID steps package:release and mac-sign-bundle share: finding the certificate,
-// signing in to Apple's notary service, notarizing and stapling a .dmg, and checking the result.
+// signing in to Apple's notary service, notarizing a .dmg, stapling it or its app, and checking the result.
 // Imports only Node and this folder, so a signing job can run it without npm.
 import {
   gatekeeperAccepts,
@@ -55,11 +55,11 @@ export async function notarize(dmg, auth) {
 }
 
 /**
- * @param {string} dmg
+ * @param {string} item a notarized .dmg, or an app that was notarized inside one
  * @param {string[]} secrets masked in what stapler prints
  */
-export async function staple(dmg, secrets) {
-  const stapled = await run('xcrun', ['stapler', 'staple', dmg], { echo: secrets })
+export async function staple(item, secrets) {
+  const stapled = await run('xcrun', ['stapler', 'staple', item], { echo: secrets })
   if (stapled.code !== 0) throw new Error(`stapler exited with code ${stapled.code}.`)
 }
 
